@@ -1,0 +1,266 @@
+"""Snapshot-first series service with bounded, process-local official-data refresh."""
+
+import asyncio
+import hashlib
+import json
+import re
+import time
+from copy import deepcopy
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+
+from packages.analytics import transform_observations
+from packages.data.catalog import INDICATORS, catalog
+from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
+
+SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
+
+
+class DomainError(Exception):
+    def __init__(self, code, message, status=422, retryable=False):
+        super().__init__(message)
+        self.code, self.message, self.status, self.retryable = code, message, status, retryable
+
+
+def _read_snapshots(directory):
+    """Only load bundles whose manifest, raw responses and normalized bytes agree."""
+    bundles, version = {}, "unavailable"
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        version = manifest["version"]
+        for item in manifest["bundles"]:
+            try:
+                for entry in [*item["responses"], item["normalized"]]:
+                    path = (directory / entry["file"]).resolve()
+                    if not path.is_relative_to(directory.resolve()):
+                        raise ValueError("Snapshot path escapes its directory.")
+                    if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                        raise ValueError("Snapshot hash does not match.")
+                payload = json.loads((directory / item["normalized"]["file"]).read_text(encoding="utf-8"))
+                if payload["observations"] and item["retrieved_at"] and item["license"]:
+                    bundles[item["indicator_id"]] = {**payload, "snapshot_version": version}
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return bundles, version
+
+
+def _fill_interior_gaps(rows, frequency):
+    """Expose absent periods as gaps, bounded by each country's actual source rows."""
+    grouped = {}
+    for row in rows:
+        if frequency == "A":
+            ordinal = int(row["period"])
+        else:
+            year, month = map(int, row["period"].split("-"))
+            ordinal = year * 12 + month - 1
+        grouped.setdefault(row["country"], {})[ordinal] = row
+    result = []
+    for country, observations in grouped.items():
+        for ordinal in range(min(observations), max(observations) + 1):
+            if ordinal in observations:
+                result.append(observations[ordinal])
+                continue
+            period = f"{ordinal:04d}" if frequency == "A" else f"{ordinal // 12:04d}-{ordinal % 12 + 1:02d}"
+            result.append({"country": country, "period": period, "value": None, "status": "missing"})
+    return result
+
+
+class DataService:
+    def __init__(self, client=None, *, clock=time.monotonic, snapshot_dir=None):
+        self.client = client
+        self.clock = clock
+        self._snapshots, self.snapshot_version = _read_snapshots(
+            Path(snapshot_dir) if snapshot_dir is not None else SNAPSHOT_DIRECTORY
+        )
+        self._cache = {}
+        self._inflight = {}
+
+    def catalog(self):
+        return catalog()
+
+    def ready(self):
+        return len(self._snapshots) == len(INDICATORS)
+
+    def _validate(self, indicator_id, countries, start, end, transform, base):
+        indicator = next((i for i in catalog()["indicators"] if i["id"] == indicator_id), None)
+        if indicator is None:
+            raise DomainError("unknown_indicator", "Unknown indicator id.", 404)
+        if (
+            not isinstance(countries, (list, tuple))
+            or not 1 <= len(countries) <= 5
+            or any(c not in indicator["countries"] for c in countries)
+            or len(set(countries)) != len(countries)
+        ):
+            raise DomainError(
+                "invalid_countries", "Choose one to five distinct countries supported by this indicator."
+            )
+        pattern = r"\d{4}" if indicator["frequency"] == "A" else r"\d{4}-(0[1-9]|1[0-2])"
+        for period in (start, end, base):
+            if period is not None and (
+                not isinstance(period, str) or not re.fullmatch(pattern, period) or int(period[:4]) < 1
+            ):
+                raise DomainError(
+                    "invalid_period", "Periods must match the indicator frequency (YYYY or YYYY-MM)."
+                )
+        if start and end and start > end:
+            raise DomainError("invalid_range", "Start period must not follow end period.")
+        first_year = int(start[:4]) if start else (2025 if indicator["frequency"] == "M" else 2015)
+        last_year = int(end[:4]) if end else datetime.now(UTC).year
+        if last_year - first_year >= 60:
+            raise DomainError("invalid_range", "Select a window of at most 60 calendar years.")
+        if transform not in indicator["allowed_transforms"]:
+            raise DomainError(
+                "invalid_transform",
+                "This indicator is already a rate; use its published values. Supported transforms: "
+                + ", ".join(indicator["allowed_transforms"]),
+            )
+        if transform == "index_100" and not base:
+            raise DomainError("missing_base_period", "Index 100 requires an observed positive base period.")
+        return indicator
+
+    async def _fetch(self, indicator):
+        async def request(client):
+            if indicator["source"] == "ecb":
+                return await fetch_ecb(client, indicator["countries"])
+            return await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
+
+        if self.client is not None:
+            result = await request(self.client)
+        else:
+            async with httpx.AsyncClient(follow_redirects=False) as client:
+                result = await request(client)
+        # Cache is bounded by the seven allowlisted indicators; raw responses are kept only in release snapshots.
+        result = {k: v for k, v in result.items() if k != "raw_responses"}
+        self._cache[indicator["id"]] = (self.clock(), result)
+        return result
+
+    async def _live(self, indicator):
+        key = indicator["id"]
+        cached = self._cache.get(key)
+        ttl = 3600 if indicator["source"] == "ecb" else 86400
+        if cached and self.clock() - cached[0] < ttl:
+            return cached[1]
+        if key not in self._inflight:
+            self._inflight[key] = asyncio.create_task(self._fetch(indicator))
+        task = self._inflight[key]
+        try:
+            return await asyncio.shield(task)
+        finally:
+            if task.done() and self._inflight.get(key) is task:
+                self._inflight.pop(key, None)
+
+    async def series(
+        self,
+        indicator_id,
+        countries,
+        start_period=None,
+        end_period=None,
+        transform="level",
+        base_period=None,
+        refresh=False,
+    ):
+        indicator = self._validate(indicator_id, countries, start_period, end_period, transform, base_period)
+        warnings, fallback, mode = [], False, "snapshot"
+        payload = self._snapshots.get(indicator_id)
+        cached = self._cache.get(indicator_id)
+        ttl = 3600 if indicator["source"] == "ecb" else 86400
+        if cached and self.clock() - cached[0] < ttl:
+            payload, mode = cached[1], "live"
+        if refresh or payload is None:
+            try:
+                payload = await self._live(indicator)
+                mode = "live"
+            except ProviderError as error:
+                payload = self._snapshots.get(indicator_id)
+                if payload is None:
+                    raise DomainError(
+                        "data_unavailable",
+                        "Official provider is unavailable and no verified snapshot exists.",
+                        503,
+                        True,
+                    ) from error
+                mode, fallback = "snapshot", True
+                warnings.append("Official provider refresh failed; showing the verified bundled snapshot.")
+        rows = [r for r in payload["observations"] if r["country"] in countries]
+        rows = _fill_interior_gaps(rows, indicator["frequency"])
+        try:
+            transformed, calculation, transform_warnings = transform_observations(
+                rows, transform, indicator["frequency"], base_period, indicator["allowed_transforms"]
+            )
+        except ValueError as error:
+            raise DomainError("invalid_transform", str(error)) from error
+
+        def visible(period):
+            return (start_period is None or period >= start_period) and (
+                end_period is None or period <= end_period
+            )
+
+        transformed = [row for row in transformed if visible(row["period"])]
+        transformed.sort(key=lambda row: (countries.index(row["country"]), row["period"]))
+        if calculation:
+            calculation["inputs"] = [r for r in calculation["inputs"] if visible(r["period"])]
+        # Transform warnings from the lookback outside the visible window are not selection warnings.
+        warnings.extend(
+            w for w in transform_warnings if any(f"{r['country']} {r['period']}:" in w for r in transformed)
+        )
+        if any(row["value"] is None for row in transformed):
+            warnings.append("Missing observations remain gaps; no values are forward-filled.")
+        if any(row.get("status") == "E" for row in transformed):
+            warnings.append("Some provider observations are estimates (status E).")
+        coverage = {}
+        lineage = []
+        for country in countries:
+            source_periods = [r["period"] for r in rows if r["country"] == country]
+            if source_periods and start_period and start_period < min(source_periods):
+                warnings.append(
+                    f"{country}: requested start {start_period} precedes available source coverage {min(source_periods)}."
+                )
+            if source_periods and end_period and end_period > max(source_periods):
+                warnings.append(
+                    f"{country}: requested end {end_period} follows the latest available source period {max(source_periods)}."
+                )
+            country_rows = [r for r in transformed if r["country"] == country]
+            observed = [r for r in country_rows if r["value"] is not None]
+            coverage[country] = {
+                "start": country_rows[0]["period"] if country_rows else None,
+                "end": country_rows[-1]["period"] if country_rows else None,
+                "last_observed_period": observed[-1]["period"] if observed else None,
+            }
+            if not observed:
+                warnings.append(f"{country}: no observed values in the selected window.")
+            source_code = (
+                f"HICP/M.{'FR' if country == 'FRA' else 'DE'}.N.000000.4D0.ANR"
+                if indicator["source"] == "ecb"
+                else indicator["source_code"]
+            )
+            lineage.append(
+                {
+                    "country": country,
+                    "source": indicator["source"],
+                    "source_code": source_code,
+                    "source_url": payload["source_url"],
+                    "retrieved_at": payload["retrieved_at"],
+                    "data_mode": mode,
+                    "snapshot_version": payload.get("snapshot_version") if mode == "snapshot" else None,
+                    "is_fallback": fallback,
+                }
+            )
+        if calculation:
+            calculation["sources"] = lineage
+        result = {
+            "indicator": indicator,
+            "countries": list(countries),
+            "transform": transform,
+            "base_period": base_period if transform == "index_100" else None,
+            "observations": deepcopy(transformed),
+            "lineage": lineage,
+            "coverage": coverage,
+            "warnings": list(dict.fromkeys(warnings)),
+        }
+        if calculation:
+            result["calculation"] = calculation
+        return result

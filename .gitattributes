@@ -1,0 +1,2 @@
+# Provider bytes are hashed in the snapshot manifest; preserve exact line endings.
+packages/data/snapshots/** -text whitespace=cr-at-eol

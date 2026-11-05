@@ -1,0 +1,282 @@
+{
+  "observations": [
+    {
+      "country": "DEU",
+      "period": "2015",
+      "value": 41929.7549110722
+    },
+    {
+      "country": "DEU",
+      "period": "2016",
+      "value": 42948.9381932694
+    },
+    {
+      "country": "DEU",
+      "period": "2017",
+      "value": 45553.9341495339
+    },
+    {
+      "country": "DEU",
+      "period": "2018",
+      "value": 48916.1686612154
+    },
+    {
+      "country": "DEU",
+      "period": "2019",
+      "value": 47656.199739747
+    },
+    {
+      "country": "DEU",
+      "period": "2020",
+      "value": 47394.8734504469
+    },
+    {
+      "country": "DEU",
+      "period": "2021",
+      "value": 52349.2459994422
+    },
+    {
+      "country": "DEU",
+      "period": "2022",
+      "value": 50506.5179638543
+    },
+    {
+      "country": "DEU",
+      "period": "2023",
+      "value": 54776.7668235491
+    },
+    {
+      "country": "DEU",
+      "period": "2024",
+      "value": 56103.7323182554
+    },
+    {
+      "country": "DEU",
+      "period": "2025",
+      "value": 60496.4350820414
+    },
+    {
+      "country": "FRA",
+      "period": "2015",
+      "value": 36702.4323733379
+    },
+    {
+      "country": "FRA",
+      "period": "2016",
+      "value": 37024.2157133669
+    },
+    {
+      "country": "FRA",
+      "period": "2017",
+      "value": 38687.1626407164
+    },
+    {
+      "country": "FRA",
+      "period": "2018",
+      "value": 41418.1766484844
+    },
+    {
+      "country": "FRA",
+      "period": "2019",
+      "value": 40408.2848574751
+    },
+    {
+      "country": "FRA",
+      "period": "2020",
+      "value": 39169.8606000707
+    },
+    {
+      "country": "FRA",
+      "period": "2021",
+      "value": 43725.0999521245
+    },
+    {
+      "country": "FRA",
+      "period": "2022",
+      "value": 40988.6396406579
+    },
+    {
+      "country": "FRA",
+      "period": "2023",
+      "value": 44700.1384177544
+    },
+    {
+      "country": "FRA",
+      "period": "2024",
+      "value": 46103.0840855884
+    },
+    {
+      "country": "FRA",
+      "period": "2025",
+      "value": 48985.7307807924
+    },
+    {
+      "country": "GBR",
+      "period": "2015",
+      "value": 45256.040227057
+    },
+    {
+      "country": "GBR",
+      "period": "2016",
+      "value": 41258.5374285695
+    },
+    {
+      "country": "GBR",
+      "period": "2017",
+      "value": 40918.0520870944
+    },
+    {
+      "country": "GBR",
+      "period": "2018",
+      "value": 43704.3162296687
+    },
+    {
+      "country": "GBR",
+      "period": "2019",
+      "value": 43160.6843971799
+    },
+    {
+      "country": "GBR",
+      "period": "2020",
+      "value": 40815.1255364787
+    },
+    {
+      "country": "GBR",
+      "period": "2021",
+      "value": 47695.6491523474
+    },
+    {
+      "country": "GBR",
+      "period": "2022",
+      "value": 47034.7795621476
+    },
+    {
+      "country": "GBR",
+      "period": "2023",
+      "value": 49919.6896621586
+    },
+    {
+      "country": "GBR",
+      "period": "2024",
+      "value": 53341.3131094262
+    },
+    {
+      "country": "GBR",
+      "period": "2025",
+      "value": 57601.9621201954
+    },
+    {
+      "country": "TUN",
+      "period": "2015",
+      "value": 4014.94773686432
+    },
+    {
+      "country": "TUN",
+      "period": "2016",
+      "value": 3847.80354448809
+    },
+    {
+      "country": "TUN",
+      "period": "2017",
+      "value": 3619.03247319953
+    },
+    {
+      "country": "TUN",
+      "period": "2018",
+      "value": 3628.10366464236
+    },
+    {
+      "country": "TUN",
+      "period": "2019",
+      "value": 3528.87213306798
+    },
+    {
+      "country": "TUN",
+      "period": "2020",
+      "value": 3548.65363663803
+    },
+    {
+      "country": "TUN",
+      "period": "2021",
+      "value": 3906.93926319391
+    },
+    {
+      "country": "TUN",
+      "period": "2022",
+      "value": 3707.29283414381
+    },
+    {
+      "country": "TUN",
+      "period": "2023",
+      "value": 3951.11683376921
+    },
+    {
+      "country": "TUN",
+      "period": "2024",
+      "value": 4187.64079392362
+    },
+    {
+      "country": "TUN",
+      "period": "2025",
+      "value": 4656.63818386852
+    },
+    {
+      "country": "USA",
+      "period": "2015",
+      "value": 56849.4697923159
+    },
+    {
+      "country": "USA",
+      "period": "2016",
+      "value": 57976.628204291
+    },
+    {
+      "country": "USA",
+      "period": "2017",
+      "value": 60047.7190728307
+    },
+    {
+      "country": "USA",
+      "period": "2018",
+      "value": 62875.6661382728
+    },
+    {
+      "country": "USA",
+      "period": "2019",
+      "value": 65227.9565911038
+    },
+    {
+      "country": "USA",
+      "period": "2020",
+      "value": 64465.2971415748
+    },
+    {
+      "country": "USA",
+      "period": "2021",
+      "value": 71441.2319805947
+    },
+    {
+      "country": "USA",
+      "period": "2022",
+      "value": 78008.6895811877
+    },
+    {
+      "country": "USA",
+      "period": "2023",
+      "value": 82586.7847707894
+    },
+    {
+      "country": "USA",
+      "period": "2024",
+      "value": 86169.6641581917
+    },
+    {
+      "country": "USA",
+      "period": "2025",
+      "value": 90026.5163005744
+    }
+  ],
+  "source_url": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NY.GDP.PCAP.CD?format=json&date=2015%3A2026&per_page=1000&page=1",
+  "retrieved_at": "2026-11-05T11:24:04.031543+00:00",
+  "last_updated": "2026-10-08"
+}

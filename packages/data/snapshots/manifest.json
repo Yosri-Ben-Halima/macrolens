@@ -1,0 +1,248 @@
+{
+  "version": "20261105T112401Z",
+  "generated_at": "2026-11-05T11:24:01.246938+00:00",
+  "bundles": [
+    {
+      "indicator_id": "gdp_growth",
+      "source": "world_bank",
+      "source_code": "NY.GDP.MKTP.KD.ZG",
+      "retrieved_at": "2026-11-05T11:24:02.774422+00:00",
+      "responses": [
+        {
+          "file": "gdp_growth.raw.1.json",
+          "sha256": "9d4dfe6a3a9484e69dff4de2a9a6c2bff7c3d68ef1bd1875bf3dfb507b535f49",
+          "bytes": 12002,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:02.774422+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "gdp_growth.json",
+        "sha256": "12e3b5e09cc8b0504b5ed1e626b091c7b47c2e44f1ad4087dd063cf936ae1ce9",
+        "bytes": 5388
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "inflation_cpi",
+      "source": "world_bank",
+      "source_code": "FP.CPI.TOTL.ZG",
+      "retrieved_at": "2026-11-05T11:24:03.358940+00:00",
+      "responses": [
+        {
+          "file": "inflation_cpi.raw.1.json",
+          "sha256": "520e41a98a7d55e92d81996a22774c5bb24fbdc4b609a288c59c2103ee61fb98",
+          "bytes": 12698,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/FP.CPI.TOTL.ZG?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:03.358940+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "inflation_cpi.json",
+        "sha256": "ece0da9769ee35abd60153840e3413f7151d853c70c1ed8ab7a81f9c1995d931",
+        "bytes": 5366
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "unemployment",
+      "source": "world_bank",
+      "source_code": "SL.UEM.TOTL.ZS",
+      "retrieved_at": "2026-11-05T11:24:03.681470+00:00",
+      "responses": [
+        {
+          "file": "unemployment.raw.1.json",
+          "sha256": "0f5587baa0f49d743d677111a0fe7443f8af5010feef0e7c830c13c157a996c9",
+          "bytes": 13759,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/SL.UEM.TOTL.ZS?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:03.681470+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "unemployment.json",
+        "sha256": "31f7287c4a7904543f43e638d6ad8e3d2609a55cd6d1f5e7af77b7cffcfc6741",
+        "bytes": 4777
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "gdp_per_capita",
+      "source": "world_bank",
+      "source_code": "NY.GDP.PCAP.CD",
+      "retrieved_at": "2026-11-05T11:24:04.031543+00:00",
+      "responses": [
+        {
+          "file": "gdp_per_capita.raw.1.json",
+          "sha256": "830fd1254015154bfdafc4382acf1d155ce3e399755cd84ab41cf7c27cc05555",
+          "bytes": 12212,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NY.GDP.PCAP.CD?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:04.031543+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "gdp_per_capita.json",
+        "sha256": "47317342101533174ce950de1860570367b7f2a804bcd6ecb58b9bf69c91b0be",
+        "bytes": 5375
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "population",
+      "source": "world_bank",
+      "source_code": "SP.POP.TOTL",
+      "retrieved_at": "2026-11-05T11:24:04.583152+00:00",
+      "responses": [
+        {
+          "file": "population.raw.1.json",
+          "sha256": "359a66f9b94fe871e3645e99e95452c12e5ff68d0a08d82d7586dbfedd6e67f5",
+          "bytes": 11016,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/SP.POP.TOTL?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:04.583152+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "population.json",
+        "sha256": "5dac775f9e2fd3450fa84bf51a124d074ac08fc43bf080fb7b16b76cc11e5ca0",
+        "bytes": 5056
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "exports_pct_gdp",
+      "source": "world_bank",
+      "source_code": "NE.EXP.GNFS.ZS",
+      "retrieved_at": "2026-11-05T11:24:05.185872+00:00",
+      "responses": [
+        {
+          "file": "exports_pct_gdp.raw.1.json",
+          "sha256": "8976f769bd46b3b2c1244b1870701479e673d46e3ca9232982fc587d2864eaed",
+          "bytes": 12856,
+          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NE.EXP.GNFS.ZS?format=json&date=2015%3A2026&per_page=1000&page=1",
+          "retrieved_at": "2026-11-05T11:24:05.185872+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "exports_pct_gdp.json",
+        "sha256": "11d0956df581685bc68787f4b64abf344f4b61333c63cf094f684357a5ed012f",
+        "bytes": 5359
+      },
+      "license": {
+        "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
+        "url": "https://datacatalog.worldbank.org/public-licenses",
+        "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
+      },
+      "countries": [
+        "FRA",
+        "DEU",
+        "USA",
+        "GBR",
+        "TUN"
+      ],
+      "observation_count": 55,
+      "coverage_start": "2015",
+      "coverage_end": "2025"
+    },
+    {
+      "indicator_id": "hicp_annual_rate",
+      "source": "ecb",
+      "source_code": "HICP/M.{FR|DE}.N.000000.4D0.ANR",
+      "retrieved_at": "2026-11-05T11:24:05.434726+00:00",
+      "responses": [
+        {
+          "file": "hicp_annual_rate.raw.1.csv",
+          "sha256": "4c84053a12844c74589a1b93ccec1ddb1b57c0e2f826ee09614bc355f3176562",
+          "bytes": 13675,
+          "query": "https://data-api.ecb.europa.eu/service/data/HICP/M.FR+DE.N.000000.4D0.ANR?startPeriod=2025-01&endPeriod=2026-11&format=csvdata",
+          "retrieved_at": "2026-11-05T11:24:05.434726+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "hicp_annual_rate.json",
+        "sha256": "e955f0b8b69221e05e885ee3ebea722c096fd768af8bd5c74913fa92b3b825d6",
+        "bytes": 4853
+      },
+      "license": {
+        "name": "ECB public statistical information: free reuse subject to attribution and applicable third-party rights",
+        "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+        "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied."
+      },
+      "countries": [
+        "FRA",
+        "DEU"
+      ],
+      "observation_count": 44,
+      "coverage_start": "2025-01",
+      "coverage_end": "2026-10"
+    }
+  ]
+}

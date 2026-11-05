@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, feat/working-mvp]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.21'
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: uv sync --locked
+      - run: uv run ruff check apps/api packages tests scripts
+      - run: uv run pytest -q
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run lint && npm run typecheck && npm run test -- --run && npm run build
+        working-directory: apps/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e
+        working-directory: apps/web
+      - run: docker build -t macrolens:ci .
+      - name: Container readiness
+        run: |
+          docker run -d --name macrolens -p 10000:10000 macrolens:ci
+          for i in $(seq 1 20); do
+            if curl --fail http://localhost:10000/health/ready; then
+              curl --fail http://localhost:10000/ | grep -q MacroLens
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs macrolens
+          exit 1

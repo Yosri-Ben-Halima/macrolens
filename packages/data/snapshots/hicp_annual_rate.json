@@ -1,0 +1,272 @@
+{
+  "observations": [
+    {
+      "country": "DEU",
+      "period": "2025-01",
+      "value": 2.8,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-02",
+      "value": 2.6,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-03",
+      "value": 2.3,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-04",
+      "value": 2.2,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-05",
+      "value": 2.1,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-06",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-07",
+      "value": 1.9,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-08",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-09",
+      "value": 2.3,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-10",
+      "value": 2.3,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-11",
+      "value": 2.5,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2025-12",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-01",
+      "value": 2.1,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-02",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-03",
+      "value": 2.8,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-04",
+      "value": 2.9,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-05",
+      "value": 2.7,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-06",
+      "value": 2.4,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-07",
+      "value": 2.8,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-08",
+      "value": 2.9,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-09",
+      "value": 3.3,
+      "status": "A"
+    },
+    {
+      "country": "DEU",
+      "period": "2026-10",
+      "value": 2.8,
+      "status": "E"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-01",
+      "value": 1.8,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-02",
+      "value": 0.9,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-03",
+      "value": 0.9,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-04",
+      "value": 0.9,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-05",
+      "value": 0.6,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-06",
+      "value": 0.9,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-07",
+      "value": 0.9,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-08",
+      "value": 0.8,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-09",
+      "value": 1.1,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-10",
+      "value": 0.8,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-11",
+      "value": 0.8,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2025-12",
+      "value": 0.7,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-01",
+      "value": 0.4,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-02",
+      "value": 1.1,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-03",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-04",
+      "value": 2.5,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-05",
+      "value": 2.8,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-06",
+      "value": 2.0,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-07",
+      "value": 2.4,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-08",
+      "value": 2.6,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-09",
+      "value": 3.4,
+      "status": "A"
+    },
+    {
+      "country": "FRA",
+      "period": "2026-10",
+      "value": 3.8,
+      "status": "E"
+    }
+  ],
+  "source_url": "https://data-api.ecb.europa.eu/service/data/HICP/M.FR+DE.N.000000.4D0.ANR?startPeriod=2025-01&endPeriod=2026-11&format=csvdata",
+  "retrieved_at": "2026-11-05T11:24:05.434726+00:00",
+  "provider_unit": "PCCH",
+  "unit_multiplier": 0
+}

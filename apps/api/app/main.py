@@ -1,0 +1,283 @@
+"""Same-origin MacroLens API and static application."""
+
+import asyncio
+import csv
+import io
+import logging
+import os
+import re
+import time
+import uuid
+from collections import OrderedDict, deque
+from pathlib import Path
+from typing import Annotated, Literal
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from packages.analytics import compare
+from packages.data.service import DataService, DomainError
+
+ROOT = Path(__file__).resolve().parents[3]
+load_dotenv(ROOT / ".env")
+load_dotenv(ROOT / "macrolens-engineering" / ".env")
+logger = logging.getLogger("macrolens")
+PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]))?$")
+
+
+class Selection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    indicator_id: str = Field(min_length=1, max_length=80)
+    countries: list[str] = Field(min_length=1, max_length=5)
+    start_period: str | None = None
+    end_period: str | None = None
+    transform: Literal["level", "pct_change", "yoy", "index_100"] = "level"
+    base_period: str | None = None
+
+    @model_validator(mode="after")
+    def validate_selection(self):
+        if len(set(self.countries)) != len(self.countries):
+            raise ValueError("Choose distinct countries")
+        if any(not re.fullmatch(r"[A-Z]{3}", country) for country in self.countries):
+            raise ValueError("Countries must be uppercase ISO3 identifiers")
+        for period in [self.start_period, self.end_period, self.base_period]:
+            if period is not None and not PERIOD.fullmatch(period):
+                raise ValueError("Periods must be YYYY or YYYY-MM")
+        if self.start_period and self.end_period:
+            if len(self.start_period) != len(self.end_period) or self.start_period > self.end_period:
+                raise ValueError("Choose an ascending period range with one frequency")
+            if int(self.end_period[:4]) - int(self.start_period[:4]) > 60:
+                raise ValueError("Choose at most 60 years")
+        if self.transform == "index_100" and not self.base_period:
+            raise ValueError("Choose an observed base period for index_100")
+        if self.transform != "index_100" and self.base_period is not None:
+            raise ValueError("A base period is only used for index_100")
+        return self
+
+
+class ConversationTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    message: str = Field(min_length=1, max_length=2000)
+    context: Selection
+    context_revision: int = Field(default=0, ge=0)
+    conversation: list[ConversationTurn] = Field(default_factory=list, max_length=6)
+
+
+def query_selection(
+    indicator_id: str,
+    countries: str = "FRA",
+    start: str | None = None,
+    end: str | None = None,
+    transform: str = "level",
+    base_period: str | None = None,
+):
+    try:
+        return Selection(
+            indicator_id=indicator_id, countries=countries.split(","),
+            start_period=start, end_period=end, transform=transform, base_period=base_period,
+        )
+    except ValueError as exc:
+        raise DomainError("INVALID_REQUEST", str(exc), 422) from exc
+
+
+def create_app(service=None):
+    app = FastAPI(title="MacroLens", version="0.1.0")
+    data = service if service is not None else DataService()
+    app.state.data = data
+    rate_windows = OrderedDict()
+    active_asks = set()
+
+    def failure(request, code, message, status, retryable=False):
+        return JSONResponse(status_code=status, content={"error": {
+            "code": code, "message": message, "retryable": retryable,
+            "request_id": getattr(request.state, "request_id", uuid.uuid4().hex),
+        }})
+
+    @app.middleware("http")
+    async def request_boundary(request: Request, call_next):
+        request.state.request_id = uuid.uuid4().hex
+        started = time.monotonic()
+        if request.url.path.startswith("/api/"):
+            category = "ask" if request.url.path == "/api/v1/ask" else "data"
+            # Forwarded headers are not trusted for per-process classroom-demo throttling.
+            identity = (request.client.host if request.client else "local", category)
+            window = rate_windows.setdefault(identity, deque())
+            rate_windows.move_to_end(identity)
+            while len(rate_windows) > 1000:
+                rate_windows.popitem(last=False)
+            now = time.monotonic()
+            while window and now - window[0] >= 60:
+                window.popleft()
+            if len(window) >= (5 if category == "ask" else 120):
+                response = failure(request, "RATE_LIMIT", "Please wait before trying again", 429, True)
+                response.headers["Retry-After"] = "60"
+                return response
+            window.append(now)
+        if request.method == "POST":
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > 32768:
+                    return failure(request, "REQUEST_TOO_LARGE", "Request body exceeds 32 KiB", 413)
+            request._body = bytes(body)
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        logger.info("request route=%s status=%s duration_ms=%.0f request_id=%s",
+                    request.url.path, response.status_code,
+                    (time.monotonic() - started) * 1000, request.state.request_id)
+        return response
+
+    @app.exception_handler(DomainError)
+    async def domain_error(request, exc):
+        return failure(request, exc.code, exc.message, exc.status, getattr(exc, "retryable", False))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        details = "; ".join(f"{'.'.join(map(str, item['loc']))}: {item['msg']}" for item in exc.errors())
+        return failure(request, "INVALID_REQUEST", details, 422)
+
+    @app.exception_handler(Exception)
+    async def internal_error(request, exc):
+        logger.error("unexpected_error type=%s request_id=%s", type(exc).__name__, request.state.request_id)
+        return failure(request, "INTERNAL_ERROR", "The request could not be completed", 500)
+
+    @app.get("/health/live")
+    def live():
+        return {"status": "ok"}
+
+    @app.get("/health/ready")
+    def ready():
+        available = data.ready()
+        return JSONResponse(status_code=200 if available else 503,
+                            content={"status": "ready" if available else "unavailable",
+                                     "snapshot_version": data.snapshot_version})
+
+    @app.get("/api/v1/catalog")
+    def catalog():
+        return data.catalog()
+
+    async def selected(selection, refresh=False):
+        return await data.series(**selection.model_dump(), refresh=refresh)
+
+    @app.get("/api/v1/overview")
+    async def overview(country: Annotated[str, Query(pattern="^[A-Z]{3}$")] = "FRA", refresh: bool = False):
+        indicators = [item for item in data.catalog()["indicators"] if item["source"] == "world_bank"]
+
+        async def card(indicator):
+            result = await selected(Selection(indicator_id=indicator["id"], countries=[country]), refresh)
+            observations = [row for row in result["observations"] if row["value"] is not None]
+            latest = observations[-1] if observations else None
+            previous = observations[-2] if len(observations) > 1 else None
+            change = None
+            change_unit = "percentage points" if "percent" in indicator["unit"].lower() else "percent"
+            if latest and previous and int(latest["period"]) - int(previous["period"]) == 1:
+                if change_unit == "percentage points":
+                    change = latest["value"] - previous["value"]
+                elif previous["value"] != 0:
+                    change = 100 * (latest["value"] / previous["value"] - 1)
+            return {"indicator": indicator, "value": latest["value"] if latest else None,
+                    "period": latest["period"] if latest else None,
+                    "previous_value": previous["value"] if previous else None,
+                    "previous_period": previous["period"] if previous else None,
+                    "change": change, "change_unit": change_unit,
+                    "lineage": result["lineage"][0],
+                    "sparkline": [{"period": row["period"], "value": row["value"]} for row in observations[-12:]],
+                    "warnings": result["warnings"]}
+
+        cards = await asyncio.gather(*(card(item) for item in indicators))
+        return {"country": country, "cards": cards, "warnings": list(dict.fromkeys(
+            warning for item in cards for warning in item["warnings"]))}
+
+    @app.get("/api/v1/series/{indicator_id}/export.csv")
+    async def export_csv(indicator_id: str, countries: str = "FRA", start: str | None = None,
+                         end: str | None = None, transform: str = "level", base_period: str | None = None,
+                         refresh: bool = False):
+        selection = query_selection(indicator_id, countries, start, end, transform, base_period)
+        series = await selected(selection, refresh)
+        output = io.StringIO(newline="")
+        fields = ["indicator_id", "country", "period", "value", "status", "unit", "frequency",
+                  "transform", "base_period", "source", "source_url", "retrieved_at", "data_mode",
+                  "snapshot_version", "is_fallback"]
+        writer = csv.DictWriter(output, fieldnames=fields)
+        writer.writeheader()
+        lineage = {item["country"]: item for item in series["lineage"]}
+        for observation in series["observations"]:
+            source = lineage[observation["country"]]
+            record = {**source, **observation, "indicator_id": indicator_id,
+                      "unit": "index (base=100)" if transform == "index_100" else
+                              "percent change" if transform in ("pct_change", "yoy") else series["indicator"]["unit"],
+                      "frequency": series["indicator"]["frequency"], "transform": transform,
+                      "base_period": base_period or ""}
+            writer.writerow({key: record.get(key, "") for key in fields})
+        return Response(output.getvalue(), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="macrolens-{indicator_id}.csv"'})
+
+    @app.get("/api/v1/series/{indicator_id}")
+    async def series(indicator_id: str, countries: str = "FRA", start: str | None = None,
+                     end: str | None = None, transform: str = "level", base_period: str | None = None,
+                     refresh: bool = False):
+        return await selected(query_selection(indicator_id, countries, start, end, transform, base_period), refresh)
+
+    @app.post("/api/v1/analytics/transform")
+    async def transform(selection: Selection):
+        return await selected(selection)
+
+    @app.post("/api/v1/analytics/compare")
+    async def comparison(selection: Selection):
+        return compare(await selected(selection))
+
+    @app.get("/api/v1/runtime/capabilities")
+    def capabilities():
+        from packages.agent.service import capabilities as agent_capabilities
+
+        agent = agent_capabilities()
+        mode = agent["agent_mode"]
+        return {**agent, "ai_enabled": mode in ("fixture", "live"), "agent_mode": mode,
+                "snapshot_version": data.snapshot_version, "providers": ["world_bank", "ecb"]}
+
+    @app.post("/api/v1/ask")
+    async def ask(payload: AskRequest, request: Request):
+        from packages.agent.service import answer
+
+        identity = request.client.host if request.client else "local"
+        if identity in active_asks:
+            return failure(request, "ASK_IN_PROGRESS", "Wait for your current analysis to finish", 429, True)
+        active_asks.add(identity)
+        try:
+            await selected(payload.context)
+            return await answer(payload.message.strip(), payload.context.model_dump(),
+                                [turn.model_dump() for turn in payload.conversation], payload.context_revision, data)
+        finally:
+            active_asks.discard(identity)
+
+    static = Path(os.getenv("STATIC_DIR", str(ROOT / "apps" / "web" / "dist")))
+    if (static / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=static / "assets"), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str, request: Request):
+        if path.startswith(("api/", "health/")):
+            return failure(request, "NOT_FOUND", "Unknown API endpoint", 404)
+        if path not in ("", "explore", "compare", "about"):
+            return failure(request, "NOT_FOUND", "Unknown page", 404)
+        if (static / "index.html").is_file():
+            return FileResponse(static / "index.html")
+        return JSONResponse({"name": "MacroLens", "message": "Build apps/web to serve the dashboard",
+                             "api": "/docs"}, status_code=503)
+
+    return app
+
+
+app = create_app()
