@@ -8,6 +8,9 @@ Students, economics researchers and curious analysts need one accessible interfa
 **Job-to-be-done:** “Compare inflation and growth in France and Germany, understand data periods and units, and show my calculations.”
 
 ## 2. Core experience
+
+The owner's confirmed working-app acceptance decision is [Define the working-app acceptance journey](https://github.com/Yosri-Ben-Halima/macrolens/issues/2). Consult its resolution for the authoritative access, journey and failure-handling requirements; remaining details are settled through the map's other decision tickets.
+
 Dashboard with top navigation, category cards and indicators, Plotly trend chart, comparison panel and right-hand AI analysis assistant. All figures must indicate geography, exact unit, frequency, reference period and last source update or snapshot date. Show missing values rather than faking continuity.
 
 ## 3. MVP functional requirements
