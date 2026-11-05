@@ -1,0 +1,471 @@
+{
+  "title": "Sherlock public client static evidence",
+  "captured_date": "2026-11-05",
+  "source": {
+    "url": "https://app.meetsherlock.ai/static/js/main.6fb657d8.js",
+    "acquisition": "Parent downloaded via Invoke-WebRequest; URL also present as runtime request-6.",
+    "runtime_evidence_id": "ev_b3e71c6834ced1533c52827fcd1d95297aad6b647c634dcca8cbaa8422353cf7",
+    "local_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\macrolens-sherlock-research-20261105\\main.6fb657d8.js",
+    "sha256": "d0c33152e0ef2fc73dc7a24f3c402dff6d551388a7ac3cccf5fdaa8b79977792",
+    "byte_length": 6302391,
+    "encoding": "UTF-8"
+  },
+  "locator_convention": {
+    "unit": "UTF-16 code units",
+    "base": 0,
+    "scope": "Exact decoded bundle identified by SHA-256",
+    "needle_occurrence": "Zero-based occurrence; every retained locator is exact first occurrence.",
+    "verification": "Needles resolved against source and offsets checked by UTF-16 slice during generation."
+  },
+  "limitations": [
+    "Static inspection of one public production bundle; no source map, server source, authenticated API response, or database inspected.",
+    "Selected exact-string searches and bounded context reads, not exhaustive feature/endpoint inventory.",
+    "Bundled modules and request selections do not establish execution, available data, or server implementation.",
+    "No backend requests or authenticated routes invoked by this worker.",
+    "Bounded searches for Take Notes, Notes, notes and note did not establish app notes: generic footnotes, financial notereceivable and bundled vocabulary are insufficient evidence.",
+    "Rendered artifacts do not prove model grounding, factual accuracy, retrieval or orchestration.",
+    "Authorization construction syntax only; no credentials retained."
+  ],
+  "records": [
+    {
+      "id": "react",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "rendererPackageName:\"react-dom\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 606464
+        },
+        {
+          "needle": "Q.createRoot(document.getElementById(\"root\"))",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6302191
+        }
+      ],
+      "observed": "React DOM renderer declaration and application mounting call are present.",
+      "inference": "React frontend indicated; bundled declaration is not a complete dependency audit.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "material-ui",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "MuiTable:{defaultProps:",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 701819
+        },
+        {
+          "needle": "name:\"MuiTableContainer\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1270335
+        }
+      ],
+      "observed": "MUI component and theme identifiers are present.",
+      "inference": "Material UI code is bundled; dependency lockfile not inspected.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "chart-engine",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "recharts-wrapper",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1727429
+        }
+      ],
+      "observed": "Recharts-specific chart wrapper class is present.",
+      "inference": "Recharts code is bundled; not proof every visible chart uses it.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "apollo",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "new ES({link:LS([nP,rP])",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1255678
+        },
+        {
+          "needle": "Creating New apollo client",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1255649
+        }
+      ],
+      "observed": "Client initializes linked transport and normalized cache/type policies next to Apollo-labelled diagnostic.",
+      "inference": "Apollo client architecture strongly indicated; backend remains unknown.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "endpoint",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "uri:\"https://api.meetsherlock.ai/graphql\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1255563
+        }
+      ],
+      "observed": "HTTP GraphQL transport explicitly configured for public API URL.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "authentication",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "e.tokens.accessToken.toString()",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1254987
+        },
+        {
+          "needle": "authorization:`Bearer ${n}`",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1255110
+        }
+      ],
+      "observed": "Client conditionally builds Bearer header from access-token string. No credential value retained.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "macro-contract",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "query GetEconomicIndex",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 970525
+        },
+        {
+          "needle": "percentChangeVsPriorMonth",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 970789
+        },
+        {
+          "needle": "upIsGood",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 970909
+        }
+      ],
+      "observed": "Economic-index query selects FRED code, date/value history, monthly/yearly absolute and percentage changes, polarity, update frequency.",
+      "inference": "Requested contract only; data availability/freshness and ingestion not validated.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "macro-categories",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "dataSource:\"Consumer Health\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2003705
+        },
+        {
+          "needle": "dataSource:\"Housing Market\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2003854
+        },
+        {
+          "needle": "dataSource:\"Inflation\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2004146
+        },
+        {
+          "needle": "dataSource:\"Goods And Services\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2004295
+        },
+        {
+          "needle": "dataSource:\"Labor Market\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2248421
+        }
+      ],
+      "observed": "Literal sections organize selected FRED-style code lists.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "macro-series",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "economicIndex:[\"ADXTNO\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2002123
+        },
+        {
+          "needle": "economicIndex:[\"DGS1MO\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2250894
+        },
+        {
+          "needle": "economicIndex:[\"A191RL1Q225SBEA\"]",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2251599
+        }
+      ],
+      "observed": "Selections include macro basket, Treasury maturity series, GDP growth series.",
+      "inference": "Selection is not proof of valid provider mappings or live observations.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "macro-display-source",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "const r=\"https://fred.stlouisfed.org\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1232388
+        },
+        {
+          "needle": "window.open(e.fredUrl,\"_blank\")",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2216935
+        }
+      ],
+      "observed": "Field policies build FRED graph/series URLs; metric card click opens FRED link.",
+      "inference": "Scaling/transform correctness not independently validated.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "message-evidence",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "fragment Message_Frag on Message",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 952560
+        },
+        {
+          "needle": "sourceRecordId",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 952698
+        },
+        {
+          "needle": "isHistorical @client",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 952631
+        }
+      ],
+      "observed": "Messages select content, timestamp, sender and typed relevantData with source identity, labelled period/year/unit/value rows, key/value metadata. History flag client-derived.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "message-renderer",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "const{type:a}=e.messageData;switch(a)",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6190648
+        },
+        {
+          "needle": "case\"segmentedByLabel\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6190775
+        }
+      ],
+      "observed": "Renderer dispatches glAccount/null to latest-five-years chart and segmentedByLabel to segmented view.",
+      "inference": "Typed answer artifacts supported by static render logic; actual agent output unobserved.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "analysis-action",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "children:\"Review Complete Analysis\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6191842
+        },
+        {
+          "needle": "window.open(`/company/${a.companyId}/revenueDeepDive`",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6191573
+        }
+      ],
+      "observed": "Message action opens typed revenue/earnings page or analysis modal.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "calculation-contract",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "query CalculationMetricTable",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 972413
+        },
+        {
+          "needle": "calculationDescription",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 972709
+        },
+        {
+          "needle": "neutralSentimentDescription",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 972808
+        }
+      ],
+      "observed": "Calculation query selects output/unit/formula, exact input metric/value/unit/period/year, qualitative explanation fields.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "calculation-inspector",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "children:e.formula",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1934970
+        },
+        {
+          "needle": "formula:a.calculationDescription,inputs:a.inputs",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1944533
+        }
+      ],
+      "observed": "Calculation inspector binds input table and calculation description.",
+      "inference": "Inspectable calculation presentation indicated; server arithmetic and formulas unknown.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "suggestion-contract",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "query PickCompanyCategoryMessage",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 968600
+        },
+        {
+          "needle": "companyContextCategories",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 968660
+        }
+      ],
+      "observed": "Suggestion query selects categories, available account types, context questions and category/account-type references.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "suggestion-filter",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "s=new Set(l.map((e=>e.glAccountTypeName)))",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2234131
+        },
+        {
+          "needle": "contextQuestions.filter((e=>!s.has(e.glAccountTypeName)))",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2234225
+        }
+      ],
+      "observed": "Suggestion construction merges available-account questions and context questions; deduplicates by account type and filters by category.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "agent-mutations",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "mutation SendMessage($input: SendMessageInput!)",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 979447
+        },
+        {
+          "needle": "mutation SendContextMessage",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 979200
+        },
+        {
+          "needle": "mutation SendStockAnalysisMessage",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 979582
+        }
+      ],
+      "observed": "Generic, contextual, stock-analysis message mutations select Message_Frag. Context input includes question/company IDs; analysis input company ID/section code.",
+      "inference": "Request templates do not establish model/provider/tool loop. Complete SendMessageInput fields unresolved.",
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "structured-request",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "input:{start:pj.fromJSDate(t.formState.start)",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2219943
+        },
+        {
+          "needle": "glAccountId:t.formState.glAccountId",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2220088
+        },
+        {
+          "needle": "id:\"quarterly\",name:\"quarterly\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 2221036
+        }
+      ],
+      "observed": "Data form submits start/end/frequency/account ID; quarterly/annual options and five-year shortcut.",
+      "inference": null,
+      "runtime_verification": "Not established by this static record."
+    },
+    {
+      "id": "history-isolation",
+      "evidence_type": "shipped-client-static",
+      "locators": [
+        {
+          "needle": "query GetThreadForListedCompany",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 978963
+        },
+        {
+          "needle": "children:\"History\"",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 6194325
+        },
+        {
+          "needle": "activeMessages:c.filter((e=>!e.isHistorical))",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1267817
+        },
+        {
+          "needle": "r.listedCompanyId===a.listedCompanyId",
+          "occurrence_zero_based": 0,
+          "utf16_offset_zero_based": 1266581
+        }
+      ],
+      "observed": "Company-keyed thread query, Ask/History UI, active/history filtering, matching-company cache updates.",
+      "inference": "Client history contract visible; persistence technology and retention unknown.",
+      "runtime_verification": "Not established by this static record."
+    }
+  ],
+  "unknowns": [
+    "Backend language/framework/database/hosting topology",
+    "LLM provider/model/system prompt/tools/retrieval architecture",
+    "Complete generic SendMessageInput schema",
+    "Authenticated behavior and actual data freshness",
+    "History persistence/retention",
+    "Notes feature unresolved by bounded search"
+  ],
+  "recommended_macrolens_adaptations": [
+    "Typed evidence artifacts accompanying narrative",
+    "Inspectable formulas and exact input rows",
+    "Suggestions derived from available supported data",
+    "Source-link actions and thematic macro grouping",
+    "Context-keyed response/cache isolation"
+  ]
+}

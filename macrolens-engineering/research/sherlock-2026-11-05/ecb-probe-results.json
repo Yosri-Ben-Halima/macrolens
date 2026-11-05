@@ -1,0 +1,827 @@
+{
+  "scope": "Five bounded read-only requests; no credentials; TLS verification enabled",
+  "results": [
+    {
+      "name": "daily_fx_historical",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-02&endPeriod=2025-01-08&format=csvdata",
+      "retrieved_at": "2026-11-05T10:21:31.118251+00:00",
+      "request_headers": {
+        "Accept": "text/csv",
+        "Origin": "http://localhost:5173"
+      },
+      "credentials_sent": false,
+      "error": "TimeoutError: The read operation timed out",
+      "elapsed_seconds": 25.125
+    },
+    {
+      "name": "current_hicp_historical",
+      "url": "https://data-api.ecb.europa.eu/service/data/HICP/M.FR+DE.N.000000.4D0.ANR?startPeriod=2025-01&endPeriod=2025-03&format=csvdata",
+      "retrieved_at": "2026-11-05T10:21:56.236825+00:00",
+      "request_headers": {
+        "Accept": "text/csv",
+        "Origin": "http://localhost:5173"
+      },
+      "credentials_sent": false,
+      "http_status": 200,
+      "content_type": "text/csv",
+      "access_control_allow_origin": "*",
+      "bytes": 2192,
+      "sha256": "20e24385cdf1810557681fb086b46e5eee036ff58edbc3de73f457f12e982397",
+      "columns": [
+        "KEY",
+        "FREQ",
+        "REF_AREA",
+        "ADJUSTMENT",
+        "ICP_ITEM",
+        "DATA_PROVIDER",
+        "ICP_SUFFIX",
+        "TIME_PERIOD",
+        "OBS_VALUE",
+        "EMBARGO_TIME",
+        "COMMENT_OBS",
+        "PRE_BREAK_VALUE",
+        "CONF_STATUS",
+        "OBS_STATUS",
+        "TRANSFORMATION",
+        "COMMENT_TS",
+        "TIME_PER_COLLECT",
+        "ADJU_DETAIL",
+        "UPDATE_STATUS",
+        "TIME_FORMAT",
+        "BREAKS",
+        "COMPILING_ORG",
+        "DATA_COMP",
+        "DISS_ORG",
+        "DOM_SER_IDS",
+        "UNIT_INDEX_BASE",
+        "COVERAGE",
+        "DECIMALS",
+        "SOURCE_AGENCY",
+        "TITLE",
+        "TITLE_COMPL",
+        "UNIT",
+        "UNIT_MULT",
+        "COMMENT_DSET"
+      ],
+      "observation_count": 6,
+      "null_value_count": 0,
+      "series": [
+        {
+          "key": "HICP.M.DE.N.000000.4D0.ANR",
+          "frequency": "M",
+          "reference_area": "DE",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "Germany - HICP - Total, Annual rate of change, Statistical Office of the European Commission (Eurostat), Neither seasonally nor working day adjusted",
+          "coverage_start": "2025-01",
+          "coverage_end": "2025-03",
+          "observations": [
+            {
+              "period": "2025-01",
+              "value": 2.8,
+              "status": "A"
+            },
+            {
+              "period": "2025-02",
+              "value": 2.6,
+              "status": "A"
+            },
+            {
+              "period": "2025-03",
+              "value": 2.3,
+              "status": "A"
+            }
+          ]
+        },
+        {
+          "key": "HICP.M.FR.N.000000.4D0.ANR",
+          "frequency": "M",
+          "reference_area": "FR",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "France - HICP - Total, Annual rate of change, Statistical Office of the European Commission (Eurostat), Neither seasonally nor working day adjusted",
+          "coverage_start": "2025-01",
+          "coverage_end": "2025-03",
+          "observations": [
+            {
+              "period": "2025-01",
+              "value": 1.8,
+              "status": "A"
+            },
+            {
+              "period": "2025-02",
+              "value": 0.9,
+              "status": "A"
+            },
+            {
+              "period": "2025-03",
+              "value": 0.9,
+              "status": "A"
+            }
+          ]
+        }
+      ],
+      "elapsed_seconds": 0.282
+    },
+    {
+      "name": "current_hicp_recent",
+      "url": "https://data-api.ecb.europa.eu/service/data/HICP/M.FR+DE.N.000000.4D0.ANR?lastNObservations=2&format=csvdata",
+      "retrieved_at": "2026-11-05T10:21:56.522015+00:00",
+      "request_headers": {
+        "Accept": "text/csv",
+        "Origin": "http://localhost:5173"
+      },
+      "credentials_sent": false,
+      "http_status": 200,
+      "content_type": "text/csv",
+      "access_control_allow_origin": "*",
+      "bytes": 1587,
+      "sha256": "9ec8737b3f9c7a394746571d9577d05dfd55d4f40b07e80ea6805d8318de26d9",
+      "columns": [
+        "KEY",
+        "FREQ",
+        "REF_AREA",
+        "ADJUSTMENT",
+        "ICP_ITEM",
+        "DATA_PROVIDER",
+        "ICP_SUFFIX",
+        "TIME_PERIOD",
+        "OBS_VALUE",
+        "EMBARGO_TIME",
+        "COMMENT_OBS",
+        "PRE_BREAK_VALUE",
+        "CONF_STATUS",
+        "OBS_STATUS",
+        "TRANSFORMATION",
+        "COMMENT_TS",
+        "TIME_PER_COLLECT",
+        "ADJU_DETAIL",
+        "UPDATE_STATUS",
+        "TIME_FORMAT",
+        "BREAKS",
+        "COMPILING_ORG",
+        "DATA_COMP",
+        "DISS_ORG",
+        "DOM_SER_IDS",
+        "UNIT_INDEX_BASE",
+        "COVERAGE",
+        "DECIMALS",
+        "SOURCE_AGENCY",
+        "TITLE",
+        "TITLE_COMPL",
+        "UNIT",
+        "UNIT_MULT",
+        "COMMENT_DSET"
+      ],
+      "observation_count": 4,
+      "null_value_count": 0,
+      "series": [
+        {
+          "key": "HICP.M.DE.N.000000.4D0.ANR",
+          "frequency": "M",
+          "reference_area": "DE",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "Germany - HICP - Total, Annual rate of change, Statistical Office of the European Commission (Eurostat), Neither seasonally nor working day adjusted",
+          "coverage_start": "2026-09",
+          "coverage_end": "2026-10",
+          "observations": [
+            {
+              "period": "2026-09",
+              "value": 3.3,
+              "status": "A"
+            },
+            {
+              "period": "2026-10",
+              "value": 2.8,
+              "status": "E"
+            }
+          ]
+        },
+        {
+          "key": "HICP.M.FR.N.000000.4D0.ANR",
+          "frequency": "M",
+          "reference_area": "FR",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "France - HICP - Total, Annual rate of change, Statistical Office of the European Commission (Eurostat), Neither seasonally nor working day adjusted",
+          "coverage_start": "2026-09",
+          "coverage_end": "2026-10",
+          "observations": [
+            {
+              "period": "2026-09",
+              "value": 3.4,
+              "status": "A"
+            },
+            {
+              "period": "2026-10",
+              "value": 3.8,
+              "status": "E"
+            }
+          ]
+        }
+      ],
+      "elapsed_seconds": 0.265
+    },
+    {
+      "name": "legacy_icp_recent",
+      "url": "https://data-api.ecb.europa.eu/service/data/ICP/M.FR+DE.N.000000.4.ANR?lastNObservations=2&format=csvdata",
+      "retrieved_at": "2026-11-05T10:21:56.783741+00:00",
+      "request_headers": {
+        "Accept": "text/csv",
+        "Origin": "http://localhost:5173"
+      },
+      "credentials_sent": false,
+      "http_status": 200,
+      "content_type": "text/csv",
+      "access_control_allow_origin": "*",
+      "bytes": 2057,
+      "sha256": "2d131df1294c616e3352f6202e6d770f19e2666a6df781eee1120307432a830d",
+      "columns": [
+        "KEY",
+        "FREQ",
+        "REF_AREA",
+        "ADJUSTMENT",
+        "ICP_ITEM",
+        "STS_INSTITUTION",
+        "ICP_SUFFIX",
+        "TIME_PERIOD",
+        "OBS_VALUE",
+        "OBS_STATUS",
+        "OBS_CONF",
+        "OBS_PRE_BREAK",
+        "OBS_COM",
+        "TIME_FORMAT",
+        "BREAKS",
+        "COLLECTION",
+        "COMPILING_ORG",
+        "DATA_COMP",
+        "DISS_ORG",
+        "DOM_SER_IDS",
+        "PUBL_ECB",
+        "PUBL_MU",
+        "PUBL_PUBLIC",
+        "UNIT_INDEX_BASE",
+        "COMPILATION",
+        "COVERAGE",
+        "DECIMALS",
+        "SOURCE_AGENCY",
+        "TITLE",
+        "TITLE_COMPL",
+        "UNIT",
+        "UNIT_MULT"
+      ],
+      "observation_count": 4,
+      "null_value_count": 0,
+      "series": [
+        {
+          "key": "ICP.M.DE.N.000000.4.ANR",
+          "frequency": "M",
+          "reference_area": "DE",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "Germany - HICP - Overall index, Annual rate of change, Eurostat, Neither seasonally nor working day adjusted",
+          "coverage_start": "2025-11",
+          "coverage_end": "2025-12",
+          "observations": [
+            {
+              "period": "2025-11",
+              "value": 2.6,
+              "status": "A"
+            },
+            {
+              "period": "2025-12",
+              "value": 2.0,
+              "status": "E"
+            }
+          ]
+        },
+        {
+          "key": "ICP.M.FR.N.000000.4.ANR",
+          "frequency": "M",
+          "reference_area": "FR",
+          "unit": "PCCH",
+          "unit_multiplier": "0",
+          "definition": "France - HICP - Overall index, Annual rate of change, Eurostat, Neither seasonally nor working day adjusted",
+          "coverage_start": "2025-11",
+          "coverage_end": "2025-12",
+          "observations": [
+            {
+              "period": "2025-11",
+              "value": 0.8,
+              "status": "A"
+            },
+            {
+              "period": "2025-12",
+              "value": 0.7,
+              "status": "E"
+            }
+          ]
+        }
+      ],
+      "elapsed_seconds": 0.266
+    },
+    {
+      "name": "hicp_structure",
+      "url": "https://data-api.ecb.europa.eu/service/datastructure/ECB/ECB_ICP3/1.0?references=none",
+      "retrieved_at": "2026-11-05T10:21:57.048249+00:00",
+      "request_headers": {
+        "Accept": "application/vnd.sdmx.structure+xml;version=2.1",
+        "Origin": "http://localhost:5173"
+      },
+      "credentials_sent": false,
+      "http_status": 200,
+      "content_type": "application/vnd.sdmx.structure+xml;version=2.1",
+      "access_control_allow_origin": "*",
+      "bytes": 26661,
+      "sha256": "86c358b88be76062ea6dca9ff278cd4c8b258032447626e1a53ee6fa1eef5dd5",
+      "dimensions": [
+        {
+          "id": "FREQ",
+          "position": "1"
+        },
+        {
+          "id": "REF_AREA",
+          "position": "2"
+        },
+        {
+          "id": "ADJUSTMENT",
+          "position": "3"
+        },
+        {
+          "id": "ICP_ITEM",
+          "position": "4"
+        },
+        {
+          "id": "DATA_PROVIDER",
+          "position": "5"
+        },
+        {
+          "id": "ICP_SUFFIX",
+          "position": "6"
+        },
+        {
+          "id": "TIME_PERIOD",
+          "position": "7"
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        },
+        {
+          "id": null,
+          "position": null
+        }
+      ],
+      "elapsed_seconds": 0.187
+    }
+  ]
+}

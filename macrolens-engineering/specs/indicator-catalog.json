@@ -1,0 +1,67 @@
+{
+  "version": "v1",
+  "world_bank": {
+    "gdp_growth": {
+      "code": "NY.GDP.MKTP.KD.ZG",
+      "frequency": "A",
+      "unit": "percent"
+    },
+    "inflation_cpi": {
+      "code": "FP.CPI.TOTL.ZG",
+      "frequency": "A",
+      "unit": "percent"
+    },
+    "unemployment": {
+      "code": "SL.UEM.TOTL.ZS",
+      "frequency": "A",
+      "unit": "percent"
+    },
+    "gdp_per_capita": {
+      "code": "NY.GDP.PCAP.CD",
+      "frequency": "A",
+      "unit": "current USD"
+    },
+    "population": {
+      "code": "SP.POP.TOTL",
+      "frequency": "A",
+      "unit": "persons"
+    },
+    "exports_pct_gdp": {
+      "code": "NE.EXP.GNFS.ZS",
+      "frequency": "A",
+      "unit": "percent of GDP"
+    }
+  },
+  "supported_countries": [
+    "FRA",
+    "DEU",
+    "USA",
+    "GBR",
+    "TUN"
+  ],
+  "ecb": {
+    "status": "P1; sample mappings verified 2026-11-05, application adapter not implemented",
+    "verification_report": "docs/13-DATA-API-FEASIBILITY.md",
+    "hicp_annual_rate": {
+      "flow": "HICP",
+      "structure": "ECB/ECB_ICP3/1.0",
+      "keys_by_country": {
+        "FRA": "M.FR.N.000000.4D0.ANR",
+        "DEU": "M.DE.N.000000.4D0.ANR"
+      },
+      "frequency": "M",
+      "unit": "percent change from same month previous year",
+      "provider_unit": "PCCH",
+      "allowed_transforms": ["level"],
+      "note": "Distinct from World Bank annual CPI inflation. Legacy ICP is discontinued; preserve estimated observation flags. Other countries unverified."
+    },
+    "eur_usd_reference": {
+      "flow": "EXR",
+      "key": "D.USD.EUR.SP00.A",
+      "frequency": "D",
+      "unit": "USD per EUR",
+      "dimensions": {"base_currency": "EUR", "quote_currency": "USD"},
+      "note": "Verified sample only; currency-pair domain extension required before enabling in country-based tools."
+    }
+  }
+}

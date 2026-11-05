@@ -1,0 +1,46 @@
+{
+  "tool_allowlist": [
+    {
+      "name": "list_indicators",
+      "required": []
+    },
+    {
+      "name": "get_series",
+      "required": [
+        "indicator_id",
+        "country_codes"
+      ]
+    },
+    {
+      "name": "compare_series",
+      "required": [
+        "indicator_id",
+        "country_codes"
+      ]
+    },
+    {
+      "name": "compute_summary",
+      "required": [
+        "indicator_id",
+        "country_codes"
+      ]
+    },
+    {
+      "name": "make_chart_spec",
+      "required": [
+        "chart_type",
+        "indicator_id",
+        "country_codes"
+      ]
+    }
+  ],
+  "constraints": {
+    "max_tool_rounds": 3,
+    "max_tool_calls": 6,
+    "max_countries": 5,
+    "max_indicators": 3,
+    "max_question_chars": 2000,
+    "allow_network_urls_from_llm": false,
+    "allow_code_execution": false
+  }
+}
