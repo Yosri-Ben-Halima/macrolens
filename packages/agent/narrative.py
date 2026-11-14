@@ -8,6 +8,17 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
 _QUANTITY_UNIT = re.compile(r"\d\s*(?:%|percent\b|percentage|persons\b|people\b|dollars\b|USD\b|EUR\b|million\b|billion\b)|[$€£]\s*\d", re.I)
 
+# The same measurements spelled out ("about one and a half percent") must also come from facts.
+_WORD_QUANTITY = re.compile(
+    r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+    r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|half|quarter|third)\b"
+    r"[\w\s-]{0,24}?\b(?:percent|per\s+cent|percentage\s+points?|million|billion|trillion)\b", re.I)
+
+
+def _quantity(text):
+    return _QUANTITY_UNIT.search(text) or _WORD_QUANTITY.search(text)
+
+
 # Hyphenated names such as COVID-19 or G-20 are words, not measurements.
 _NAMED_TERM = re.compile(r"(?<![\w-])[A-Za-z]+-\d{1,2}(?![\w.,%])")
 
@@ -148,7 +159,7 @@ def _bind_inline(sentence, fact_ids, run, years):
         validation = validation[:start] + " " + validation[end:]
         rendered = rendered[:start] + replacement + rendered[end:]
     checked = without_named_terms(validation)
-    if any(number not in years for number in re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)) or _QUANTITY_UNIT.search(checked):
+    if any(number not in years for number in re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)) or _quantity(checked):
         return None
     return rendered, validation, {fid for _, _, _, fid in spans}
 
@@ -169,6 +180,8 @@ def render(section, run):
               for period in (selection.get("start_period"), selection.get("end_period")) if period}
     years |= {publication["published_at"][:4] for item in run.evidence if item["evidence_id"] in references
               for publication in item["data"].get("publications", [])}
+    # Years the user typed are their own words, not measurements (e.g. "no monthly data for 2024").
+    years |= set(re.findall(r"(?<!\d)(?:1[89]|20)\d{2}(?!\d)", getattr(run, "message", "") or ""))
     retained, validation_parts, inline_ids = [], [], set()
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
@@ -176,7 +189,7 @@ def render(section, run):
         numbers = re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)
         copied_measurement = (any(character.isnumeric() and not unicodedata.normalize("NFKC", character).isdecimal() for character in sentence)
                               or any(number not in years for number in numbers)
-                              or _QUANTITY_UNIT.search(checked))
+                              or _quantity(checked))
         if copied_measurement:
             # Measurements have one representation; replace the whole assertion,
             # including any wrong attribution, with the selected scoped facts below.

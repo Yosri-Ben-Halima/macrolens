@@ -1,5 +1,7 @@
+from types import SimpleNamespace
+
 from packages.agent.facts import _number
-from packages.agent.narrative import without_named_terms
+from packages.agent.narrative import render, without_named_terms
 from packages.data.catalog import catalog
 
 
@@ -24,3 +26,39 @@ def test_catalog_copies_are_independent():
     second = catalog()
     assert second["indicators"][0]["label"] != "mutated"
     assert second["countries"]
+
+
+def _run(message):
+    return SimpleNamespace(
+        message=message, facts={}, selections={}, rendered_claims=set(), canonicalized_sentences=0,
+        evidence=[{"evidence_id": "E1", "data": {"indicators": []}}],
+        expand=lambda text, allow_years=(): text,
+    )
+
+
+def test_years_from_the_question_are_not_measurements():
+    section = {"text": "Monthly GDP growth for 2024 is not available; only annual data exist.", "fact_ids": [], "evidence_ids": ["E1"]}
+    assert "2024" in render(section, _run("Show me monthly GDP growth for 2024."))
+
+
+def test_unasked_years_still_need_facts():
+    section = {"text": "Growth peaked in 2017.", "fact_ids": [], "evidence_ids": ["E1"]}
+    try:
+        render(section, _run("Show me monthly GDP growth for 2024."))
+    except ValueError:
+        return
+    raise AssertionError("an unverified year was accepted")
+
+
+def test_spelled_out_measurements_need_facts():
+    section = {"text": "France grew by about one and a half percent in 2024.", "fact_ids": [], "evidence_ids": ["E1"]}
+    try:
+        render(section, _run("How did France grow in 2024?"))
+    except ValueError:
+        return
+    raise AssertionError("a spelled-out measurement was accepted")
+
+
+def test_ordinary_words_are_not_quantities():
+    section = {"text": "One reading is that the 2024 slowdown was broad-based.", "fact_ids": [], "evidence_ids": ["E1"]}
+    assert "broad-based" in render(section, _run("Why did France slow in 2024?"))
