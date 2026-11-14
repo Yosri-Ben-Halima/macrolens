@@ -83,3 +83,17 @@ def test_single_observation_reports_only_its_value():
 def test_minimum_at_range_end_does_not_claim_missing_next_year():
     facts = build_facts(_series([("2022", 2.0), ("2023", 1.0)]), {"FRA": "France"})
     assert not any("no observed value" in f["text"] for f in facts)
+
+
+def test_indicator_search_matches_words_not_substrings():
+    from packages.agent.service import _find_indicators
+    ids = [item["id"] for item in _find_indicators(catalog()["indicators"], "monthly hicp inflation")]
+    assert ids[0] == "hicp_annual_rate"
+    assert len(_find_indicators(catalog()["indicators"], "zzz unknown")) == len(catalog()["indicators"])
+
+
+def test_resolved_range_years_are_not_measurements():
+    run = _run("Why did that happen?")
+    run.context = {"start_period": "2019", "end_period": "2024"}
+    section = {"text": "Reports do not explain the 2019 to 2024 path.", "fact_ids": [], "evidence_ids": ["E1"]}
+    assert "2019" in render(section, run)

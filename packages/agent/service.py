@@ -95,6 +95,26 @@ def _selection(context):
     return Selection.model_validate(context)
 
 
+_QUERY_STOPWORDS = {"the", "and", "for", "data", "series", "indicator", "indicators", "show", "give", "from", "with"}
+
+
+def _find_indicators(indicators, query):
+    """Rank by query words found in id, label, definition and frequency; the catalog is small, so never return nothing."""
+    words = [word for word in re.findall(r"[a-z0-9]+", query) if len(word) > 2 and word not in _QUERY_STOPWORDS]
+
+    def score(item):
+        # Name matches outweigh matches in the longer definition text.
+        name = " ".join((item["id"].replace("_", " "), item["label"])).casefold()
+        frequency = "monthly month" if item.get("frequency") == "M" else "annual yearly year"
+        detail = " ".join((item.get("definition", ""), frequency)).casefold()
+        return sum(2 * (word in name) + (word in detail) for word in words)
+
+    scored = [(score(item), position, item) for position, item in enumerate(indicators)]
+    matched = [entry for entry in scored if entry[0]] or scored
+    return [{**_brief(item), "definition": item.get("definition", ""), "source": item.get("source", ""), "source_code": item.get("source_code", "")}
+            for _, _, item in sorted(matched, key=lambda entry: (-entry[0], entry[1]))]
+
+
 def _validate_selection(args, catalog):
     indicator = next((item for item in catalog["indicators"] if item["id"] == args.indicator_id), None)
     if indicator is None:
@@ -236,6 +256,8 @@ class _Run:
             self.explanation and not self.economy and len(named) == 1 and len(years) == 2 and years[0] <= years[1]
             and re.search(r"\bGDP growth\b", message, re.I)
             and not re.search(r"compar|versus|\bvs\b|chart|plot|population|inflation|prices|unemployment|jobs|exports|income|per capita|GDP level|index", message, re.I))
+        # "Why did that happen?" names nothing new: re-analyze the conversation's series so the explanation cites facts.
+        self.explanation_followup = bool(self.explanation and conversation and not self.economy and not named and not years)
         if self.direct_explanation:
             self.context = {"indicator_id": "gdp_growth", "countries": sorted(named), "start_period": years[0],
                             "end_period": years[1], "transform": "level", "base_period": None}
@@ -414,8 +436,7 @@ class _Run:
             else:
                 query = Discovery.model_validate(raw).query.casefold().strip()
                 if name == "find_indicators":
-                    items = [{**_brief(item), "definition": item.get("definition", ""), "source": item.get("source", ""), "source_code": item.get("source_code", "")} for item in self.catalog["indicators"] if not query or query in (item["id"] + " " + item["label"]).casefold()]
-                    data = {"kind": "catalog", "indicators": items}
+                    data = {"kind": "catalog", "indicators": _find_indicators(self.catalog["indicators"], query)}
                     self.discovery_answer = bool(re.search(r"available|which|source|what.*measure", self.message, re.I))
                 else:
                     aliases = {"us": "USA", "usa": "USA", "uk": "GBR", "britain": "GBR"}
@@ -689,8 +710,8 @@ async def _model_turn(client, body, run):
                     if event.get("error"):
                         error = event["error"]
                         code = error.get("code") if isinstance(error, dict) else None
-                        run.provider_stream_error = code if code in ("tool_use_failed", "json_validate_failed", "rate_limit_exceeded", "server_error") else "provider_stream_error"
-                        if code in ("tool_use_failed", "json_validate_failed"):
+                        run.provider_stream_error = code if code in ("tool_use_failed", "json_validate_failed", "output_parse_failed", "rate_limit_exceeded", "server_error") else "provider_stream_error"
+                        if code in ("tool_use_failed", "json_validate_failed", "output_parse_failed"):  # recoverable format errors get one repair round
                             arguments = public_arguments(error.get("failed_generation")) if isinstance(error, dict) else None
                             if arguments and not emitted:
                                 previous_claims = set(run.rendered_claims)
@@ -802,7 +823,7 @@ async def _economy_checklist(run, messages):
 
 async def _model_loop(run, message, context, conversation, client):
     messages = _messages(message, context, conversation, run)
-    if run.followup_year or run.since_followup or run.direct_summary or run.direct_explanation:
+    if run.followup_year or run.since_followup or run.direct_summary or run.direct_explanation or run.explanation_followup:
         call = {"id": "followup_year", "type": "function", "function": {
             "name": "analyze_series", "arguments": _json(_selection(run.context).model_dump())}}
         messages.append({"role": "assistant", "content": None, "tool_calls": [call]})

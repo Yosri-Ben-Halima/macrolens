@@ -944,3 +944,13 @@ async def test_economy_does_not_skip_planning_for_a_changed_country_or_single_ye
     assert not result["fallback"]
     assert result["resolved_context"]["countries"] == [country]
     assert result["resolved_context"]["start_period"] == "2022"
+
+
+async def test_provider_output_parse_failure_gets_a_repair_round(monkeypatch):
+    # Groq returns output_parse_failed when the model writes a stray note instead of a tool call.
+    error = httpx.Response(200, text='data: {"error":{"code":"output_parse_failed","failed_generation":"We have source info. Need answer."}}\n\n')
+    result, _, _ = await scripted(monkeypatch, [response([call()]), error,
+        response(content="GDP growth is published by the World Bank. [E1]")], message="What is the source of GDP growth?")
+    assert not result["fallback"]
+    assert result["diagnostics"]["provider_stream_error"] == "output_parse_failed"
+    assert "We have source info" not in agent._json(result)

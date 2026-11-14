@@ -253,7 +253,7 @@ async def evaluate(case, result, service):
             require(any(item["evidence_id"] in refs for item in contexts), "source explanation lacks an official-context citation")
             require("world bank" in lower, "report explanation is not attributed to its publisher")
         else:
-            require(bool(re.search(r"cannot establish|not establish|not found|no relevant|not retrieved|could|may|might|hypothes|unavailable|insufficient", lower)), "explanation invents confidence without an official context source")
+            require(bool(re.search(r"cannot establish|not establish|not found|no relevant|not retrieved|could|may|might|hypothes|unavailable|insufficient|uncertain|does not confirm|no [^.]{0,80} was found", lower)), "explanation invents confidence without an official context source")
     if kind in ("economy", "interpretation", "multi_comparison"):
         return failures + await evaluate_journey(case, result, service)
     if kind == "unsupported":

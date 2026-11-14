@@ -183,6 +183,8 @@ def render(section, run):
               for publication in item["data"].get("publications", [])}
     # Years the user typed are their own words, not measurements (e.g. "no monthly data for 2024").
     years |= set(re.findall(r"(?<!\d)(?:1[89]|20)\d{2}(?!\d)", getattr(run, "message", "") or ""))
+    # The resolved analysis range is the conversation's own interval, not a measurement.
+    years |= {str(period)[:4] for period in ((getattr(run, "context", None) or {}).get("start_period"), (getattr(run, "context", None) or {}).get("end_period")) if period}
     retained, validation_parts, inline_ids = [], [], set()
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
