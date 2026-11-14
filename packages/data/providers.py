@@ -10,11 +10,12 @@ from datetime import UTC, datetime
 
 import httpx
 
+from packages.data.catalog import ECB_COUNTRIES
+
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PAGES = 10
 WB_URL = "https://api.worldbank.org/v2/country/{countries}/indicator/{code}"
 ECB_URL = "https://data-api.ecb.europa.eu/service/data/HICP/M.{countries}.N.000000.4D0.ANR"
-ECB_COUNTRIES = {"FRA": "FR", "DEU": "DE"}
 
 
 class ProviderError(Exception):
@@ -51,7 +52,6 @@ async def _request(client, url, params, sleep=asyncio.sleep):
                 "GET",
                 url,
                 params=params,
-                timeout=httpx.Timeout(7, connect=4),
                 headers={"Accept": "text/csv" if "ecb.europa" in url else "application/json"},
             ) as response:
                 if response.status_code == 429 or 500 <= response.status_code <= 599:
@@ -83,7 +83,9 @@ async def _request(client, url, params, sleep=asyncio.sleep):
                     "retrieved_at": datetime.now(UTC).isoformat(),
                 }
         except httpx.HTTPError as error:
-            raise ProviderError("Provider transport failed or timed out.") from error
+            if attempt == 2:
+                raise ProviderError("Provider transport failed or timed out.") from error
+            await sleep(0.25 * 2**attempt)
     raise ProviderError("Provider attempts exhausted.")
 
 
@@ -129,7 +131,7 @@ def parse_world_bank(data, code, countries):
 
 async def fetch_world_bank(client, code, countries, sleep=asyncio.sleep):
     url = WB_URL.format(countries=";".join(countries), code=code)
-    params = {"format": "json", "date": f"2015:{datetime.now(UTC).year}", "per_page": 1000, "page": 1}
+    params = {"format": "json", "per_page": 5000, "page": 1}
     raw, rows = [], []
     page, pages = 1, 1
     metadata = {}
@@ -185,7 +187,7 @@ async def fetch_ecb(client, countries, sleep=asyncio.sleep):
     response = await _request(
         client,
         url,
-        {"startPeriod": "2025-01", "endPeriod": datetime.now(UTC).strftime("%Y-%m"), "format": "csvdata"},
+        {"format": "csvdata"},
         sleep,
     )
     return {

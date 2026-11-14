@@ -16,7 +16,7 @@ export default defineConfig({
     ? undefined
     : {
         command:
-          "uv run uvicorn apps.api.app.main:app --host 127.0.0.1 --port 8765",
+          "uv run uvicorn apps.api.app.main:app --host 127.0.0.1 --port 8765 --proxy-headers --forwarded-allow-ips=127.0.0.1",
         cwd: fileURLToPath(new URL("../../", import.meta.url)),
         url: "http://127.0.0.1:8765/health/ready",
         env: { AGENT_MODE: "fixture" },

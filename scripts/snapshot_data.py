@@ -43,7 +43,7 @@ async def build_snapshots(directory=OUTPUT):
     version = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     manifest = {"version": version, "generated_at": datetime.now(UTC).isoformat(), "bundles": []}
     # Seven bounded sequential requests avoid bursts against public statistical APIs.
-    async with httpx.AsyncClient(follow_redirects=False) as client:
+    async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(45, connect=7)) as client:
         for indicator in INDICATORS:
             if indicator["source"] == "ecb":
                 result = await fetch_ecb(client, indicator["countries"])
@@ -61,6 +61,13 @@ async def build_snapshots(directory=OUTPUT):
                 f"{indicator['id']}.json",
                 json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False).encode("utf-8"),
             )
+            availability = {}
+            for row in result["observations"]:
+                if row["value"] is None:
+                    continue
+                bounds = availability.setdefault(row["country"], {"start": row["period"], "end": row["period"]})
+                bounds["start"] = min(bounds["start"], row["period"])
+                bounds["end"] = max(bounds["end"], row["period"])
             manifest["bundles"].append(
                 {
                     "indicator_id": indicator["id"],
@@ -71,6 +78,7 @@ async def build_snapshots(directory=OUTPUT):
                     "normalized": normalized,
                     "license": LICENSES[indicator["source"]],
                     "countries": indicator["countries"],
+                    "availability": availability,
                     "observation_count": len(result["observations"]),
                     "coverage_start": min(r["period"] for r in result["observations"]),
                     "coverage_end": max(r["period"] for r in result["observations"]),

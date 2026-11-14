@@ -3,6 +3,7 @@ export interface Country {
   label: string;
 }
 export interface Indicator {
+  availability?: Record<string, { start: string; end: string }>;
   id: string;
   label: string;
   definition: string;
@@ -70,6 +71,7 @@ export interface Card {
   change_unit: string;
   lineage: Lineage | null;
   warnings: string[];
+  sparkline?: { period: string; value: number | null }[];
 }
 export interface Overview {
   country: string;
@@ -106,10 +108,20 @@ export interface Evidence {
     summary?: Summary[];
     comparison?: Comparison["comparison"];
     series?: Series;
+    publications?: { title: string; abstract: string; published_at: string; url: string; source: string; abstract_truncated?: boolean }[];
+    retrieved_at?: string;
+    limitation?: string;
   };
   [key: string]: unknown;
 }
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  context?: Selection;
+}
 export interface AskResult {
+  request_context?: Selection;
+  resolved_context?: Selection;
   request_id: string;
   context_revision: number;
   answer_markdown: string;
@@ -123,6 +135,7 @@ export interface AskResult {
     | null;
   tool_trace: { name: string; ok: boolean }[];
   fallback: boolean;
+  retry_after_seconds?: number | null;
   warnings: string[];
 }
 export interface Capabilities {
@@ -161,7 +174,7 @@ export function formatValue(
   if (value == null || !Number.isFinite(value)) return "—";
   const formatted = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: unit === "persons" && !compact ? 0 : 2,
-    notation: compact && Math.abs(value) >= 1e6 ? "compact" : "standard",
+    notation: compact && Math.abs(value) >= 1000 ? "compact" : "standard",
   }).format(value);
   return unit === "current USD"
     ? `$${formatted}`

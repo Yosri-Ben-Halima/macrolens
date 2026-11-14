@@ -1,25 +1,39 @@
 {
-  "version": "20261105T112401Z",
-  "generated_at": "2026-11-05T11:24:01.246938+00:00",
+  "version": "20261105T135526Z",
+  "generated_at": "2026-11-05T13:55:26.887630+00:00",
   "bundles": [
     {
       "indicator_id": "gdp_growth",
       "source": "world_bank",
       "source_code": "NY.GDP.MKTP.KD.ZG",
-      "retrieved_at": "2026-11-05T11:24:02.774422+00:00",
+      "retrieved_at": "2026-11-05T13:55:35.990228+00:00",
       "responses": [
         {
           "file": "gdp_growth.raw.1.json",
-          "sha256": "9d4dfe6a3a9484e69dff4de2a9a6c2bff7c3d68ef1bd1875bf3dfb507b535f49",
-          "bytes": 12002,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:02.774422+00:00"
+          "sha256": "b6cc9aed411b5655c97e4b1103ff080761e248f526d43dd3c682a8a149f46da9",
+          "bytes": 1071354,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:55:29.499614+00:00"
+        },
+        {
+          "file": "gdp_growth.raw.2.json",
+          "sha256": "53e963a18a80f24094ab90e59235b587dc85abfc1f5bf9d936ce214189c6e252",
+          "bytes": 1068944,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:55:32.375657+00:00"
+        },
+        {
+          "file": "gdp_growth.raw.3.json",
+          "sha256": "ab29011f7f3883bf8a1bba2a40b4433253830750ffd3c63771906011f49e9332",
+          "bytes": 930516,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
         }
       ],
       "normalized": {
         "file": "gdp_growth.json",
-        "sha256": "12e3b5e09cc8b0504b5ed1e626b091c7b47c2e44f1ad4087dd063cf936ae1ce9",
-        "bytes": 5388
+        "sha256": "e384e156c8f82392da6246fc530b6b18aaec15b94d388797af69544847966074",
+        "bytes": 1299759
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -27,34 +41,1118 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "ABW": {
+          "start": "1987",
+          "end": "2024"
+        },
+        "AFG": {
+          "start": "2001",
+          "end": "2024"
+        },
+        "AGO": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "AND": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "1971",
+          "end": "2024"
+        },
+        "ARG": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ARM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ASM": {
+          "start": "2003",
+          "end": "2022"
+        },
+        "ATG": {
+          "start": "1978",
+          "end": "2025"
+        },
+        "AUS": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BDI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "BHS": {
+          "start": "1961",
+          "end": "2024"
+        },
+        "BIH": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BMU": {
+          "start": "1961",
+          "end": "2024"
+        },
+        "BOL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BRA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BRB": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "BWA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CHI": {
+          "start": "2010",
+          "end": "2023"
+        },
+        "CHL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "COG": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CUB": {
+          "start": "1971",
+          "end": "2024"
+        },
+        "CUW": {
+          "start": "2001",
+          "end": "2024"
+        },
+        "CYM": {
+          "start": "2007",
+          "end": "2024"
+        },
+        "CYP": {
+          "start": "1976",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "2014",
+          "end": "2025"
+        },
+        "DMA": {
+          "start": "1978",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ERI": {
+          "start": "1993",
+          "end": "2011"
+        },
+        "ESP": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "FRA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "FRO": {
+          "start": "2009",
+          "end": "2024"
+        },
+        "FSM": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "GAB": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GIN": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "GNB": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "GRC": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GRD": {
+          "start": "1978",
+          "end": "2025"
+        },
+        "GRL": {
+          "start": "1971",
+          "end": "2023"
+        },
+        "GTM": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "GUM": {
+          "start": "2003",
+          "end": "2022"
+        },
+        "GUY": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "HKG": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "IMN": {
+          "start": "1985",
+          "end": "2023"
+        },
+        "IND": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ISL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "JAM": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "JPN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "KAZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KEN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1976",
+          "end": "2025"
+        },
+        "KIR": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "KNA": {
+          "start": "1978",
+          "end": "2025"
+        },
+        "KOR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "LAO": {
+          "start": "1985",
+          "end": "2025"
+        },
+        "LBN": {
+          "start": "1989",
+          "end": "2024"
+        },
+        "LBR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "LBY": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "LCA": {
+          "start": "1978",
+          "end": "2025"
+        },
+        "LIE": {
+          "start": "1971",
+          "end": "2009"
+        },
+        "LKA": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1983",
+          "end": "2025"
+        },
+        "MAF": {
+          "start": "2015",
+          "end": "2021"
+        },
+        "MAR": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "MCO": {
+          "start": "1971",
+          "end": "2024"
+        },
+        "MDA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "MEX": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MHL": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1968",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "MMR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MNE": {
+          "start": "1998",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1982",
+          "end": "2025"
+        },
+        "MNP": {
+          "start": "2003",
+          "end": "2022"
+        },
+        "MOZ": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "1966",
+          "end": "2024"
+        },
+        "NER": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NIC": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "NRU": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "NZL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "OMN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PAK": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PER": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PLW": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "PNG": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "POL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PRI": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "PYF": {
+          "start": "1966",
+          "end": "2024"
+        },
+        "QAT": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "ROU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SEN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "SLE": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "SMR": {
+          "start": "1998",
+          "end": "2023"
+        },
+        "SOM": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1996",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "2009",
+          "end": "2015"
+        },
+        "STP": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SVK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "SXM": {
+          "start": "2010",
+          "end": "2025"
+        },
+        "SYC": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1961",
+          "end": "2022"
+        },
+        "TCA": {
+          "start": "2008",
+          "end": "2024"
+        },
+        "TCD": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "THA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "TKM": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TON": {
+          "start": "1982",
+          "end": "2025"
+        },
+        "TTO": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "TUN": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "TUV": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "TZA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1983",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "URY": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "UZB": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "VCT": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "VIR": {
+          "start": "2003",
+          "end": "2022"
+        },
+        "VNM": {
+          "start": "1985",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "WSM": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "XKX": {
+          "start": "2009",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1991",
+          "end": "2018"
+        },
+        "ZAF": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "ZWE": {
+          "start": "1961",
+          "end": "2025"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "inflation_cpi",
       "source": "world_bank",
       "source_code": "FP.CPI.TOTL.ZG",
-      "retrieved_at": "2026-11-05T11:24:03.358940+00:00",
+      "retrieved_at": "2026-11-05T13:55:51.876318+00:00",
       "responses": [
         {
           "file": "inflation_cpi.raw.1.json",
-          "sha256": "520e41a98a7d55e92d81996a22774c5bb24fbdc4b609a288c59c2103ee61fb98",
-          "bytes": 12698,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/FP.CPI.TOTL.ZG?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:03.358940+00:00"
+          "sha256": "5413eff9e98082b532d8669c90e467d9255b2e9ccba573ffb5dd817712f257d5",
+          "bytes": 1126628,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/FP.CPI.TOTL.ZG?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:55:42.448789+00:00"
+        },
+        {
+          "file": "inflation_cpi.raw.2.json",
+          "sha256": "b4f166f011324a4edd509832fc32a6f1c4e0d88e4fadd653c883bf284fc9f136",
+          "bytes": 1123989,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/FP.CPI.TOTL.ZG?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:55:47.432800+00:00"
+        },
+        {
+          "file": "inflation_cpi.raw.3.json",
+          "sha256": "3cf0b48cf2cccbc384d4ebc9f06c1eeb3dbde9674297b50ca7dd06d83acbe0c1",
+          "bytes": 978090,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/FP.CPI.TOTL.ZG?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
         }
       ],
       "normalized": {
         "file": "inflation_cpi.json",
-        "sha256": "ece0da9769ee35abd60153840e3413f7151d853c70c1ed8ab7a81f9c1995d931",
-        "bytes": 5366
+        "sha256": "e0340b2ccbcb9fe77b0c44bd0cbb9c1762f2a05ef35f04b518d233666d5a4af5",
+        "bytes": 1271435
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -62,34 +1160,1034 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "ABW": {
+          "start": "1985",
+          "end": "2019"
+        },
+        "AFG": {
+          "start": "2005",
+          "end": "2024"
+        },
+        "AGO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "2008",
+          "end": "2025"
+        },
+        "ARG": {
+          "start": "2018",
+          "end": "2024"
+        },
+        "ARM": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "ATG": {
+          "start": "1999",
+          "end": "2025"
+        },
+        "AUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "BDI": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "BHS": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "BIH": {
+          "start": "2006",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "BOL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRA": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "BRB": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "BWA": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHL": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1969",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1964",
+          "end": "2016"
+        },
+        "COG": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "2001",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1984",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CUW": {
+          "start": "2001",
+          "end": "2019"
+        },
+        "CYM": {
+          "start": "2010",
+          "end": "2016"
+        },
+        "CYP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "DMA": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ESP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "FRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FSM": {
+          "start": "2000",
+          "end": "2022"
+        },
+        "GAB": {
+          "start": "1963",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "GIN": {
+          "start": "2005",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1962",
+          "end": "2024"
+        },
+        "GNB": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "1986",
+          "end": "2024"
+        },
+        "GRC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRD": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "GTM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GUY": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "HKG": {
+          "start": "1982",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1973",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JAM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "JPN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KAZ": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "KEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1996",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "KIR": {
+          "start": "2007",
+          "end": "2025"
+        },
+        "KNA": {
+          "start": "1980",
+          "end": "2023"
+        },
+        "KOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1973",
+          "end": "2025"
+        },
+        "LAO": {
+          "start": "1989",
+          "end": "2025"
+        },
+        "LBN": {
+          "start": "2009",
+          "end": "2025"
+        },
+        "LBR": {
+          "start": "2002",
+          "end": "2025"
+        },
+        "LBY": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "LCA": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "LKA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1974",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1989",
+          "end": "2025"
+        },
+        "MAR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDA": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "MEX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1989",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MMR": {
+          "start": "1960",
+          "end": "2019"
+        },
+        "MNE": {
+          "start": "2006",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "MOZ": {
+          "start": "2005",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1964",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "2003",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "2011",
+          "end": "2016"
+        },
+        "NER": {
+          "start": "1964",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NIC": {
+          "start": "2000",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "NRU": {
+          "start": "2011",
+          "end": "2012"
+        },
+        "NZL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "OMN": {
+          "start": "2001",
+          "end": "2025"
+        },
+        "PAK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PLW": {
+          "start": "2002",
+          "end": "2025"
+        },
+        "PNG": {
+          "start": "1972",
+          "end": "2025"
+        },
+        "POL": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1997",
+          "end": "2025"
+        },
+        "QAT": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "ROU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1964",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1960",
+          "end": "2022"
+        },
+        "SEN": {
+          "start": "1968",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1972",
+          "end": "2025"
+        },
+        "SLE": {
+          "start": "2007",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SMR": {
+          "start": "2004",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "2009",
+          "end": "2024"
+        },
+        "STP": {
+          "start": "1997",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SVK": {
+          "start": "1992",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "1966",
+          "end": "2019"
+        },
+        "SXM": {
+          "start": "2006",
+          "end": "2017"
+        },
+        "SYC": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1960",
+          "end": "2019"
+        },
+        "TCD": {
+          "start": "1984",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "THA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "2001",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "2003",
+          "end": "2025"
+        },
+        "TON": {
+          "start": "1976",
+          "end": "2025"
+        },
+        "TTO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUN": {
+          "start": "1984",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUV": {
+          "start": "2011",
+          "end": "2011"
+        },
+        "TZA": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "URY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "UZB": {
+          "start": "2011",
+          "end": "2025"
+        },
+        "VCT": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "2009",
+          "end": "2016"
+        },
+        "VNM": {
+          "start": "1996",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "WSM": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "XKX": {
+          "start": "2003",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1991",
+          "end": "2014"
+        },
+        "ZAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "ZWE": {
+          "start": "2010",
+          "end": "2022"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "unemployment",
       "source": "world_bank",
       "source_code": "SL.UEM.TOTL.ZS",
-      "retrieved_at": "2026-11-05T11:24:03.681470+00:00",
+      "retrieved_at": "2026-11-05T13:56:00.061448+00:00",
       "responses": [
         {
           "file": "unemployment.raw.1.json",
-          "sha256": "0f5587baa0f49d743d677111a0fe7443f8af5010feef0e7c830c13c157a996c9",
-          "bytes": 13759,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/SL.UEM.TOTL.ZS?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:03.681470+00:00"
+          "sha256": "cfd42104142b6c316c0153572f1a3e95b1931f641403a1a20944f8e5cb8857f0",
+          "bytes": 1239747,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SL.UEM.TOTL.ZS?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:55:55.734045+00:00"
+        },
+        {
+          "file": "unemployment.raw.2.json",
+          "sha256": "6d2e8e81205743b7021bcd071fd08db96b94d709b860183213c3f1db6009f554",
+          "bytes": 1236124,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SL.UEM.TOTL.ZS?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:55:57.781292+00:00"
+        },
+        {
+          "file": "unemployment.raw.3.json",
+          "sha256": "158a5c6b8f0025c3b7225883974e262b282608b479ccb1f7592fbbd11cd32541",
+          "bytes": 1078590,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SL.UEM.TOTL.ZS?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
         }
       ],
       "normalized": {
         "file": "unemployment.json",
-        "sha256": "31f7287c4a7904543f43e638d6ad8e3d2609a55cd6d1f5e7af77b7cffcfc6741",
-        "bytes": 4777
+        "sha256": "3a118622b371eb32ebaa7706d45d09b2052c5e9237af3baf460bb355baee5d8c",
+        "bytes": 1167623
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -97,34 +2195,1010 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "AFG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "AGO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ARG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ARM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "AUS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BDI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BHS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BIH": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BOL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BRA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BRB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "BWA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CHI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CHL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "COG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CUB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CYP": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ERI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ESP": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "FRA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GAB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GIN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GNB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GRC": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GTM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GUM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "GUY": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HKG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IND": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ISL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "JAM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "JPN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KAZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KEN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KOR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LAO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LBN": {
+          "start": "1991",
+          "end": "2023"
+        },
+        "LBR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LBY": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LCA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LKA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MAR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MDA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MEX": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MMR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MNE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MOZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NER": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NIC": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "NZL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "OMN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PAK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PER": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PNG": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "POL": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PRI": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PRK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1991",
+          "end": "2022"
+        },
+        "PYF": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "QAT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ROU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1991",
+          "end": "2022"
+        },
+        "SEN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SLE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SOM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "1991",
+          "end": "2023"
+        },
+        "STP": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SVK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TCD": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "THA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TKM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TON": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TTO": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TUN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TZA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1991",
+          "end": "2021"
+        },
+        "URY": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "UZB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "VCT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "VIR": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "VNM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "WSM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ZAF": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "ZWE": {
+          "start": "1991",
+          "end": "2025"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "gdp_per_capita",
       "source": "world_bank",
       "source_code": "NY.GDP.PCAP.CD",
-      "retrieved_at": "2026-11-05T11:24:04.031543+00:00",
+      "retrieved_at": "2026-11-05T13:56:06.106949+00:00",
       "responses": [
         {
           "file": "gdp_per_capita.raw.1.json",
-          "sha256": "830fd1254015154bfdafc4382acf1d155ce3e399755cd84ab41cf7c27cc05555",
-          "bytes": 12212,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NY.GDP.PCAP.CD?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:04.031543+00:00"
+          "sha256": "d3e35d88a8a7496a85bac0a549dcec077447b8eba3a72de75e3824873ed8cef7",
+          "bytes": 1091843,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.PCAP.CD?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:56:02.099956+00:00"
+        },
+        {
+          "file": "gdp_per_capita.raw.2.json",
+          "sha256": "7fe578e92677951efeb180f71c4cac5551cd9fc03d58fc2047ddd41c2dd62e12",
+          "bytes": 1089144,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.PCAP.CD?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:56:04.202936+00:00"
+        },
+        {
+          "file": "gdp_per_capita.raw.3.json",
+          "sha256": "f11a7c979cfe1390996a5d2235e38e4aa64a07e882c33ee252f9b6c90d63e362",
+          "bytes": 948256,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NY.GDP.PCAP.CD?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:56:06.106949+00:00"
         }
       ],
       "normalized": {
         "file": "gdp_per_capita.json",
-        "sha256": "47317342101533174ce950de1860570367b7f2a804bcd6ecb58b9bf69c91b0be",
-        "bytes": 5375
+        "sha256": "1d494d7b42472eb01f31ffe23df04b69229b1aa5dbd8950e4f1a1258de5a5098",
+        "bytes": 1300859
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -132,34 +3206,1118 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "ABW": {
+          "start": "1986",
+          "end": "2024"
+        },
+        "AFG": {
+          "start": "2000",
+          "end": "2024"
+        },
+        "AGO": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "AND": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "ARG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ARM": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "ASM": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "ATG": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "AUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "BDI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "BHS": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "BIH": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BMU": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "BOL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "BWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHI": {
+          "start": "1998",
+          "end": "2023"
+        },
+        "CHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CUB": {
+          "start": "1970",
+          "end": "2020"
+        },
+        "CUW": {
+          "start": "2000",
+          "end": "2024"
+        },
+        "CYM": {
+          "start": "2006",
+          "end": "2024"
+        },
+        "CYP": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "1985",
+          "end": "2025"
+        },
+        "DMA": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ERI": {
+          "start": "1992",
+          "end": "2011"
+        },
+        "ESP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FRO": {
+          "start": "1965",
+          "end": "2024"
+        },
+        "FSM": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "GAB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GIN": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "GNB": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "GRC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRD": {
+          "start": "1977",
+          "end": "2025"
+        },
+        "GRL": {
+          "start": "1970",
+          "end": "2023"
+        },
+        "GTM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GUM": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "GUY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HKG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1968",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "IMN": {
+          "start": "1984",
+          "end": "2023"
+        },
+        "IND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JAM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "JPN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KAZ": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "KEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "KIR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "KNA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "LAO": {
+          "start": "1984",
+          "end": "2025"
+        },
+        "LBN": {
+          "start": "1988",
+          "end": "2024"
+        },
+        "LBR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LBY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LCA": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "LIE": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "LKA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1982",
+          "end": "2025"
+        },
+        "MAF": {
+          "start": "2011",
+          "end": "2021"
+        },
+        "MAR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MCO": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "MDA": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "MEX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MHL": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "MMR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MNE": {
+          "start": "1997",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "MNP": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "MOZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "1965",
+          "end": "2024"
+        },
+        "NER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NIC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NRU": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "NZL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "OMN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PLW": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "PNG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "POL": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "PRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "PYF": {
+          "start": "1965",
+          "end": "2024"
+        },
+        "QAT": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "ROU": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "SLE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "SMR": {
+          "start": "1997",
+          "end": "2023"
+        },
+        "SOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "2008",
+          "end": "2015"
+        },
+        "STP": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SVK": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SXM": {
+          "start": "2009",
+          "end": "2025"
+        },
+        "SYC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1960",
+          "end": "2022"
+        },
+        "TCA": {
+          "start": "2001",
+          "end": "2024"
+        },
+        "TCD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "THA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "TKM": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "TON": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "TTO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUV": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "TZA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "URY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UZB": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "VCT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VIR": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "VNM": {
+          "start": "1985",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1979",
+          "end": "2025"
+        },
+        "WSM": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "XKX": {
+          "start": "2008",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1990",
+          "end": "2018"
+        },
+        "ZAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZWE": {
+          "start": "1960",
+          "end": "2025"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "population",
       "source": "world_bank",
       "source_code": "SP.POP.TOTL",
-      "retrieved_at": "2026-11-05T11:24:04.583152+00:00",
+      "retrieved_at": "2026-11-05T13:56:14.717930+00:00",
       "responses": [
         {
           "file": "population.raw.1.json",
-          "sha256": "359a66f9b94fe871e3645e99e95452c12e5ff68d0a08d82d7586dbfedd6e67f5",
-          "bytes": 11016,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/SP.POP.TOTL?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:04.583152+00:00"
+          "sha256": "6f0b025de15fa551bafc5f1974732381f22f8d36a7b63019c0460d67e59a8fe6",
+          "bytes": 987094,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SP.POP.TOTL?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:56:08.971764+00:00"
+        },
+        {
+          "file": "population.raw.2.json",
+          "sha256": "1fdbe0b2c77ab4ceb9ce6aaa5eb5c55a974bef9ff654770ce87f4c67369a43ae",
+          "bytes": 983501,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SP.POP.TOTL?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:56:11.850192+00:00"
+        },
+        {
+          "file": "population.raw.3.json",
+          "sha256": "d7ffe527e133683d6906b45794564837affb8a39a48f789fb95c6cf6532ee55e",
+          "bytes": 860170,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/SP.POP.TOTL?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:56:14.717930+00:00"
         }
       ],
       "normalized": {
         "file": "population.json",
-        "sha256": "5dac775f9e2fd3450fa84bf51a124d074ac08fc43bf080fb7b16b76cc11e5ca0",
-        "bytes": 5056
+        "sha256": "43bd9b30bd345321e86aed64ff1224518ec749e8c3a2393b1d199b87e296c458",
+        "bytes": 1231470
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -167,34 +4325,1130 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "ABW": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AFG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AGO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ARG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ARM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ASM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ATG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BDI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BHS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BIH": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BMU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BOL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CUB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CUW": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CYM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CYP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DMA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ERI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ESP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FRO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FSM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GAB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GIB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GIN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GNB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GTM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GUM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GUY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HKG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IMN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JAM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "JPN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KAZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KIR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KNA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LAO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LBN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LBR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LBY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LCA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LIE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LKA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MAR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MCO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MEX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MMR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MNE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MNP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MOZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NIC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NRU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NZL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "OMN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PLW": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PNG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "POL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "PYF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "QAT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ROU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SMR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "STP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SVK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SXM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SYC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TCA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TCD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "THA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TKM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TON": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TTO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TUV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TZA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "URY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UZB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VCT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VGB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VIR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VNM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "WSM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "XKX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZWE": {
+          "start": "1960",
+          "end": "2025"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "exports_pct_gdp",
       "source": "world_bank",
       "source_code": "NE.EXP.GNFS.ZS",
-      "retrieved_at": "2026-11-05T11:24:05.185872+00:00",
+      "retrieved_at": "2026-11-05T13:56:24.005133+00:00",
       "responses": [
         {
           "file": "exports_pct_gdp.raw.1.json",
-          "sha256": "8976f769bd46b3b2c1244b1870701479e673d46e3ca9232982fc587d2864eaed",
-          "bytes": 12856,
-          "query": "https://api.worldbank.org/v2/country/FRA;DEU;USA;GBR;TUN/indicator/NE.EXP.GNFS.ZS?format=json&date=2015%3A2026&per_page=1000&page=1",
-          "retrieved_at": "2026-11-05T11:24:05.185872+00:00"
+          "sha256": "95ae425dfabd70b41fad1d364904c4be8254f12e0854b40f26f0431ff93f3921",
+          "bytes": 1142136,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NE.EXP.GNFS.ZS?format=json&per_page=5000&page=1",
+          "retrieved_at": "2026-11-05T13:56:18.060476+00:00"
+        },
+        {
+          "file": "exports_pct_gdp.raw.2.json",
+          "sha256": "35b6c8941214e138c3827601b7ecd47fd9ef8767bd04be5ebdfd9134cbd6f036",
+          "bytes": 1135629,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NE.EXP.GNFS.ZS?format=json&per_page=5000&page=2",
+          "retrieved_at": "2026-11-05T13:56:21.265072+00:00"
+        },
+        {
+          "file": "exports_pct_gdp.raw.3.json",
+          "sha256": "3633b96d409b29d3316315ad41402d8a828470149a594026264f5965616b32f0",
+          "bytes": 990487,
+          "query": "https://api.worldbank.org/v2/country/AFG;ALB;DZA;ASM;AND;AGO;ATG;ARG;ARM;ABW;AUS;AUT;AZE;BHS;BHR;BGD;BRB;BLR;BEL;BLZ;BEN;BMU;BTN;BOL;BIH;BWA;BRA;VGB;BRN;BGR;BFA;BDI;CPV;KHM;CMR;CAN;CYM;CAF;TCD;CHI;CHL;CHN;COL;COM;COD;COG;CRI;CIV;HRV;CUB;CUW;CYP;CZE;DNK;DJI;DMA;DOM;ECU;EGY;SLV;GNQ;ERI;EST;SWZ;ETH;FRO;FJI;FIN;FRA;PYF;GAB;GMB;GEO;DEU;GHA;GIB;GRC;GRL;GRD;GUM;GTM;GIN;GNB;GUY;HTI;HND;HKG;HUN;ISL;IND;IDN;IRN;IRQ;IRL;IMN;ISR;ITA;JAM;JPN;JOR;KAZ;KEN;KIR;PRK;KOR;XKX;KWT;KGZ;LAO;LVA;LBN;LSO;LBR;LBY;LIE;LTU;LUX;MAC;MDG;MWI;MYS;MDV;MLI;MLT;MHL;MRT;MUS;MEX;FSM;MDA;MCO;MNG;MNE;MAR;MOZ;MMR;NAM;NRU;NPL;NLD;NCL;NZL;NIC;NER;NGA;MKD;MNP;NOR;OMN;PAK;PLW;PAN;PNG;PRY;PER;PHL;POL;PRT;PRI;QAT;ROU;RUS;RWA;WSM;SMR;STP;SAU;SEN;SRB;SYC;SLE;SGP;SXM;SVK;SVN;SLB;SOM;ZAF;SSD;ESP;LKA;KNA;LCA;MAF;VCT;SDN;SUR;SWE;CHE;SYR;TJK;TZA;THA;TLS;TGO;TON;TTO;TUN;TUR;TKM;TCA;TUV;UGA;UKR;ARE;GBR;USA;URY;UZB;VUT;VEN;VNM;VIR;PSE;YEM;ZMB;ZWE/indicator/NE.EXP.GNFS.ZS?format=json&per_page=5000&page=3",
+          "retrieved_at": "2026-11-05T13:56:24.005133+00:00"
         }
       ],
       "normalized": {
         "file": "exports_pct_gdp.json",
-        "sha256": "11d0956df581685bc68787f4b64abf344f4b61333c63cf094f684357a5ed012f",
-        "bytes": 5359
+        "sha256": "a1b917e4674f26cfa42cf43b1e479535efd88726decdd41fe8c26c6ec4a7a7b7",
+        "bytes": 1268050
       },
       "license": {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
@@ -202,34 +5456,1024 @@
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution."
       },
       "countries": [
+        "AFG",
+        "ALB",
+        "DZA",
+        "ASM",
+        "AND",
+        "AGO",
+        "ATG",
+        "ARG",
+        "ARM",
+        "ABW",
+        "AUS",
+        "AUT",
+        "AZE",
+        "BHS",
+        "BHR",
+        "BGD",
+        "BRB",
+        "BLR",
+        "BEL",
+        "BLZ",
+        "BEN",
+        "BMU",
+        "BTN",
+        "BOL",
+        "BIH",
+        "BWA",
+        "BRA",
+        "VGB",
+        "BRN",
+        "BGR",
+        "BFA",
+        "BDI",
+        "CPV",
+        "KHM",
+        "CMR",
+        "CAN",
+        "CYM",
+        "CAF",
+        "TCD",
+        "CHI",
+        "CHL",
+        "CHN",
+        "COL",
+        "COM",
+        "COD",
+        "COG",
+        "CRI",
+        "CIV",
+        "HRV",
+        "CUB",
+        "CUW",
+        "CYP",
+        "CZE",
+        "DNK",
+        "DJI",
+        "DMA",
+        "DOM",
+        "ECU",
+        "EGY",
+        "SLV",
+        "GNQ",
+        "ERI",
+        "EST",
+        "SWZ",
+        "ETH",
+        "FRO",
+        "FJI",
+        "FIN",
         "FRA",
+        "PYF",
+        "GAB",
+        "GMB",
+        "GEO",
         "DEU",
-        "USA",
+        "GHA",
+        "GIB",
+        "GRC",
+        "GRL",
+        "GRD",
+        "GUM",
+        "GTM",
+        "GIN",
+        "GNB",
+        "GUY",
+        "HTI",
+        "HND",
+        "HKG",
+        "HUN",
+        "ISL",
+        "IND",
+        "IDN",
+        "IRN",
+        "IRQ",
+        "IRL",
+        "IMN",
+        "ISR",
+        "ITA",
+        "JAM",
+        "JPN",
+        "JOR",
+        "KAZ",
+        "KEN",
+        "KIR",
+        "PRK",
+        "KOR",
+        "XKX",
+        "KWT",
+        "KGZ",
+        "LAO",
+        "LVA",
+        "LBN",
+        "LSO",
+        "LBR",
+        "LBY",
+        "LIE",
+        "LTU",
+        "LUX",
+        "MAC",
+        "MDG",
+        "MWI",
+        "MYS",
+        "MDV",
+        "MLI",
+        "MLT",
+        "MHL",
+        "MRT",
+        "MUS",
+        "MEX",
+        "FSM",
+        "MDA",
+        "MCO",
+        "MNG",
+        "MNE",
+        "MAR",
+        "MOZ",
+        "MMR",
+        "NAM",
+        "NRU",
+        "NPL",
+        "NLD",
+        "NCL",
+        "NZL",
+        "NIC",
+        "NER",
+        "NGA",
+        "MKD",
+        "MNP",
+        "NOR",
+        "OMN",
+        "PAK",
+        "PLW",
+        "PAN",
+        "PNG",
+        "PRY",
+        "PER",
+        "PHL",
+        "POL",
+        "PRT",
+        "PRI",
+        "QAT",
+        "ROU",
+        "RUS",
+        "RWA",
+        "WSM",
+        "SMR",
+        "STP",
+        "SAU",
+        "SEN",
+        "SRB",
+        "SYC",
+        "SLE",
+        "SGP",
+        "SXM",
+        "SVK",
+        "SVN",
+        "SLB",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "ESP",
+        "LKA",
+        "KNA",
+        "LCA",
+        "MAF",
+        "VCT",
+        "SDN",
+        "SUR",
+        "SWE",
+        "CHE",
+        "SYR",
+        "TJK",
+        "TZA",
+        "THA",
+        "TLS",
+        "TGO",
+        "TON",
+        "TTO",
+        "TUN",
+        "TUR",
+        "TKM",
+        "TCA",
+        "TUV",
+        "UGA",
+        "UKR",
+        "ARE",
         "GBR",
-        "TUN"
+        "USA",
+        "URY",
+        "UZB",
+        "VUT",
+        "VEN",
+        "VNM",
+        "VIR",
+        "PSE",
+        "YEM",
+        "ZMB",
+        "ZWE"
       ],
-      "observation_count": 55,
-      "coverage_start": "2015",
+      "availability": {
+        "ABW": {
+          "start": "1995",
+          "end": "2024"
+        },
+        "AFG": {
+          "start": "2020",
+          "end": "2024"
+        },
+        "AGO": {
+          "start": "2002",
+          "end": "2025"
+        },
+        "ALB": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "ARE": {
+          "start": "2001",
+          "end": "2023"
+        },
+        "ARG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ARM": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "ASM": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "ATG": {
+          "start": "2014",
+          "end": "2022"
+        },
+        "AUS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "AUT": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "AZE": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "BEL": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "BEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BFA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BGR": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "BHR": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "BHS": {
+          "start": "1977",
+          "end": "2024"
+        },
+        "BIH": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "BLR": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "BLZ": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "BMU": {
+          "start": "2010",
+          "end": "2024"
+        },
+        "BOL": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "BRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "BRN": {
+          "start": "1974",
+          "end": "2025"
+        },
+        "BTN": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "BWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CAN": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "CHE": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "CHL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CHN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CIV": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CMR": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "COD": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "COG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COL": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "COM": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "CPV": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "CRI": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "CUB": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "CUW": {
+          "start": "2005",
+          "end": "2018"
+        },
+        "CYM": {
+          "start": "2017",
+          "end": "2020"
+        },
+        "CYP": {
+          "start": "1975",
+          "end": "2025"
+        },
+        "CZE": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "DEU": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "DJI": {
+          "start": "2013",
+          "end": "2025"
+        },
+        "DNK": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "DOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "DZA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ECU": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "EGY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ERI": {
+          "start": "1992",
+          "end": "2011"
+        },
+        "ESP": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "EST": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "ETH": {
+          "start": "2011",
+          "end": "2025"
+        },
+        "FIN": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "FJI": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "FRA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "FRO": {
+          "start": "1962",
+          "end": "2024"
+        },
+        "FSM": {
+          "start": "1983",
+          "end": "2025"
+        },
+        "GAB": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GBR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "GEO": {
+          "start": "1987",
+          "end": "2025"
+        },
+        "GHA": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "GIN": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "GMB": {
+          "start": "1966",
+          "end": "2025"
+        },
+        "GNB": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "GNQ": {
+          "start": "2005",
+          "end": "2025"
+        },
+        "GRC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GRL": {
+          "start": "2003",
+          "end": "2023"
+        },
+        "GTM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "GUM": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "GUY": {
+          "start": "1960",
+          "end": "2005"
+        },
+        "HKG": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "HND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "HRV": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "HTI": {
+          "start": "1988",
+          "end": "2025"
+        },
+        "HUN": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "IDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IND": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRL": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "IRN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "IRQ": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "ISL": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "ISR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "ITA": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "JOR": {
+          "start": "1976",
+          "end": "2007"
+        },
+        "JPN": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "KAZ": {
+          "start": "1992",
+          "end": "2024"
+        },
+        "KEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KGZ": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "KHM": {
+          "start": "1993",
+          "end": "2025"
+        },
+        "KIR": {
+          "start": "1972",
+          "end": "2024"
+        },
+        "KOR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "KWT": {
+          "start": "1965",
+          "end": "2024"
+        },
+        "LAO": {
+          "start": "1984",
+          "end": "2016"
+        },
+        "LBN": {
+          "start": "1989",
+          "end": "2024"
+        },
+        "LBY": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "LKA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LSO": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "LTU": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "LUX": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "LVA": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "MAC": {
+          "start": "1982",
+          "end": "2025"
+        },
+        "MAR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDA": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "MDG": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MDV": {
+          "start": "2014",
+          "end": "2024"
+        },
+        "MEX": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "MHL": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "MKD": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "MLI": {
+          "start": "1967",
+          "end": "2025"
+        },
+        "MLT": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "MNE": {
+          "start": "2000",
+          "end": "2025"
+        },
+        "MNG": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "MNP": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "MOZ": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "MRT": {
+          "start": "1961",
+          "end": "2025"
+        },
+        "MUS": {
+          "start": "1976",
+          "end": "2025"
+        },
+        "MWI": {
+          "start": "2017",
+          "end": "2025"
+        },
+        "MYS": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NAM": {
+          "start": "1980",
+          "end": "2025"
+        },
+        "NCL": {
+          "start": "1990",
+          "end": "2024"
+        },
+        "NER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NGA": {
+          "start": "1960",
+          "end": "1960"
+        },
+        "NIC": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "NLD": {
+          "start": "1969",
+          "end": "2025"
+        },
+        "NOR": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "NPL": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "NRU": {
+          "start": "2008",
+          "end": "2025"
+        },
+        "NZL": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "OMN": {
+          "start": "1967",
+          "end": "2024"
+        },
+        "PAK": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PAN": {
+          "start": "1960",
+          "end": "2024"
+        },
+        "PER": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "PHL": {
+          "start": "1981",
+          "end": "2025"
+        },
+        "PLW": {
+          "start": "2005",
+          "end": "2024"
+        },
+        "PNG": {
+          "start": "1961",
+          "end": "2004"
+        },
+        "POL": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "PRI": {
+          "start": "1971",
+          "end": "2025"
+        },
+        "PRT": {
+          "start": "1970",
+          "end": "2025"
+        },
+        "PRY": {
+          "start": "1962",
+          "end": "2025"
+        },
+        "PSE": {
+          "start": "1994",
+          "end": "2025"
+        },
+        "PYF": {
+          "start": "1991",
+          "end": "2024"
+        },
+        "QAT": {
+          "start": "1980",
+          "end": "2022"
+        },
+        "ROU": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "RUS": {
+          "start": "1989",
+          "end": "2025"
+        },
+        "RWA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SAU": {
+          "start": "1968",
+          "end": "2025"
+        },
+        "SDN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SGP": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SLB": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "SLE": {
+          "start": "1964",
+          "end": "2025"
+        },
+        "SLV": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "SMR": {
+          "start": "2015",
+          "end": "2023"
+        },
+        "SOM": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SRB": {
+          "start": "1995",
+          "end": "2025"
+        },
+        "SSD": {
+          "start": "2008",
+          "end": "2015"
+        },
+        "STP": {
+          "start": "2008",
+          "end": "2025"
+        },
+        "SUR": {
+          "start": "2006",
+          "end": "2010"
+        },
+        "SVK": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "SVN": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "SWE": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "SWZ": {
+          "start": "2013",
+          "end": "2024"
+        },
+        "SYC": {
+          "start": "1976",
+          "end": "2025"
+        },
+        "SYR": {
+          "start": "1960",
+          "end": "2022"
+        },
+        "TCD": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TGO": {
+          "start": "1963",
+          "end": "2023"
+        },
+        "THA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TJK": {
+          "start": "1993",
+          "end": "2024"
+        },
+        "TKM": {
+          "start": "1991",
+          "end": "2025"
+        },
+        "TLS": {
+          "start": "2000",
+          "end": "2024"
+        },
+        "TON": {
+          "start": "1975",
+          "end": "2024"
+        },
+        "TUN": {
+          "start": "1965",
+          "end": "2025"
+        },
+        "TUR": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "TZA": {
+          "start": "1990",
+          "end": "2025"
+        },
+        "UGA": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "UKR": {
+          "start": "1989",
+          "end": "2025"
+        },
+        "URY": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "USA": {
+          "start": "1970",
+          "end": "2024"
+        },
+        "UZB": {
+          "start": "1997",
+          "end": "2025"
+        },
+        "VEN": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "VIR": {
+          "start": "2002",
+          "end": "2022"
+        },
+        "VNM": {
+          "start": "1986",
+          "end": "2025"
+        },
+        "VUT": {
+          "start": "1980",
+          "end": "2024"
+        },
+        "WSM": {
+          "start": "2002",
+          "end": "2025"
+        },
+        "XKX": {
+          "start": "2008",
+          "end": "2025"
+        },
+        "YEM": {
+          "start": "1990",
+          "end": "2018"
+        },
+        "ZAF": {
+          "start": "1960",
+          "end": "2025"
+        },
+        "ZMB": {
+          "start": "1994",
+          "end": "2024"
+        },
+        "ZWE": {
+          "start": "1975",
+          "end": "2024"
+        }
+      },
+      "observation_count": 14322,
+      "coverage_start": "1960",
       "coverage_end": "2025"
     },
     {
       "indicator_id": "hicp_annual_rate",
       "source": "ecb",
-      "source_code": "HICP/M.{FR|DE}.N.000000.4D0.ANR",
-      "retrieved_at": "2026-11-05T11:24:05.434726+00:00",
+      "source_code": "HICP/M.{country}.N.000000.4D0.ANR",
+      "retrieved_at": "2026-11-05T13:56:24.817099+00:00",
       "responses": [
         {
           "file": "hicp_annual_rate.raw.1.csv",
-          "sha256": "4c84053a12844c74589a1b93ccec1ddb1b57c0e2f826ee09614bc355f3176562",
-          "bytes": 13675,
-          "query": "https://data-api.ecb.europa.eu/service/data/HICP/M.FR+DE.N.000000.4D0.ANR?startPeriod=2025-01&endPeriod=2026-11&format=csvdata",
-          "retrieved_at": "2026-11-05T11:24:05.434726+00:00"
+          "sha256": "ad374e98fc093f76c66277fd9cfcf0a2a12669298eeea1d9f8053d54cd85a07e",
+          "bytes": 3261606,
+          "query": "https://data-api.ecb.europa.eu/service/data/HICP/M.AT+BE+BG+HR+CY+CZ+DK+EE+FI+FR+DE+GR+HU+IE+IT+LV+LT+LU+MT+NL+PL+PT+RO+SK+SI+ES+SE.N.000000.4D0.ANR?format=csvdata",
+          "retrieved_at": "2026-11-05T13:56:24.817099+00:00"
         }
       ],
       "normalized": {
         "file": "hicp_annual_rate.json",
-        "sha256": "e955f0b8b69221e05e885ee3ebea722c096fd768af8bd5c74913fa92b3b825d6",
-        "bytes": 4853
+        "sha256": "ffebea39670117bf500a653861b745617213d9013a9533a930fa3df3491e99ce",
+        "bytes": 1115913
       },
       "license": {
         "name": "ECB public statistical information: free reuse subject to attribution and applicable third-party rights",
@@ -237,11 +6481,146 @@
         "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied."
       },
       "countries": [
+        "AUT",
+        "BEL",
+        "BGR",
+        "HRV",
+        "CYP",
+        "CZE",
+        "DNK",
+        "EST",
+        "FIN",
         "FRA",
-        "DEU"
+        "DEU",
+        "GRC",
+        "HUN",
+        "IRL",
+        "ITA",
+        "LVA",
+        "LTU",
+        "LUX",
+        "MLT",
+        "NLD",
+        "POL",
+        "PRT",
+        "ROU",
+        "SVK",
+        "SVN",
+        "ESP",
+        "SWE"
       ],
-      "observation_count": 44,
-      "coverage_start": "2025-01",
+      "availability": {
+        "AUT": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "BEL": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "BGR": {
+          "start": "1997-12",
+          "end": "2026-10"
+        },
+        "CYP": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "CZE": {
+          "start": "1997-01",
+          "end": "2026-09"
+        },
+        "DEU": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "DNK": {
+          "start": "1997-01",
+          "end": "2026-09"
+        },
+        "ESP": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "EST": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "FIN": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "FRA": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "GRC": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "HRV": {
+          "start": "1998-12",
+          "end": "2026-10"
+        },
+        "HUN": {
+          "start": "1997-01",
+          "end": "2026-09"
+        },
+        "IRL": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "ITA": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "LTU": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "LUX": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "LVA": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "MLT": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "NLD": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "POL": {
+          "start": "1997-01",
+          "end": "2026-09"
+        },
+        "PRT": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "ROU": {
+          "start": "1997-01",
+          "end": "2026-09"
+        },
+        "SVK": {
+          "start": "1997-12",
+          "end": "2026-10"
+        },
+        "SVN": {
+          "start": "1997-01",
+          "end": "2026-10"
+        },
+        "SWE": {
+          "start": "1997-01",
+          "end": "2026-09"
+        }
+      },
+      "observation_count": 10705,
+      "coverage_start": "1986-01",
       "coverage_end": "2026-10"
     }
   ]

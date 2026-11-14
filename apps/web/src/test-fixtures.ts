@@ -1,5 +1,6 @@
 import type { Catalog, Indicator, Series, Overview, AskResult } from "./types";
 const base = {
+  availability: Object.fromEntries(["FRA", "DEU", "USA", "GBR", "TUN"].map(code => [code, { start: "1960", end: "2025" }])),
   definition: "An observed economic series.",
   category: "Economy",
   frequency: "A",
@@ -32,6 +33,7 @@ export const catalog: Catalog = {
       label: "HICP annual rate",
       frequency: "M",
       source: "ECB",
+      availability: { FRA: { start: "1997-01", end: "2026-10" }, DEU: { start: "1996-01", end: "2026-10" } },
       countries: ["FRA", "DEU"],
     },
   ],

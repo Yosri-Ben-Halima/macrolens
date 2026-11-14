@@ -1,14 +1,12 @@
 """Reviewed country and indicator metadata; published rates are never regrown."""
 
+import json
 from copy import deepcopy
+from pathlib import Path
 
-COUNTRIES = [
-    {"code": "FRA", "label": "France"},
-    {"code": "DEU", "label": "Germany"},
-    {"code": "USA", "label": "United States"},
-    {"code": "GBR", "label": "United Kingdom"},
-    {"code": "TUN", "label": "Tunisia"},
-]
+_COUNTRY_METADATA = json.loads(Path(__file__).with_name("countries.json").read_text(encoding="utf-8"))
+COUNTRIES = [{"code": c["code"], "label": c["label"]} for c in _COUNTRY_METADATA["countries"]]
+ECB_COUNTRIES = {c["code"]: c["ecb_code"] for c in _COUNTRY_METADATA["countries"] if "ecb_code" in c}
 ALL_COUNTRIES = [c["code"] for c in COUNTRIES]
 LEVEL_TRANSFORMS = ["level", "pct_change", "yoy", "index_100"]
 
@@ -87,12 +85,20 @@ INDICATORS = [
         "unit": "percent change from same month previous year",
         "frequency": "M",
         "source": "ecb",
-        "source_code": "HICP/M.{FR|DE}.N.000000.4D0.ANR",
-        "countries": ["FRA", "DEU"],
+        "source_code": "HICP/M.{country}.N.000000.4D0.ANR",
+        "countries": list(ECB_COUNTRIES),
         "allowed_transforms": ["level"],
     },
 ]
 
 
 def catalog():
-    return deepcopy({"indicators": INDICATORS, "countries": COUNTRIES})
+    result = deepcopy({"indicators": INDICATORS, "countries": COUNTRIES})
+    try:
+        manifest = json.loads(Path(__file__).with_name("snapshots").joinpath("manifest.json").read_text(encoding="utf-8"))
+        availability = {bundle["indicator_id"]: bundle.get("availability", {}) for bundle in manifest["bundles"]}
+        for indicator in result["indicators"]:
+            indicator["availability"] = availability.get(indicator["id"], {})
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return result

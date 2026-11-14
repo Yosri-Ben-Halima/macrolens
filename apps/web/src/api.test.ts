@@ -1,7 +1,8 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { ApiError, request, selectionQuery } from "./api";
+import { ApiError, request, selectionQuery, streamAsk } from "./api";
+import type { AskStreamEvent } from "./api";
 import { formatValue, normalizeSelection, unitFor } from "./types";
-import { catalog, series } from "./test-fixtures";
+import { answer, catalog, series } from "./test-fixtures";
 afterEach(() => vi.unstubAllGlobals());
 describe("selection and data contract", () => {
   it("distinguishes percentage-point differences from percentage levels", () => {
@@ -112,5 +113,182 @@ describe("selection and data contract", () => {
       vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
     );
     await expect(request("/api/v1/catalog")).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("streamed Ask transport", () => {
+  it("explains how to recover when an older server lacks the streaming endpoint", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 405, json: async () => ({ detail: "Method Not Allowed" }) }));
+    await expect(streamAsk("Summarize GDP growth", { indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" }, 0, () => {})).rejects.toThrow("Restart the local app");
+  });
+  it("rejects an oversized question before opening the stream", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    await expect(
+      streamAsk(
+        "a".repeat(2001),
+        { indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" },
+        0,
+        () => {},
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST", retryable: false });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  function responseFor(chunks: Uint8Array[]) {
+    return {
+      ok: true,
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          chunks.forEach((chunk) => controller.enqueue(chunk));
+          controller.close();
+        },
+      }),
+    };
+  }
+  const context = {
+    indicator_id: "gdp_growth",
+    countries: ["FRA"],
+    transform: "level",
+  };
+  it("retains numeric citation markdown and forwards resolved contexts in only the last six messages", async () => {
+    const delta = "The 2024 observation rose [1](#evidence-E1).";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(responseFor([
+      new TextEncoder().encode(`event: answer_delta\ndata: ${JSON.stringify({ delta })}\n\nevent: result\ndata: ${JSON.stringify(answer)}\n\n`),
+    ])));
+    const resolved = { ...context, countries: ["DEU"], start_period: "2019", end_period: "2024" };
+    const conversation = Array.from({ length: 8 }, (_, index) => ({
+      role: index % 2 ? "assistant" as const : "user" as const,
+      content: `Turn ${index}`,
+      ...(index % 2 ? { context: resolved } : {}),
+    }));
+    const events: AskStreamEvent[] = [];
+    await streamAsk("Compare that", context, 0, (event) => events.push(event), undefined, conversation);
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
+    expect(body.conversation).toEqual(conversation.slice(-6));
+    expect(events[0]).toEqual({ event: "answer_delta", data: { delta } });
+  });
+  it("exposes Retry-After as an actionable rate-limit delay without losing the API error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      headers: new Headers({ "Retry-After": "17" }),
+      json: async () => ({ error: { code: "RATE_LIMITED", message: "Please wait before trying again.", retryable: true } }),
+    }));
+    await expect(streamAsk("Explain", context, 0, () => {})).rejects.toMatchObject({
+      code: "RATE_LIMITED", retryable: true, retryAfterSeconds: 17,
+      message: "Please wait before trying again. Retry in 17 seconds.",
+    });
+  });
+  it("decodes split UTF-8 and SSE lines, delivering text before the final result", async () => {
+    const encoded = new TextEncoder().encode(
+      `: keepalive\r\nevent: status\r\ndata: {"message":"Checking sources"}\r\n\r\nevent: answer_delta\r\ndata: {"delta":"Économie"}\r\n\r\nevent: result\r\ndata: ${JSON.stringify(answer)}\r\n\r\n`,
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          responseFor(Array.from(encoded, (byte) => new Uint8Array([byte]))),
+        ),
+    );
+    const events: AskStreamEvent[] = [];
+    const result = await streamAsk("Explain", context, 0, (event) =>
+      events.push(event),
+    );
+    expect(events.map((event) => event.event)).toEqual([
+      "status",
+      "answer_delta",
+      "result",
+    ]);
+    expect(events[1]).toEqual({
+      event: "answer_delta",
+      data: { delta: "Économie" },
+    });
+    expect(result.request_id).toBe(answer.request_id);
+    expect(vi.mocked(fetch).mock.calls[0][1]).toMatchObject({
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
+    });
+  });
+  it("handles multiline data and an unterminated final SSE record", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          responseFor([
+            new TextEncoder().encode(
+              `event: tool_start\ndata: {"call_id":"T1",\ndata: "name":"get_series"}\n\nevent: result\ndata: ${JSON.stringify(answer)}`,
+            ),
+          ]),
+        ),
+    );
+    const events: AskStreamEvent[] = [];
+    await streamAsk("Explain", context, 0, (event) => events.push(event));
+    expect(events[0]).toEqual({
+      event: "tool_start",
+      data: { call_id: "T1", name: "get_series" },
+    });
+    expect(events.at(-1)?.event).toBe("result");
+  });
+  it("rejects a server stream error and never reports it as a completed answer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          responseFor([
+            new TextEncoder().encode(
+              'event: error\ndata: {"code":"MODEL_UNAVAILABLE","message":"The model is unavailable."}\n\n',
+            ),
+          ]),
+        ),
+    );
+    await expect(
+      streamAsk("Explain", context, 0, () => {}),
+    ).rejects.toMatchObject({
+      code: "MODEL_UNAVAILABLE",
+      message: "The model is unavailable.",
+    });
+  });
+  it("reports a prematurely closed stream rather than accepting a partial answer as final", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          responseFor([
+            new TextEncoder().encode(
+              'event: answer_delta\ndata: {"delta":"Partial"}\n\n',
+            ),
+          ]),
+        ),
+    );
+    await expect(
+      streamAsk("Explain", context, 0, () => {}),
+    ).rejects.toMatchObject({ code: "INCOMPLETE_STREAM" });
+  });
+  it("cancels a pending reader immediately when Stop aborts the request", async () => {
+    const cancel = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue({ ok: true, body: new ReadableStream({ cancel }) }),
+    );
+    const controller = new AbortController();
+    const result = streamAsk(
+      "Explain",
+      context,
+      0,
+      () => {},
+      controller.signal,
+    );
+    await Promise.resolve();
+    controller.abort();
+    await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(cancel).toHaveBeenCalled();
   });
 });

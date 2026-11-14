@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and Plotly charts; `apps/api/app/` owns REST, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded Groq tool calling.
+MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and TradingView Lightweight Charts; `apps/api/app/` owns REST/SSE, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded Groq tool calling.
 
 Python tests live in `tests/unit/` and `tests/integration/`; frontend tests and Playwright scenarios live under `apps/web/`. `scripts/snapshot_data.py` regenerates public-data bundles. Root Docker/Render/CI files are executable; `macrolens-engineering/` preserves specifications, research and legacy templates.
 

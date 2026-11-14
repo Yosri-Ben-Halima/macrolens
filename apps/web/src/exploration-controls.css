@@ -1,0 +1,33 @@
+.explore-multiselect { position: relative; min-width: 0; }
+.explore-control-label { display: block; color: #53647c; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.explore-select-trigger { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #c4cedb; border-radius: 7px; background: #fff; color: #152b46; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.explore-selection-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.explore-selection-count { background: #cbf1f7; color: #15536b; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.explore-select-trigger:hover { border-color: #087a97; }
+.explore-select-trigger:focus-visible, .explore-select-search input:focus-visible { outline: 2px solid #087a97; outline-offset: 3px; }
+.explore-select-panel { position: absolute; top: calc(100% + 6px); left: 0; width: max(100%, 250px); max-width: calc(100vw - 40px); z-index: 40; padding: 10px; border-radius: 10px; background: #fff; box-shadow: 0 8px 28px #152b4629; color: #152b46; font-size: 13px; }
+.explore-select-search { display: flex; gap: 7px; align-items: center; padding: 0 8px; border: 1px solid #c4cedb; border-radius: 6px; color: #53647c; }
+.explore-select-search input { width: 100%; min-width: 0; border: 0; background: transparent; color: #152b46; font: inherit; height: 34px; caret-color: #087a97; }
+.explore-select-search input::placeholder { color: #53647c; }
+.explore-select-options { max-height: 232px; overflow-y: auto; overscroll-behavior: contain; margin-top: 7px; scrollbar-color: #a9bfcc #f2f4f8; scrollbar-width: thin; }
+.explore-select-option { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 7px 5px; cursor: pointer; border-radius: 4px; }
+.explore-select-option:hover { background: #eef8fb; }
+.explore-select-option input { width: 16px; height: 16px; margin: 0; accent-color: #087a97; flex-shrink: 0; }
+.explore-select-option input:focus-visible { outline: 2px solid #087a97; outline-offset: 3px; }
+.explore-select-option:has(input:disabled) { color: #53647c; cursor: default; }
+.explore-select-hint, .explore-select-empty { margin: 8px 2px 0; color: #53647c; font-size: 12px; }
+.explore-select-hint { padding-top: 8px; border-top: 1px solid #e0e6ee; }
+.explore-year-range { min-width: 0; color: #152b46; }
+.explore-year-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.explore-year-heading output { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.explore-range-sliders { position: relative; height: 28px; margin: 1px 0 0; }
+.explore-range-track { position: absolute; left: 12px; right: 12px; height: 4px; top: 12px; border-radius: 2px; background: #d9e3ed; }
+.explore-range-track span { position: absolute; left: var(--range-start); right: calc(100% - var(--range-end)); height: 100%; background: #087a97; }
+.explore-range-sliders input { position: absolute; inset: 0; margin: 0; width: 100%; height: 28px; padding: 0; appearance: none; background: transparent; pointer-events: none; }
+.explore-range-sliders input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: #087a97; box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
+.explore-range-sliders input::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: #087a97; box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
+.explore-range-sliders input:focus-visible { outline: none; z-index: 3; }
+.explore-range-sliders input:focus-visible::-webkit-slider-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
+.explore-range-sliders input:focus-visible::-moz-range-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
+.explore-range-sliders .explore-range-min.at-end { z-index: 2; }
+.explore-range-bounds { display: flex; justify-content: space-between; font-size: 11px; color: #53647c; font-variant-numeric: tabular-nums; }

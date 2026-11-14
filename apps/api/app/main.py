@@ -3,23 +3,26 @@
 import asyncio
 import csv
 import io
+import json
 import logging
 import os
 import re
 import time
 import uuid
 from collections import OrderedDict, deque
+from contextlib import aclosing
 from pathlib import Path
 from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from packages.analytics import compare
+from packages.data.catalog import ALL_COUNTRIES
 from packages.data.service import DataService, DomainError
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,7 +35,7 @@ PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]))?$")
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     indicator_id: str = Field(min_length=1, max_length=80)
-    countries: list[str] = Field(min_length=1, max_length=5)
+    countries: list[str] = Field(min_length=1, max_length=len(ALL_COUNTRIES))
     start_period: str | None = None
     end_period: str | None = None
     transform: Literal["level", "pct_change", "yoy", "index_100"] = "level"
@@ -50,8 +53,6 @@ class Selection(BaseModel):
         if self.start_period and self.end_period:
             if len(self.start_period) != len(self.end_period) or self.start_period > self.end_period:
                 raise ValueError("Choose an ascending period range with one frequency")
-            if int(self.end_period[:4]) - int(self.start_period[:4]) > 60:
-                raise ValueError("Choose at most 60 years")
         if self.transform == "index_100" and not self.base_period:
             raise ValueError("Choose an observed base period for index_100")
         if self.transform != "index_100" and self.base_period is not None:
@@ -63,6 +64,7 @@ class ConversationTurn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=4000)
+    context: Selection | None = None
 
 
 class AskRequest(BaseModel):
@@ -108,7 +110,7 @@ def create_app(service=None):
         request.state.request_id = uuid.uuid4().hex
         started = time.monotonic()
         if request.url.path.startswith("/api/"):
-            category = "ask" if request.url.path == "/api/v1/ask" else "data"
+            category = "ask" if request.url.path in ("/api/v1/ask", "/api/v1/ask/stream") else "data"
             # Forwarded headers are not trusted for per-process classroom-demo throttling.
             identity = (request.client.host if request.client else "local", category)
             window = rate_windows.setdefault(identity, deque())
@@ -262,9 +264,46 @@ def create_app(service=None):
         finally:
             active_asks.discard(identity)
 
+    @app.post("/api/v1/ask/stream")
+    async def ask_stream(payload: AskRequest, request: Request):
+        from packages.agent.service import stream_answer
+
+        identity = request.client.host if request.client else "local"
+        if identity in active_asks:
+            return failure(request, "ASK_IN_PROGRESS", "Wait for your current analysis to finish", 429, True)
+        active_asks.add(identity)
+        try:
+            await selected(payload.context)
+        except BaseException:
+            active_asks.discard(identity)
+            raise
+
+        async def events():
+            try:
+                iterator = stream_answer(
+                    payload.message, payload.context.model_dump(),
+                    [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
+                )
+                async with aclosing(iterator):
+                    async for event in iterator:
+                        yield f"event: {event['event']}\ndata: {json.dumps(event['data'], ensure_ascii=False, allow_nan=False)}\n\n"
+            finally:
+                active_asks.discard(identity)
+
+        return StreamingResponse(events(), media_type="text/event-stream", headers={
+            "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no",
+        })
+
     static = Path(os.getenv("STATIC_DIR", str(ROOT / "apps" / "web" / "dist")))
     if (static / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=static / "assets"), name="assets")
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon():
+        favicon_path = static / "favicon.svg"
+        if favicon_path.is_file():
+            return FileResponse(favicon_path, media_type="image/svg+xml")
+        return JSONResponse({"detail": "Favicon not found"}, status_code=404)
 
     @app.get("/{path:path}")
     def spa(path: str, request: Request):

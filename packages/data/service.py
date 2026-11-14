@@ -6,13 +6,12 @@ import json
 import re
 import time
 from copy import deepcopy
-from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 
 from packages.analytics import transform_observations
-from packages.data.catalog import INDICATORS, catalog
+from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
 from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
 
 SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
@@ -91,12 +90,12 @@ class DataService:
             raise DomainError("unknown_indicator", "Unknown indicator id.", 404)
         if (
             not isinstance(countries, (list, tuple))
-            or not 1 <= len(countries) <= 5
+            or not 1 <= len(countries) <= len(indicator["countries"])
             or any(c not in indicator["countries"] for c in countries)
             or len(set(countries)) != len(countries)
         ):
             raise DomainError(
-                "invalid_countries", "Choose one to five distinct countries supported by this indicator."
+                "invalid_countries", "Choose distinct countries supported by this indicator."
             )
         pattern = r"\d{4}" if indicator["frequency"] == "A" else r"\d{4}-(0[1-9]|1[0-2])"
         for period in (start, end, base):
@@ -108,10 +107,6 @@ class DataService:
                 )
         if start and end and start > end:
             raise DomainError("invalid_range", "Start period must not follow end period.")
-        first_year = int(start[:4]) if start else (2025 if indicator["frequency"] == "M" else 2015)
-        last_year = int(end[:4]) if end else datetime.now(UTC).year
-        if last_year - first_year >= 60:
-            raise DomainError("invalid_range", "Select a window of at most 60 calendar years.")
         if transform not in indicator["allowed_transforms"]:
             raise DomainError(
                 "invalid_transform",
@@ -131,7 +126,7 @@ class DataService:
         if self.client is not None:
             result = await request(self.client)
         else:
-            async with httpx.AsyncClient(follow_redirects=False) as client:
+            async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(7, connect=4)) as client:
                 result = await request(client)
         # Cache is bounded by the seven allowlisted indicators; raw responses are kept only in release snapshots.
         result = {k: v for k, v in result.items() if k != "raw_responses"}
@@ -233,7 +228,7 @@ class DataService:
             if not observed:
                 warnings.append(f"{country}: no observed values in the selected window.")
             source_code = (
-                f"HICP/M.{'FR' if country == 'FRA' else 'DE'}.N.000000.4D0.ANR"
+                f"HICP/M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR"
                 if indicator["source"] == "ecb"
                 else indicator["source_code"]
             )

@@ -22,7 +22,8 @@ def wb_row(country="FRA", year="2020", value=100):
 async def test_world_bank_follows_pages_sorts_and_preserves_nulls():
     def handler(request):
         page = int(request.url.params.get("page", "1"))
-        assert request.url.params["date"].startswith("2015:")
+        assert "date" not in request.url.params
+        assert request.url.params["per_page"] == "5000"
         return httpx.Response(
             200,
             json=[
@@ -120,7 +121,8 @@ async def test_ecb_current_flow_monthly_units_status_and_country_mapping():
 
     def handler(request):
         assert "/HICP/" in request.url.path
-        assert request.url.params["startPeriod"] == "2025-01"
+        assert "startPeriod" not in request.url.params
+        assert "endPeriod" not in request.url.params
         return httpx.Response(200, text=csv, headers={"content-type": "text/csv"})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:

@@ -60,9 +60,9 @@ async def test_index_base_can_be_outside_visible_window():
 
 
 async def test_partial_history_warns_about_unavailable_source_bounds():
-    result = await DataService().series("population", ["FRA"], "2010", "2026")
-    assert result["coverage"]["FRA"]["start"] == "2015"
-    assert any("2010" in w and "2015" in w for w in result["warnings"])
+    result = await DataService().series("population", ["FRA"], "1950", "2026")
+    assert result["coverage"]["FRA"]["start"] == "1960"
+    assert any("1950" in w and "1960" in w for w in result["warnings"])
     assert any("2026" in w and "2025" in w for w in result["warnings"])
 
 
@@ -214,7 +214,6 @@ async def test_ecb_cache_expires_at_one_hour():
         ("population", ["FRA"], "2025", "2020", "level", None),
         ("gdp_growth", ["FRA"], None, None, "yoy", None),
         ("hicp_annual_rate", ["USA"], None, None, "level", None),
-        ("population", ["FRA"], "1900", "2025", "level", None),
         ("population", ["FRA"], None, None, "index_100", None),
     ],
 )

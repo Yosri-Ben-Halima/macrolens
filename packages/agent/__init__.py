@@ -1,5 +1,5 @@
 """Bounded, evidence-backed Ask MacroLens orchestration."""
 
-from .service import answer, capabilities
+from .service import answer, capabilities, stream_answer
 
-__all__ = ["answer", "capabilities"]
+__all__ = ["answer", "capabilities", "stream_answer"]

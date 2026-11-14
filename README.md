@@ -15,23 +15,31 @@ uv run python main.py
 
 Open [localhost:8000](http://localhost:8000). Verified bundled snapshots load immediately; selected data automatically refresh from official providers. No key is needed for exploration, calculations, downloads or labelled deterministic assistant fallback.
 
+Explore combines multi-variable exploration and country comparison. Use the searchable Variables/Countries dropdowns and the two handles on the year scale. Each variable gets a separate plot with its own units, transformation, source inspection, downloads and country comparison. “Use in Ask” focuses the assistant on that plot. There is no separate Compare tab; old `/compare` links open Explore. Desktop is the primary interface.
+
 For frontend development, run `uv run uvicorn apps.api.app.main:app --port 8000` and `npm --prefix apps/web run dev` in separate terminals. Vite proxies the API to port 8000.
 
 ## Assistant configuration
 
-Copy `.env.example` to the ignored root `.env` and set `GROQ_API_KEY` for live server-side tool calling. The default model is `openai/gpt-oss-120b`. Keys never reach the browser. Missing credentials or provider failures produce an explicitly labelled calculated fallback, which is not live AI proof.
+Copy `.env.example` to the ignored root `.env` and set `GROQ_API_KEY` for live server-side tool calling. The default model is `openai/gpt-oss-120b`. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
 
 `AGENT_MODE=fixture` is a server-only, explicitly labelled deterministic test mode. Use `AGENT_MODE=live` for real integration. Conversation context stays in the current browser session; there are no accounts or persistent chat database.
 
+Ask can summarize a series, interpret the focused chart, compare countries and assess a country across growth, inflation and unemployment. Try “Analyse France's economy”, “Interpret this chart” or “Compare that with Germany and Tunisia”. It executes registered read-only tools, calculates facts on the server, and streams the model's explanation with inspectable evidence. Follow-ups retain the resolved country and period; changing workspace selections preserves the conversation. Broad assessments use a recent comparable five-year window unless dates are supplied. These indicators cannot establish causes or provide a complete economic diagnosis.
+
+Free provider quotas apply across the account, including development evaluations. A successful data tool does not guarantee that the provider can finish the explanation. Live checks are opt-in: `uv run python scripts/evaluate_agent.py --live`; use `--suite tests/fixtures/agent_analyst_journeys.json` for broader analyst tasks. Reports record source hashes, actual prose, evidence and failures; fixture tests do not measure LLM quality.
+
 ## Data and calculations
 
-- World Bank annual GDP growth, CPI inflation, modeled unemployment, GDP per capita, population and exports share for France, Germany, USA, UK and Tunisia.
-- Current ECB monthly HICP annual inflation for France/Germany, distinct from World Bank CPI. FX is deferred.
+- World Bank annual GDP growth, CPI inflation, modeled unemployment, GDP per capita, population and exports share across 217 countries/economies. Regional and income aggregates are excluded; individual indicators can contain missing values.
+- ECB monthly HICP annual inflation across 27 countries, with full available history and country-specific coverage, distinct from World Bank CPI. FX is deferred.
+- Search the country picker by name or ISO3 code. Selection is bounded by each indicator's available countries rather than the former five-country limit.
+- Provider requests retrieve full history. Slider bounds come from observed coverage for the selected countries and variables; “All available years” restores that range. World Bank series commonly begin in 1960; actual starts vary by indicator and country. The catalog exposes this as `availability[country].start/end`. Missing years remain gaps.
 - Source definitions, observation periods, retrieval time, estimates and snapshot delivery remain inspectable. Missing observations are gaps.
 - Percent change and base-100 apply to suitable levels. Comparisons use shared periods; rate differences are percentage points.
 - CSV exports contain displayed values and provenance; PNG exports include labels and source attribution.
 
-`packages/data/snapshots/` retains raw provider bytes and a query/hash/timestamp/attribution manifest. Regenerate deliberately with `uv run python scripts/snapshot_data.py`; review changes and rerun checks before committing. Older research probes are feasibility records, not application snapshot generators.
+`packages/data/snapshots/` retains raw provider bytes and a query/hash/timestamp/attribution manifest. Update geography deliberately with `uv run python scripts/sync_countries.py`, then regenerate data with `uv run python scripts/snapshot_data.py`; review changes and rerun checks before committing. Country catalog sources and retrieval time are recorded in `packages/data/countries.json`. Older research probes are feasibility records, not application snapshot generators.
 
 ## Verify
 
@@ -64,3 +72,16 @@ CI checks backend/frontend/browser behavior and builds and starts the container.
 - [Contributor guide](AGENTS.md) and [domain glossary](CONTEXT.md).
 
 `apps/` and `packages/` contain the executable application. Root Docker/Render/CI files are authoritative; `macrolens-engineering/` preserves specifications and legacy templates.
+
+### Agent quality evaluation
+
+Official explanation context uses dated World Bank report abstracts; inspect each publication's date and source link in Ask. Empty searches are explicit. This is a bounded public-report tool, not general browsing; ECB report retrieval is not implemented.
+
+Run six golden cases before the full 25-turn branching suite (real model quota is consumed):
+
+```powershell
+uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conversations.json --golden
+uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conversations.json
+```
+
+A provider cooldown stops the batch and preserves partial results. Reports record source hashes, exact prose, scopes, failures and provider-reported token usage when available. Automated PASS does not establish useful economic interpretation; manual review remains required.

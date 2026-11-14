@@ -1,104 +1,60 @@
 import { test, expect } from "@playwright/test";
-test.beforeEach(async ({ page }) => {
-  await page.route("**/api/v1/**", async (route) => {
+test.beforeEach(async ({ page }, info) => {
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": info.project.name === "mobile" ? "192.0.2.221" : "192.0.2.220" });
+  await page.route("**/api/v1/**", async route => {
     const url = new URL(route.request().url());
-    if (url.searchParams.get("refresh") === "true") {
-      url.searchParams.set("refresh", "false");
-      await route.continue({ url: url.href });
-    } else await route.continue();
+    if (url.searchParams.has("refresh")) url.searchParams.set("refresh", "false");
+    await route.continue({ url: url.href });
   });
 });
-test("explore, compare, inspect sources and download data", async ({
-  page,
-}, testInfo) => {
+test("Explore merges variable plots, country comparison, year sliders and source downloads", async ({ page }, info) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "The economy, in perspective." }),
-  ).toBeVisible();
-  await page
-    .getByLabel("Indicator", { exact: true })
-    .selectOption("population");
-  await page.getByLabel("Germany", { exact: true }).check();
-  await page.getByRole("link", { name: "Compare", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Compare the selected countries" }),
-  ).toBeVisible();
-  await page
-    .getByLabel("Transformation", { exact: true })
-    .selectOption("index_100");
-  await page.getByLabel("Base period", { exact: true }).fill("2020");
-  await page.getByLabel("Start period", { exact: true }).fill("2020");
-  await page.getByLabel("End period", { exact: true }).fill("2023");
-  await page.getByRole("button", { name: "Apply range", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Sources & calculations" }),
-  ).toBeVisible({ timeout: 30000 });
-  await page.getByRole("button", { name: "Sources & calculations" }).click();
-  await expect(
-    page.getByRole("dialog").getByText("Executed calculation"),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Macroeconomics", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Explore", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Compare", exact: true })).toHaveCount(0);
+  await expect(page.locator(".variable-plot")).toHaveCount(2);
+  await page.getByRole("button", { name: /^Variables/ }).click();
+  await page.getByRole("checkbox", { name: "Population", exact: true }).check();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".variable-plot")).toHaveCount(3);
+  await page.getByRole("button", { name: /^Countries/ }).click();
+  await page.getByLabel("Find countries", { exact: true }).fill("DEU");
+  await page.getByRole("checkbox", { name: "Germany", exact: true }).check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("slider", { name: "Minimum year" }).press("Home");
+  await page.getByRole("slider", { name: "Minimum year" }).press("ArrowRight");
+  await page.getByRole("slider", { name: "Maximum year" }).press("End");
+  await page.getByRole("slider", { name: "Maximum year" }).press("ArrowLeft");
+  const plot = page.getByRole("region", { name: "Population plot" });
+  await plot.getByLabel("Population transformation", { exact: true }).selectOption("index_100");
+  await plot.getByLabel("Population base period", { exact: true }).fill("2020");
+  await expect(plot.locator("canvas").first()).toBeVisible();
+  await plot.getByRole("button", { name: "Sources & calculations" }).click();
+  await expect(page.getByRole("dialog").getByText("Executed calculation")).toBeVisible();
   await page.getByRole("button", { name: "Close sources" }).click();
-  const csv = page.getByRole("link", { name: "CSV", exact: true });
+  await plot.locator(".plot-comparison summary").click();
+  await expect(plot.getByRole("table", { name: "Population · country comparison" })).toBeVisible();
+  const csv = plot.getByRole("link", { name: "CSV", exact: true });
   await expect(csv).toHaveAttribute("href", /transform=index_100/);
   await expect(csv).toHaveAttribute("href", /base_period=2020/);
-  const response = await page.request.get((await csv.getAttribute("href"))!);
-  expect(response.status()).toBe(200);
-  expect(await response.text()).toContain("country");
-  await page.getByText("View underlying data", { exact: false }).click();
-  await expect(page.getByRole("table").first()).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > innerWidth + 1,
-  );
-  expect(overflow).toBe(false);
-  await page.screenshot({
-    path: testInfo.outputPath("comparison.png"),
-    fullPage: true,
-  });
+  expect((await page.request.get((await csv.getAttribute("href"))!)).status()).toBe(200);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
+  await page.screenshot({ path: `../../docs/evidence/explore-${info.project.name}.png`, fullPage: true });
 });
-test("Ask receives shared context, exposes citations and explicitly opens a generated chart", async ({
-  page,
-}, testInfo) => {
-  await page.goto("/");
-  await page
-    .getByLabel("Indicator", { exact: true })
-    .selectOption("population");
-  await expect(
-    page.getByRole("button", { name: "Sources & calculations" }),
-  ).toBeVisible({ timeout: 30000 });
-  if (testInfo.project.name === "mobile")
-    await page.getByRole("button", { name: "Ask", exact: true }).click();
-  const assistant =
-    testInfo.project.name === "mobile"
-      ? page.getByRole("dialog")
-      : page.locator(".desktop-assistant");
-  await assistant
-    .getByLabel("Ask about your selection")
-    .fill(
-      "Create a line chart of population for France using the current selection.",
-    );
-  const requestPromise = page.waitForRequest(
-    (r) => r.url().endsWith("/api/v1/ask") && r.method() === "POST",
-  );
+test("Ask uses the focused plot and opens its generated chart in Explore", async ({ page }, info) => {
+  await page.goto("/explore");
+  await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
+  await expect(page.locator(".active-plot").getByRole("button", { name: "Sources & calculations" })).toBeVisible();
+  if (info.project.name === "mobile") await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const assistant = info.project.name === "mobile" ? page.getByRole("dialog") : page.locator(".desktop-assistant");
+  await assistant.getByLabel("Ask about your selection").fill("Create a line chart of population for France using the current selection.");
+  const pending = page.waitForRequest(request => request.url().endsWith("/api/v1/ask/stream"));
   await assistant.getByRole("button", { name: "Send question" }).click();
-  const request = await requestPromise;
-  expect(request.postDataJSON().context.indicator_id).toBe("population");
-  await expect(
-    assistant.getByRole("button", { name: /Inspect source/ }).first(),
-  ).toBeVisible({ timeout: 30000 });
-  await assistant
-    .getByRole("button", { name: /Inspect source/ })
-    .first()
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Sources & calculations" }),
-  ).toBeVisible();
+  expect((await pending).postDataJSON().context.indicator_id).toBe("population");
+  await assistant.getByRole("button", { name: /Inspect source/ }).first().click({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: "Sources & calculations" })).toBeVisible();
   await page.getByRole("button", { name: "Close sources" }).click();
-  const open = assistant.getByRole("button", { name: "Open in Explore" });
-  await expect(open).toBeVisible();
-  await open.click();
+  await assistant.getByRole("button", { name: "Open in Explore" }).click();
   await expect(page).toHaveURL(/\/explore$/);
-  await expect(page.getByLabel("Indicator", { exact: true })).toHaveValue(
-    "population",
-  );
-  await page.screenshot({ path: testInfo.outputPath("explore.png"), fullPage: true });
+  await expect(page.locator(".active-plot").getByRole("heading", { name: "Population" })).toBeVisible();
 });

@@ -1,5 +1,7 @@
 # Working MacroLens MVP
 
+Revision, 2026-11-05: the owner requested expanded country coverage and streamed Ask. Current coverage is 217 World Bank countries/economies and 27 ECB HICP countries; the original five-country selection limit below is superseded by each indicator's catalog coverage. Ask additionally exposes `/api/v1/ask/stream` with actual tool activity and progressive answer text. The original scope below records the initial implementation agreement.
+
 Approved in chat on 2026-11-05. Ponytail ultra: deliver the agreed functionality with one backend process and no unnecessary infrastructure.
 
 ## Scope
