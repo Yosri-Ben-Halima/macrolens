@@ -1,0 +1,67 @@
+import pytest
+
+from packages.agent.actions import ChangeView, plan, wants_view_change
+from packages.data.catalog import catalog
+
+CATALOG = catalog()
+STATE = {"page": "explore", "explore": {"countries": ["FRA"], "focus": "gdp_growth", "plots": [{"variable": "gdp_growth"}]}}
+
+
+@pytest.mark.parametrize("message, expected", [
+    ("Show unemployment for France and Germany since 2010 as bars", True),
+    ("Make a bar chart of population for France", True),
+    ("Undo that", True),
+    ("Switch to dark mode", True),
+    ("Summarize growth, then explain its source and definition", False),
+    ("Interpret this GDP growth chart for France", False),
+    ("Why did inflation rise in 2022?", False),
+])
+def test_only_view_requests_offer_actions(message, expected):
+    assert wants_view_change(message) is expected
+
+
+def test_show_adds_a_variable_sets_countries_years_and_bars():
+    action, omitted, changes = plan(ChangeView(variables=["unemployment"], countries=["FRA", "DEU"], start_year=2010, end_year=2024, chart_type="bar"),
+                                    CATALOG, STATE, "Show unemployment for France and Germany since 2010 as bars")
+    assert action["page"] == "explore"
+    explore = action["explore"]
+    assert explore["variables"] == ["unemployment"] and explore["replace_variables"] is False
+    assert explore["countries"] == ["FRA", "DEU"] and explore["years"] == [2010, 2024]
+    assert explore["chart_types"] == {"unemployment": "bar"} and explore["focus"] == "unemployment"
+    assert not omitted and {change["label"] for change in changes} == {"Variables", "Countries", "Years", "Chart"}
+
+
+def test_only_replaces_variables():
+    action, _, _ = plan(ChangeView(variables=["unemployment"]), CATALOG, STATE, "Show only unemployment")
+    assert action["explore"]["replace_variables"] is True
+
+
+def test_partly_invalid_request_runs_the_valid_part_and_says_what_was_left_out():
+    action, omitted, _ = plan(ChangeView(variables=["hicp_annual_rate"], countries=["FRA", "TUN"]), CATALOG, STATE, "Show HICP inflation for France and Tunisia")
+    assert action["explore"]["countries"] == ["FRA", "TUN"]
+    assert any("no data for Tunisia" in note for note in omitted)
+
+
+def test_unknown_names_and_too_many_countries():
+    codes = [item["code"] for item in CATALOG["countries"]][:15]
+    action, omitted, _ = plan(ChangeView(variables=["gdp_level_xyz"], countries=[*codes, "ZZZ"]), CATALOG, STATE, "Show these")
+    assert len(action["explore"]["countries"]) == 12
+    assert any("at most 12" in note for note in omitted)
+    assert any("no variable" in note for note in omitted) and any("'ZZZ'" in note for note in omitted)
+
+
+def test_bad_years_are_left_out():
+    action, omitted, _ = plan(ChangeView(start_year=2024, end_year=2010), CATALOG, STATE, "Show 2024 to 2010")
+    assert "explore" not in action and any("valid range" in note for note in omitted)
+
+
+def test_undo_by_text_or_flag():
+    assert plan(ChangeView(undo=True), CATALOG, STATE, "x")[0] == {"undo": True}
+    assert plan(ChangeView(), CATALOG, STATE, "Undo that")[0] == {"undo": True}
+
+
+def test_page_theme_overview_and_sources():
+    action, _, _ = plan(ChangeView(overview_country="TUN", theme="dark"), CATALOG, STATE, "Show Tunisia's overview in dark mode")
+    assert action == {"page": "overview", "overview_country": "TUN", "theme": "dark"}
+    action, _, _ = plan(ChangeView(sources_open=True), CATALOG, STATE, "Open the sources for this chart")
+    assert action["sources"] == {"open": True, "variable": "gdp_growth"}

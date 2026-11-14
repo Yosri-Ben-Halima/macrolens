@@ -16,6 +16,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
+from packages.agent import actions as app_actions
 from packages.agent import claims as comparisons
 from packages.agent.facts import build_facts
 from packages.agent.narrative import (
@@ -88,8 +89,9 @@ class Publications(_Arguments):
 
 
 _TOOLS = {"find_indicators": Discovery, "resolve_countries": Discovery, "analyze_series": Analyze,
-          "find_publications": Publications}
+          "find_publications": Publications, "change_view": app_actions.ChangeView}
 _DESCRIPTIONS = {
+    "change_view": app_actions.DESCRIPTION,
     "find_indicators": "Discover indicator definitions, sources, units, frequencies and coverage.",
     "resolve_countries": "Resolve names or aliases to up to ten registered ISO3 country codes.",
     "analyze_series": "Get verified observations, trend/recovery and shared-period gaps. Omitted fields inherit resolved scope. chart_type creates a chart only when explicitly requested.",
@@ -297,6 +299,8 @@ class _Run:
         self.on_rejected = None
         self.provider_stream_error = None
         self.app_state = None
+        self.wants_action = app_actions.wants_view_change(message)
+        self.actions = []
         self.repaired = False
         self.check_failures = []
         self.stream_shape = {"events": 0, "content_chunks": 0, "tool_chunks": 0, "finish_reasons": []}
@@ -367,7 +371,21 @@ class _Run:
         try:
             if name not in _TOOLS:
                 raise ValueError("Unknown tool. Use only the registered read-only tools.")
-            if name == "analyze_series":
+            if name == "change_view":
+                if not self.wants_action:
+                    raise ValueError("The user did not ask to change the view.")
+                if self.actions:
+                    raise ValueError("The view was already changed in this answer.")
+                action, omitted, changes = app_actions.plan(app_actions.ChangeView.model_validate(raw), self.catalog, self.app_state, self.message)
+                if not action:
+                    result = {"applied": False, "omitted": omitted, "note": "Nothing valid to change. Tell the user what was left out and why."}
+                else:
+                    self.actions.append({"action": action, "omitted": omitted, "changes": changes})
+                    # The view changes first; the analysis that follows is about the view now on screen.
+                    await self.emit("app_action", action=action, omitted=omitted, changes=changes)
+                    result = {"applied": changes, "omitted": omitted,
+                              "note": "The view has changed. Say briefly what was left out, if anything. Analyse only if the user asked for analysis."}
+            elif name == "analyze_series":
                 selection, chart_type = self.resolve(raw)
                 if len(self.indicators | {selection.indicator_id}) > 3:
                     raise ValueError("At most three indicators can be analyzed per answer.")
@@ -539,14 +557,14 @@ class _Run:
         return reason
 
 
-def _schemas(publications=False):
+def _schemas(publications=False, actions=False):
     def clean(value):
         if isinstance(value, dict):
             return {key: clean(item) for key, item in value.items() if key not in ("title", "default")}
         return [clean(item) for item in value] if isinstance(value, list) else value
     return [{"type": "function", "function": {"name": name, "description": _DESCRIPTIONS[name],
              "parameters": clean(schema.model_json_schema())}} for name, schema in _TOOLS.items()
-            if publications or name != "find_publications"]
+            if (publications or name != "find_publications") and (actions or name != "change_view")]
 
 
 def _messages(message, context, conversation, run):
@@ -898,7 +916,7 @@ async def _model_loop(run, message, context, conversation, client):
             {scope["indicator_id"] for scope in run.selections.values()})
         # The economy checklist is complete; spend its remaining budget on synthesis.
         ready = ((economy_complete or run.direct_summary or run.followup_year or run.since_followup) and not run.explanation) or (run.explanation and run.context_searched and run.selections)
-        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation)
+        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action)
         compose = narrative_schema(run.facts, run.evidence) if run.evidence or repaired or ready else None
         body = _body(messages, tools, require_tool, compose=compose)
         run.max_request_bytes = max(run.max_request_bytes, len(_json(body).encode()))
@@ -1018,7 +1036,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
     rendered = "".join(streamed) if streamed else rendered
     return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,
-            "chart_spec": run.chart, "tool_trace": run.trace, "fallback": fallback,
+            "chart_spec": run.chart, "app_actions": run.actions, "tool_trace": run.trace, "fallback": fallback,
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,

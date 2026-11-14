@@ -954,3 +954,25 @@ async def test_provider_output_parse_failure_gets_a_repair_round(monkeypatch):
     assert not result["fallback"]
     assert result["diagnostics"]["provider_stream_error"] == "output_parse_failed"
     assert "We have source info" not in agent._json(result)
+
+
+async def test_view_request_streams_a_validated_app_action_before_the_answer(monkeypatch):
+    events, _, _ = await scripted(monkeypatch, [
+        response([call("change_view", {"variables": ["gdp_growth"], "countries": ["FRA", "DEU"], "chart_type": "bar"})]),
+        response(content="The chart now shows both countries as bars. [E1]")],
+        message="Show GDP growth for France and Germany as bars", stream=True)
+    names = [event["event"] for event in events]
+    assert "app_action" in names and names.index("app_action") < names.index("result")
+    action = next(event for event in events if event["event"] == "app_action")["data"]
+    assert action["action"]["explore"]["chart_types"] == {"gdp_growth": "bar"}
+    result = next(event for event in events if event["event"] == "result")["data"]
+    assert result["app_actions"][0]["action"] == action["action"]
+
+
+async def test_view_tool_is_refused_when_the_user_did_not_ask(monkeypatch):
+    result, bodies, _ = await scripted(monkeypatch, [
+        response([call("change_view", {"theme": "dark"})]),
+        response(content="Growth slowed. [E1]")], message="Why did growth slow?")
+    assert all(tool["function"]["name"] != "change_view" for tool in bodies[0]["tools"])
+    assert not result["app_actions"]
+    assert {"name": "change_view", "ok": False} in result["tool_trace"]
