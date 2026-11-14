@@ -67,12 +67,60 @@ class ConversationTurn(BaseModel):
     context: Selection | None = None
 
 
+class PlotState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    variable: str = Field(min_length=1, max_length=80)
+    transform: Literal["level", "pct_change", "yoy", "index_100"] = "level"
+    base_period: str | None = Field(default=None, max_length=7)
+    chart: Literal["line", "bar"] = "line"
+    compare_open: bool = False
+    error: str | None = Field(default=None, max_length=160)
+
+
+class ExploreState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    countries: list[str] = Field(default_factory=list, max_length=12)
+    more_countries: int = Field(default=0, ge=0, le=len(ALL_COUNTRIES))
+    years: tuple[int, int] | None = None
+    focus: str | None = Field(default=None, max_length=80)
+    plots: list[PlotState] = Field(default_factory=list, max_length=12)
+
+
+class OverviewState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    country: str = Field(min_length=1, max_length=8)
+    cards: list[str] = Field(default_factory=list, max_length=12)
+
+
+class SourcesState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    open: bool = False
+    target: str | None = Field(default=None, max_length=80)
+
+
+class AppState(BaseModel):
+    """What the user has on screen: settings only, never figures."""
+    model_config = ConfigDict(extra="forbid")
+    page: Literal["overview", "explore", "about"]
+    theme: Literal["light", "dark"] = "light"
+    explore: ExploreState | None = None
+    overview: OverviewState | None = None
+    sources: SourcesState | None = None
+
+    @model_validator(mode="after")
+    def small(self):
+        if len(self.model_dump_json(exclude_none=True)) > 2000:
+            raise ValueError("App state is too large.")
+        return self
+
+
 class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     message: str = Field(min_length=1, max_length=2000)
     context: Selection
     context_revision: int = Field(default=0, ge=0)
     conversation: list[ConversationTurn] = Field(default_factory=list, max_length=6)
+    app_state: AppState | None = None
 
 
 def query_selection(
@@ -274,7 +322,8 @@ def create_app(service=None):
         try:
             await selected(payload.context)
             return await answer(payload.message.strip(), payload.context.model_dump(),
-                                [turn.model_dump() for turn in payload.conversation], payload.context_revision, data)
+                                [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
+                                app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None)
         finally:
             active_asks.discard(identity)
 
@@ -297,6 +346,7 @@ def create_app(service=None):
                 iterator = stream_answer(
                     payload.message, payload.context.model_dump(),
                     [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
+                    app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None,
                 )
                 async with aclosing(iterator):
                     async for event in iterator:

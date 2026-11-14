@@ -295,6 +295,7 @@ class _Run:
         self.rendered_claims = set()
         self.on_rejected = None
         self.provider_stream_error = None
+        self.app_state = None
         self.stream_shape = {"events": 0, "content_chunks": 0, "tool_chunks": 0, "finish_reasons": []}
         self.discovery_answer = False
 
@@ -535,6 +536,7 @@ def _messages(message, context, conversation, run):
                                 for code in item.get("context", {}).get("countries", [])))[-10:]
     return [{"role": "system", "content": _instructions(message, run.context["countries"], run.economy)}, *history,
             {"role": "user", "content": _json({"question": task, "resolved_defaults": run.context,
+             **({"app_state": run.app_state} if getattr(run, "app_state", None) else {}),
              **({"recent_analysis_countries": recent} if recent else {}),
              "catalog": [_brief(item) for item in run.catalog["indicators"]]})}]
 
@@ -917,7 +919,7 @@ async def _model_loop(run, message, context, conversation, client):
     raise ValueError("The tool-round budget was exhausted before the analysis completed.")
 
 
-async def answer(message, context, conversation, context_revision, service, *, client=None, _on_event=None, _on_rejected=None):
+async def answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, _on_event=None, _on_rejected=None):
     if not isinstance(message, str) or not message.strip() or len(message) > 2000:
         raise ValueError("Question must contain between one and two thousand characters.")
     if type(context_revision) is not int or context_revision < 0 or not isinstance(conversation, list):
@@ -925,6 +927,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
     _validate_selection(_selection(context), service.catalog())
     run = _Run(service, context, message, conversation, _on_event)
     run.on_rejected = _on_rejected
+    run.app_state = app_state if isinstance(app_state, dict) else None
     await run.emit("status", phase="checking_context", message="Resolving the question and analysis context.")
     mode, fallback = capabilities()["agent_mode"], False
     failure_reason = None
@@ -992,12 +995,12 @@ async def answer(message, context, conversation, context_revision, service, *, c
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
 
 
-async def stream_answer(message, context, conversation, context_revision, service, *, client=None):
+async def stream_answer(message, context, conversation, context_revision, service, *, client=None, app_state=None):
     queue = asyncio.Queue(maxsize=32)
 
     async def produce():
         try:
-            result = await answer(message, context, conversation, context_revision, service, client=client, _on_event=queue.put)
+            result = await answer(message, context, conversation, context_revision, service, client=client, app_state=app_state, _on_event=queue.put)
             await queue.put({"event": "result", "data": result})
         except ValueError:
             await queue.put({"event": "error", "data": {"code": "INVALID_REQUEST", "message": "The analysis request is invalid."}})
