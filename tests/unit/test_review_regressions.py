@@ -97,3 +97,19 @@ def test_resolved_range_years_are_not_measurements():
     run.context = {"start_period": "2019", "end_period": "2024"}
     section = {"text": "Reports do not explain the 2019 to 2024 path.", "fact_ids": [], "evidence_ids": ["E1"]}
     assert "2019" in render(section, run)
+
+
+def test_provider_selection(monkeypatch):
+    from packages.agent.service import provider
+    for name in ("AGENT_PROVIDER", "AGENT_MODEL", "GROQ_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    assert provider() == ("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b")
+    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
+    monkeypatch.setenv("AGENT_MODEL", "some/model")
+    assert provider()[1:] == ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "some/model")
+    monkeypatch.setenv("AGENT_PROVIDER", "nope")
+    try:
+        provider()
+    except ValueError:
+        return
+    raise AssertionError("unknown provider accepted")

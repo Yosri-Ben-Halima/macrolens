@@ -34,7 +34,22 @@ TIMEOUT_SECONDS = 30
 MAX_INPUT_BYTES = 10000
 MAX_OUTPUT_TOKENS = 1000
 _MODEL_SLOTS = asyncio.Semaphore(2)
-_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+# OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
+_PROVIDERS = {
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b"),
+    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY", "gemini-3.8-flash"),
+}
+
+
+def provider():
+    """Return (name, endpoint, key environment variable, model) for the configured provider."""
+    name = os.getenv("AGENT_PROVIDER", "groq").strip().lower()
+    if name not in _PROVIDERS:
+        raise ValueError(f"Unknown AGENT_PROVIDER {name!r}; choose one of {', '.join(_PROVIDERS)}.")
+    endpoint, key_env, default_model = _PROVIDERS[name]
+    model = os.getenv("AGENT_MODEL") or (os.getenv("GROQ_MODEL") if name == "groq" else None) or default_model
+    return name, endpoint, key_env, model
 _PROMPTS = Path(__file__).with_name("prompts")
 _PERIOD = re.compile(r"^\d{4}(-(?:0[1-9]|1[0-2]))?$")
 
@@ -82,9 +97,11 @@ _DESCRIPTIONS = {
 
 
 def capabilities():
-    mode = "fixture" if os.getenv("AGENT_MODE") == "fixture" else "live" if os.getenv("GROQ_API_KEY") else "disabled"
+    name, _, key_env, model = provider()
+    mode = "fixture" if os.getenv("AGENT_MODE") == "fixture" else "live" if os.getenv(key_env) else "disabled"
     return {"ai_enabled": mode == "live", "agent_mode": mode,
-            "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b") if mode == "live" else None,
+            "provider": name if mode == "live" else None,
+            "model": model if mode == "live" else None,
             "limits": {"rounds": MAX_ROUNDS, "tool_calls": MAX_CALLS, "seconds": TIMEOUT_SECONDS,
                        "concurrent_model_requests": 2, "request_bytes": MAX_INPUT_BYTES}}
 
@@ -557,7 +574,7 @@ def _condense_analyses(messages, allow_single=False):
 
 
 def _body(messages, tools, require_tool=False, *, compose=None):
-    body = {"model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), "messages": copy.deepcopy(messages),
+    body = {"model": provider()[3], "messages": copy.deepcopy(messages),
             "tools": tools, "tool_choice": "required" if require_tool else "auto", "stream": True, "stream_options": {"include_usage": True},
             "temperature": 0.1, "max_completion_tokens": MAX_OUTPUT_TOKENS}
     if not tools:
@@ -660,7 +677,8 @@ async def _model_turn(client, body, run):
     section_count = 0
     async with _MODEL_SLOTS:
         for attempt in range(2):
-            async with client.stream("POST", _ENDPOINT, headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, json=body) as response:
+            _, endpoint, key_env, _ = provider()
+            async with client.stream("POST", endpoint, headers={"Authorization": f"Bearer {os.environ[key_env]}"}, json=body) as response:
                 run.model_requests += 1
                 if response.status_code in (429, 503):
                     if response.status_code == 429:

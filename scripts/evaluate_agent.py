@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 
 from packages.agent import answer  # noqa: E402
-from packages.agent.service import MAX_CALLS, MAX_INPUT_BYTES  # noqa: E402
+from packages.agent.service import MAX_CALLS, MAX_INPUT_BYTES, provider  # noqa: E402
 from packages.data.service import DataService  # noqa: E402
 
 ALLOWED_TOOLS = {"find_indicators", "resolve_countries", "analyze_series", "find_publications"}
@@ -325,8 +325,9 @@ async def evaluate(case, result, service):
 async def run(args):
     load_dotenv(ROOT / ".env")
     load_dotenv(ROOT / "macrolens-engineering" / ".env")
-    if os.getenv("AGENT_MODE") == "fixture" or not os.getenv("GROQ_API_KEY"):
-        raise ValueError("Live evaluation requires GROQ_API_KEY and AGENT_MODE other than fixture.")
+    provider_name, _, key_env, model = provider()
+    if os.getenv("AGENT_MODE") == "fixture" or not os.getenv(key_env):
+        raise ValueError(f"Live evaluation requires {key_env} for provider {provider_name} and AGENT_MODE other than fixture.")
     suite_path = Path(args.suite)
     if not suite_path.is_absolute():
         suite_path = ROOT / suite_path
@@ -374,7 +375,7 @@ async def run(args):
         record["duration_seconds"] = round(time.monotonic() - tick, 2)
         records.append(redact(record))
         print(f"{case_id}: {record['status']}" + (" — " + "; ".join(record["reasons"]) if record["reasons"] else ""), flush=True)
-        output = {"started_at": started_at, "mode": "live", "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), "interval_seconds": args.interval,
+        output = {"started_at": started_at, "mode": "live", "provider": provider()[0], "model": provider()[3], "interval_seconds": args.interval,
                   "suite": suite_path.relative_to(ROOT).as_posix() if suite_path.is_relative_to(ROOT) else suite_path.name,
                   "suite_sha256": hashlib.sha256(suite_path.read_bytes()).hexdigest(), "agent_source": version,
                   "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
