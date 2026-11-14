@@ -71,6 +71,11 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             add("missing", f"No observed values for {label} in the selected range.")
             continue
         first, latest = rows[0], rows[-1]
+        if len(rows) == 1:
+            # One observation has no minimum, recovery or change to report.
+            quote = f"{_value(latest['value'], unit)} in {_period(latest['period'])}"
+            add("latest", f"{label}: observed value was {quote}.", quote)
+            continue
         minimum = min(rows, key=lambda row: row["value"])
         maximum = max(rows, key=lambda row: row["value"])
         if trajectory:
@@ -91,7 +96,8 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             change = following["value"] - minimum["value"]
             if _finite(change):
                 add("recovery", f"{label}: change from the minimum in {_period(minimum['period'])} to {_period(next_period)} was {_value(change, change_unit)}.", f"{_value(change, change_unit)} between {_period(minimum['period'])} and {_period(next_period)}")
-        else:
+        elif minimum is not latest:
+            # Only report a gap inside the observed range; after the last observation it is just outside the selection.
             add("next_after_minimum", f"{label}: no observed value in {_period(next_period)}, the next calendar period after the minimum in {_period(minimum['period'])}; recovery change is unavailable.")
         add("maximum", f"{label}: maximum observed value was {_value(maximum['value'], unit)} in {_period(maximum['period'])}.", f"{_value(maximum['value'], unit)} in {_period(maximum['period'])}")
         add("mean", f"{label}: mean of {summary['n']} observed values from {_period(first['period'])} to {_period(latest['period'])} was {_value(summary['mean'], unit)}.", f"{_value(summary['mean'], unit)} across {summary['n']} observed periods from {_period(first['period'])} to {_period(latest['period'])}")

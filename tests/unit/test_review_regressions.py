@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
-from packages.agent.facts import _number
-from packages.agent.narrative import render, without_named_terms
+from packages.agent.facts import _number, build_facts
+from packages.agent.narrative import render, schema, without_named_terms
 from packages.data.catalog import catalog
 
 
@@ -62,3 +62,24 @@ def test_spelled_out_measurements_need_facts():
 def test_ordinary_words_are_not_quantities():
     section = {"text": "One reading is that the 2024 slowdown was broad-based.", "fact_ids": [], "evidence_ids": ["E1"]}
     assert "broad-based" in render(section, _run("Why did France slow in 2024?"))
+
+
+def test_section_limits_are_declared_to_the_model():
+    items = schema({"F1": {}}, [{"evidence_id": "E1"}])["function"]["parameters"]["properties"]["sections"]["items"]["properties"]
+    assert items["fact_ids"]["maxItems"] == 12
+    assert items["evidence_ids"]["maxItems"] == 6
+
+
+def _series(rows):
+    return {"indicator": {"unit": "percent", "label": "GDP growth"}, "transform": "level", "countries": ["FRA"],
+            "observations": [{"country": "FRA", "period": p, "value": v} for p, v in rows]}
+
+
+def test_single_observation_reports_only_its_value():
+    facts = build_facts(_series([("1979", 3.7)]), {"FRA": "France"})
+    assert [f["text"] for f in facts] == ["France: observed value was 3.7% in 1979."]
+
+
+def test_minimum_at_range_end_does_not_claim_missing_next_year():
+    facts = build_facts(_series([("2022", 2.0), ("2023", 1.0)]), {"FRA": "France"})
+    assert not any("no observed value" in f["text"] for f in facts)

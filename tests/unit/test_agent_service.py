@@ -145,7 +145,7 @@ async def test_followup_inherits_resolved_context_unless_dashboard_changed(monke
     conversation = [{"role": "user", "content": "French growth", "context": CONTEXT},
                     {"role": "assistant", "content": "Growth slowed.", "context": previous}]
     result, bodies, data = await scripted(monkeypatch, [response([call()]),
-        response(content="The worst observed growth:\n{{F3}}")],
+        response(content="The worst observed growth:\n" + ("{{F1}}" if changed_ui else "{{F3}}"))],  # Germany has one observation
         message="What was the worst year?", conversation=conversation, context=current)
     expected = current if changed_ui else previous
     assert data.requests == [expected]
@@ -158,7 +158,7 @@ async def test_comparison_resolves_country_and_preserves_requested_interval(monk
     result, _, data = await scripted(monkeypatch, [
         response([call("resolve_countries", {"query": "Germany"})]),
         response([call(args={"indicator_id": "gdp_growth", "country_codes": ["FRA", "DEU"]})]),
-        response(content="{{F15}}\nThe observed gap alone does not explain its causes."),
+        response(content="{{F8}}\nThe observed gap alone does not explain its causes."),
     ], message="Compare that with Germany")
     assert not result["fallback"]
     assert data.requests == [CONTEXT]

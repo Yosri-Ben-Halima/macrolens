@@ -30,7 +30,8 @@ def without_named_terms(text):
 class Section(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     text: StrictStr = Field(max_length=2000)
-    fact_ids: list[StrictStr] = Field(max_length=6)
+    # A three-country comparison needs several facts per country in one section.
+    fact_ids: list[StrictStr] = Field(max_length=12)
     evidence_ids: list[StrictStr] = Field(max_length=6)
 
 
@@ -41,8 +42,8 @@ def schema(facts, evidence):
             "sections": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
                 "required": ["text", "fact_ids", "evidence_ids"], "properties": {
                     "text": {"type": "string", "description": "Explain significance. You may name observed years, but do not copy measurements or reference markers."},
-                    "fact_ids": {"type": "array", "items": {"type": "string", "enum": list(facts) or [""]}},
-                    "evidence_ids": {"type": "array", "items": {"type": "string", "enum": [item["evidence_id"] for item in evidence] or [""]}},
+                    "fact_ids": {"type": "array", "maxItems": 12, "items": {"type": "string", "enum": list(facts) or [""]}},
+                    "evidence_ids": {"type": "array", "maxItems": 6, "items": {"type": "string", "enum": [item["evidence_id"] for item in evidence] or [""]}},
                 }}}}}}}
 
 
