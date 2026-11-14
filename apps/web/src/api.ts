@@ -179,6 +179,7 @@ export async function streamAsk(
         "tool_start",
         "tool_result",
         "answer_delta",
+        "app_action",
         "result",
         "error",
       ].includes(name)
@@ -198,6 +199,8 @@ export async function streamAsk(
       typeof data !== "object" ||
       (name === "answer_delta" && typeof data.delta !== "string") ||
       (name === "status" && typeof data.message !== "string") ||
+      (name === "app_action" &&
+        (!data.action || typeof data.action !== "object" || !Array.isArray(data.omitted) || !Array.isArray(data.changes))) ||
       ((name === "tool_start" || name === "tool_result") &&
         (typeof data.call_id !== "string" || typeof data.name !== "string")) ||
       (name === "result" &&
