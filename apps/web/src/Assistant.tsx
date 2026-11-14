@@ -87,6 +87,8 @@ const topicNames: Record<string, string> = {
   exports_pct_gdp: "Trade",
 };
 
+const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count === 1 ? "call" : "calls"}`;
+
 export default function Assistant({
   available = true,
   catalog,
@@ -494,7 +496,7 @@ export default function Assistant({
                       }));
                     }}>
                       {turn.activities.some((activity) => activity.kind === "tool")
-                        ? `Tool activity · ${turn.activities.filter((activity) => activity.kind === "tool").length} calls`
+                        ? toolActivityLabel(turn.activities.filter((activity) => activity.kind === "tool").length)
                         : "Request status"}{turn.busy ? " · live" : ""}
                     </summary>
                     <ol>

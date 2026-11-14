@@ -155,7 +155,7 @@ describe("merged exploration workspace", () => {
     await user.click(within(plot).getByText(/Compare countries/));
     await waitFor(() => expect(api.compare).toHaveBeenCalled());
     await user.click(within(plot).getByRole("button", { name: "Sources & calculations" }));
-    expect(screen.getByRole("dialog", { name: "Sources and calculations" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Sources & calculations" })).toBeInTheDocument();
     expect(screen.getByText("WB.TEST")).toBeInTheDocument();
   });
   it("retains source gaps in each variable's underlying table", async () => {

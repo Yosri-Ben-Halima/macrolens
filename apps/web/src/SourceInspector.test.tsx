@@ -16,3 +16,17 @@ it("makes a dated report abstract and its original source inspectable", () => {
   expect(screen.getByRole("link", { name: "Read original report" })).toHaveAttribute("href", "https://documents.worldbank.org/curated/en/123");
   expect(screen.getByText("Report context does not identify causality.")).toBeInTheDocument();
 });
+
+it("is named by its heading and returns focus to its opener when closed", () => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = vi.fn();
+  const opener = document.createElement("button");
+  document.body.append(opener);
+  opener.focus();
+  const { unmount } = render(<SourceInspector series={null} close={vi.fn()} evidence={{ evidence_id: "E1", data: {} }} />);
+  expect(screen.getByRole("dialog", { name: "Sources & calculations" })).toBeInTheDocument();
+  screen.getByRole("button", { name: "Close sources" }).focus();
+  unmount();
+  expect(document.activeElement).toBe(opener);
+  opener.remove();
+});

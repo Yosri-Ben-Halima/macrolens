@@ -65,7 +65,7 @@ test("Ask source inspection shows a dated official report and its original link"
   await ask.getByLabel("Ask about your selection").fill("Find official context for inflation.");
   await ask.getByRole("button", { name: "Send question" }).click();
   await ask.getByRole("button", { name: /Inspect source/ }).click();
-  const inspector = page.getByRole("dialog", { name: "Sources and calculations", exact: true });
+  const inspector = page.getByRole("dialog", { name: "Sources & calculations", exact: true });
   await expect(inspector.getByText("World Bank · Published 2024-05-01")).toBeVisible();
   await expect(inspector.getByRole("link", { name: "Read original report" })).toHaveAttribute("href", "https://documents.worldbank.org/curated/en/123");
   await page.screenshot({ path: "../../docs/evidence/ask-official-context.png" });

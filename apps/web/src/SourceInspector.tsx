@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import type { Evidence, Series } from "./types";
 import { safeUrl, unitFor } from "./types";
@@ -12,11 +12,15 @@ export default function SourceInspector({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
   useEffect(() => {
     const dialog = ref.current;
+    // The dialog unmounts rather than closing natively, so restore focus to its opener ourselves.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.showModal();
     return () => {
       dialog?.close();
+      if (opener?.isConnected) opener.focus();
     };
   }, []);
   const payload = evidence?.data;
@@ -31,14 +35,14 @@ export default function SourceInspector({
     <dialog
       ref={ref}
       className="inspector"
-      aria-label="Sources and calculations"
+      aria-labelledby={headingId}
       onCancel={close}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div className="dialog-heading">
-        <h2>Sources & calculations</h2>
+        <h2 id={headingId}>Sources & calculations</h2>
         <button
           className="icon-button"
           onClick={close}
