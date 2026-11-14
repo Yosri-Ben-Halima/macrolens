@@ -24,8 +24,8 @@ vi.mock("./api", async (importOriginal) => ({
   },
 }));
 vi.mock("./Chart", () => ({
-  default: ({ series: data }: { series: Series }) => (
-    <div data-testid="chart">
+  default: ({ series: data, type }: { series: Series; type?: string }) => (
+    <div data-testid="chart" data-type={type ?? "line"}>
       {data.indicator.label} · {data.countries.join(",")}
     </div>
   ),
@@ -176,6 +176,16 @@ describe("merged exploration workspace", () => {
     await user.click(screen.getByRole("button", { name: "Open in Explore" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /^Countries/ })).toHaveTextContent("Germany"));
     expect(location.pathname).toBe("/explore");
+  });
+  it("lets the user switch a plot between line and bars by hand", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const plot = await screen.findByRole("region", { name: "GDP growth plot" });
+    const chart = await within(plot).findByTestId("chart");
+    expect(chart).toHaveAttribute("data-type", "line");
+    await user.click(within(plot).getByRole("button", { name: "Bars" }));
+    expect(within(plot).getByTestId("chart")).toHaveAttribute("data-type", "bar");
+    expect(within(plot).getByRole("button", { name: "Bars" })).toHaveAttribute("aria-pressed", "true");
   });
   it("redirects the former compare route into Explore", async () => {
     history.replaceState({}, "", "/compare"); render(<App />);
