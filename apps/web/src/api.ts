@@ -1,3 +1,4 @@
+import type { AppState } from "./app-state";
 import type {
   AskResult,
   Capabilities,
@@ -100,6 +101,7 @@ export async function streamAsk(
   onEvent: (event: AskStreamEvent) => void,
   signal?: AbortSignal,
   conversation: ChatMessage[] = [],
+  appState?: AppState,
 ): Promise<AskResult> {
   signal?.throwIfAborted();
   if (message.trim().length > 2000)
@@ -121,6 +123,7 @@ export async function streamAsk(
         context,
         context_revision,
         conversation: conversation.slice(-6),
+        ...(appState ? { app_state: appState } : {}),
       }),
       signal,
     });

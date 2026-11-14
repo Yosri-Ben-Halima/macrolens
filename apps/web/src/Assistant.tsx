@@ -35,10 +35,12 @@ import type {
   Series,
 } from "./types";
 import { safeUrl, transformLabels } from "./types";
+import type { AppState } from "./app-state";
 import "./assistant-stream.css";
 const Chart = lazy(() => import("./Chart"));
 export interface AssistantProps {
   available?: boolean;
+  appState?: AppState;
   catalog: Catalog;
   selection: Selection;
   revision: number;
@@ -91,6 +93,7 @@ const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count 
 
 export default function Assistant({
   available = true,
+  appState,
   catalog,
   selection,
   revision,
@@ -324,6 +327,7 @@ export default function Assistant({
         onEvent,
         controller.signal,
         conversation,
+        appState,
       );
       if (!finalAnswer) receiveResult(answer);
     } catch (error) {
