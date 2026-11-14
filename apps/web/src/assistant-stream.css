@@ -133,3 +133,7 @@
 .view-undo:hover { background: #087a97; color: #fff; }
 .view-receipt-note { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; color: #5c4300; background: #fff7e0; border-left: 3px solid #d39b00; border-radius: 6px; padding: 6px 8px; }
 .view-receipt-stale, .view-receipt-nothing { background: transparent; border: 0; padding: 0; }
+.next-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.next-step { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #b9dde6; background: #fff; color: #0b4b5c; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.next-step:hover:not(:disabled) { border-color: #087a97; background: #f0f9fb; }
+.next-step:disabled { opacity: 0.55; cursor: default; }

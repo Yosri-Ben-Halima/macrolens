@@ -54,6 +54,11 @@ def schema(facts, evidence):
     return {"type": "function", "function": {"name": "compose_answer",
         "description": "Finish with sentences that place verified figures as {{F#}} slots, declared comparisons in claims, and evidence_ids for citations. Observed years are allowed in text; typed measurements are not.",
         "parameters": {"type": "object", "additionalProperties": False, "required": ["sections"], "properties": {
+            "next_steps": {"type": "array", "maxItems": 3, "description": "Up to three useful next steps: a follow-up question, a view change the app can make (request: a short instruction such as 'show unemployment for France and Germany as bars'), or opening sources.",
+                "items": {"type": "object", "additionalProperties": False, "required": ["kind", "label"], "properties": {
+                    "kind": {"type": "string", "enum": ["question", "view", "sources"]},
+                    "label": {"type": "string", "maxLength": 80},
+                    "request": {"type": "string", "maxLength": 160}}}},
             "sections": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
                 "required": ["text", "evidence_ids"], "properties": {
                     "text": {"type": "string", "description": "Interpretation in plain sentences. Write each figure as a {{F#}} slot using a fact id, e.g. 'growth fell to {{F3}} in 2020'; never type numbers. Observed years are allowed."},
@@ -103,9 +108,19 @@ def complete_sections(raw):
             raise ValueError("Answer section budget exceeded.")
 
 
+def proposed_next_steps(raw):
+    """The model's suggested next steps, unvalidated; the server checks them before showing any."""
+    try:
+        payload = _DECODER.decode(raw) if isinstance(raw, str) else None
+    except ValueError:
+        return []
+    steps = payload.get("next_steps") if isinstance(payload, dict) else None
+    return steps[:6] if isinstance(steps, list) else []
+
+
 def validate_complete(raw):
     payload = _DECODER.decode(raw)
-    if not isinstance(payload, dict) or set(payload) != {"sections"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
+    if not isinstance(payload, dict) or "sections" not in payload or not set(payload) <= {"sections", "next_steps"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
         raise ValueError("Invalid structured answer.")
     return payload["sections"]
 
@@ -123,7 +138,7 @@ def public_arguments(raw):
         return None
     if not isinstance(payload, dict):
         return None
-    if set(payload) == {"sections"}:
+    if "sections" in payload and set(payload) <= {"sections", "next_steps"}:
         return raw
     if payload.get("name") == "compose_answer" and set(payload) <= {"name", "arguments", "parameters"}:
         arguments = payload.get("arguments", payload.get("parameters"))

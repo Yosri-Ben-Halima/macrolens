@@ -18,9 +18,11 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, m
 
 from packages.agent import actions as app_actions
 from packages.agent import claims as comparisons
+from packages.agent import next_steps as suggestions
 from packages.agent.facts import build_facts
 from packages.agent.narrative import (
     complete_sections,
+    proposed_next_steps,
     public_arguments,
     validate_complete,
     without_named_terms,
@@ -308,6 +310,7 @@ class _Run:
         self.on_rejected = None
         self.provider_stream_error = None
         self.app_state = None
+        self.proposed_steps = []
         self.wants_action = app_actions.wants_view_change(message)
         self.actions = []
         self.repaired = False
@@ -938,7 +941,9 @@ async def _model_loop(run, message, context, conversation, client):
         body = _body(messages, tools, require_tool, compose=compose)
         run.max_request_bytes = max(run.max_request_bytes, len(_json(body).encode()))
         try:
-            calls, rendered, _ = await _model_turn(client, body, run)
+            calls, rendered, arguments = await _model_turn(client, body, run)
+            if arguments:
+                run.proposed_steps = proposed_next_steps(arguments)
         except NarrativeFailure as error:
             run.rejections.append(error.reason)
             if run.on_rejected:
@@ -1059,9 +1064,10 @@ async def answer(message, context, conversation, context_revision, service, *, c
                 run.actions.append({"action": action, "omitted": omitted, "changes": changes, "by_rule": True})
                 await run.emit("app_action", action=action, omitted=omitted, changes=changes)
     rendered = "".join(streamed) if streamed else rendered
+    steps = suggestions.build(run.proposed_steps, run, message, fallback)
     return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,
-            "chart_spec": run.chart, "app_actions": run.actions, "tool_trace": run.trace, "fallback": fallback,
+            "chart_spec": run.chart, "app_actions": run.actions, "next_steps": steps, "tool_trace": run.trace, "fallback": fallback,
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,

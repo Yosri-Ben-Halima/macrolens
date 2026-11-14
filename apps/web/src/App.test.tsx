@@ -227,6 +227,26 @@ describe("merged exploration workspace", () => {
     expect(await screen.findByText(/so Ask did not change it/)).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "HICP annual rate plot" })).not.toBeInTheDocument();
   });
+  it("offers next-step chips: a view chip changes Explore, a question chip asks it", async () => {
+    const user = userEvent.setup();
+    const steps = [
+      { kind: "view" as const, label: "Compare with Germany", action: { page: "explore" as const, explore: { countries: ["FRA", "DEU"] } }, changes: [{ label: "Countries", after: "France, Germany" }] },
+      { kind: "question" as const, label: "What explains these changes?" },
+    ];
+    vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent) => {
+      const result = { ...answer, chart_spec: null, context_revision: revision, next_steps: message.startsWith("What explains") ? [] : steps };
+      onEvent({ event: "result", data: result });
+      return result;
+    });
+    render(<App />);
+    await screen.findByRole("region", { name: "GDP growth plot" });
+    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Summarize France{Enter}");
+    await user.click(await screen.findByRole("button", { name: "Compare with Germany" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Countries/ })).toHaveTextContent("Germany"));
+    expect(screen.getByText("Changed the view")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "What explains these changes?" }));
+    await waitFor(() => expect(vi.mocked(api.streamAsk).mock.calls.at(-1)![0]).toBe("What explains these changes?"));
+  });
   it("redirects the former compare route into Explore", async () => {
     history.replaceState({}, "", "/compare"); render(<App />);
     await screen.findByRole("heading", { name: "Explore & compare" });

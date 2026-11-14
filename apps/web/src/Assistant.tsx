@@ -16,6 +16,7 @@ import {
   Globe2,
   Info,
   LoaderCircle,
+  MessageCircle,
   Plus,
   RotateCcw,
   Send,
@@ -681,6 +682,32 @@ export default function Assistant({
                         >
                           Open in Explore <ArrowUpRight size={14} />
                         </button>
+                      </div>
+                    )}
+                    {!turn.busy && !!result?.next_steps?.length && (
+                      <div className="next-steps" aria-label="Suggested next steps">
+                        {result.next_steps.map((step) => (
+                          <button
+                            key={`${step.kind}-${step.label}`}
+                            className="next-step"
+                            disabled={loading || !available}
+                            onClick={() => {
+                              if (step.kind === "question") void ask(step.label);
+                              else if (step.kind === "sources") {
+                                const evidence = result.evidence.find((item) => item.evidence_id === step.evidence_id);
+                                if (evidence) inspect(evidence);
+                              } else {
+                                // A clicked view step is the user's own request: apply it now, with Undo.
+                                const change = { action: step.action, omitted: [], changes: step.changes };
+                                const outcome = appAction.current ? appAction.current(change, viewVersion) : "stale";
+                                patch(turn.id, (current) => ({ ...current, viewChange: { change, outcome } }));
+                              }
+                            }}
+                          >
+                            {step.kind === "question" ? <MessageCircle size={12} /> : step.kind === "sources" ? <BookOpen size={12} /> : <ArrowRight size={12} />}
+                            {step.label}
+                          </button>
+                        ))}
                       </div>
                     )}
                     {result && (
