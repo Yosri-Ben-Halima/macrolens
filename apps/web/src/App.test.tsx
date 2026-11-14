@@ -187,6 +187,46 @@ describe("merged exploration workspace", () => {
     expect(within(plot).getByTestId("chart")).toHaveAttribute("data-type", "bar");
     expect(within(plot).getByRole("button", { name: "Bars" })).toHaveAttribute("aria-pressed", "true");
   });
+  it("applies Ask's view change, shows a receipt and tag, and undoes it", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent) => {
+      onEvent({ event: "app_action", data: {
+        action: { page: "explore", explore: { variables: ["hicp_annual_rate"], replace_variables: false, countries: ["FRA", "DEU"], chart_types: { hicp_annual_rate: "bar" }, focus: "hicp_annual_rate" } },
+        omitted: [], changes: [{ label: "Variables", after: "Add HICP annual rate" }, { label: "Countries", after: "France, Germany" }],
+      } });
+      const result = { ...answer, chart_spec: null, context_revision: revision };
+      onEvent({ event: "result", data: result });
+      return result;
+    });
+    render(<App />);
+    await screen.findByRole("region", { name: "GDP growth plot" });
+    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show HICP for France and Germany as bars{Enter}");
+    const plot = await screen.findByRole("region", { name: "HICP annual rate plot" });
+    expect(within(plot).getByText("Set by Ask")).toBeInTheDocument();
+    expect(screen.getByText("Changed the view")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Countries/ })).toHaveTextContent("Germany");
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "HICP annual rate plot" })).not.toBeInTheDocument());
+    expect(screen.getByText("View restored to how it was")).toBeInTheDocument();
+  });
+  it("cancels Ask's view change when the user changed the view after asking", async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent) => {
+      await new Promise<void>(resolve => { release = resolve; });
+      onEvent({ event: "app_action", data: { action: { page: "explore", explore: { variables: ["hicp_annual_rate"], focus: "hicp_annual_rate" } }, omitted: [], changes: [] } });
+      const result = { ...answer, chart_spec: null, context_revision: revision };
+      onEvent({ event: "result", data: result });
+      return result;
+    });
+    render(<App />);
+    const plot = await screen.findByRole("region", { name: "GDP growth plot" });
+    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show HICP{Enter}");
+    await user.click(within(plot).getByRole("button", { name: "Bars" }));
+    release();
+    expect(await screen.findByText(/so Ask did not change it/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "HICP annual rate plot" })).not.toBeInTheDocument();
+  });
   it("redirects the former compare route into Explore", async () => {
     history.replaceState({}, "", "/compare"); render(<App />);
     await screen.findByRole("heading", { name: "Explore & compare" });

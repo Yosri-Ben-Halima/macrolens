@@ -17,15 +17,21 @@ interface Props {
   onFocus: (selection: Selection | null) => void;
   inspect: (series: Series) => void;
   onPlotError?: (variable: string, error: string | null) => void;
+  /** The plot Ask just changed: outlined and tagged until the user touches the view. */
+  setByAsk?: string | null;
+  /** Ask asked to open this plot's sources once its data has loaded. */
+  openSourcesFor?: string | null;
+  onSourcesOpened?: () => void;
 }
 
-function VariablePlot({ indicator, context, catalog, active, focus, transform, inspect, totalCountries, chartType, setChartType, compareOpen, setCompareOpen, onError }: {
+function VariablePlot({ indicator, context, catalog, active, focus, transform, inspect, totalCountries, chartType, setChartType, compareOpen, setCompareOpen, onError, setByAsk = false, openSources = false, onSourcesOpened }: {
   indicator: Indicator; context: Selection; catalog: Catalog; active: boolean;
   focus: () => void; transform: (value: string, base?: string) => void;
   inspect: (series: Series) => void; totalCountries: number;
   chartType: ChartType; setChartType: (type: ChartType) => void;
   compareOpen: boolean; setCompareOpen: (open: boolean) => void;
   onError?: (error: string | null) => void;
+  setByAsk?: boolean; openSources?: boolean; onSourcesOpened?: () => void;
 }) {
   const [data, setData] = useState<Series | null>(null);
   const [error, setError] = useState("");
@@ -70,9 +76,10 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
   }, [compareOpen, key, context.countries.length]);
   // Tell the app when this plot fails to load, so Ask can see it in the app state.
   useEffect(() => { onError?.(error && !data ? error : null); }, [error, data, onError]);
+  useEffect(() => { if (openSources && data) { inspect(data); onSourcesOpened?.(); } }, [openSources, data, inspect, onSourcesOpened]);
   const unit = data ? unitFor(data) : indicator.unit;
-  return <section className={`variable-plot${active ? " active-plot" : ""}`} aria-label={`${indicator.label} plot`}>
-    <div className="variable-plot-heading"><div><h2>{indicator.label}</h2><p>{indicator.frequency === "M" ? "Monthly" : "Annual"} · {unit}</p></div><button className="icon-button" aria-label={`Refresh ${indicator.label}`} disabled={refreshing || !context.countries.length} onClick={() => setRetry(n => n + 1)}><RefreshCw size={15} className={refreshing ? "spin" : ""} /></button></div>
+  return <section className={`variable-plot${active ? " active-plot" : ""}${setByAsk ? " set-by-ask" : ""}`} aria-label={`${indicator.label} plot`}>
+    <div className="variable-plot-heading"><div><h2>{indicator.label}{setByAsk && <span className="set-by-ask-tag">Set by Ask</span>}</h2><p>{indicator.frequency === "M" ? "Monthly" : "Annual"} · {unit}</p></div><button className="icon-button" aria-label={`Refresh ${indicator.label}`} disabled={refreshing || !context.countries.length} onClick={() => setRetry(n => n + 1)}><RefreshCw size={15} className={refreshing ? "spin" : ""} /></button></div>
     <p className="variable-definition">{indicator.definition}</p>
     <div className="variable-settings"><label>Transformation<select aria-label={`${indicator.label} transformation`} value={context.transform} onChange={event => transform(event.target.value)}>{indicator.allowed_transforms.map(value => <option key={value} value={value}>{transformLabels[value] ?? value}</option>)}</select></label>{context.transform === "index_100" && <label>Base period<input aria-label={`${indicator.label} base period`} value={context.base_period ?? ""} onChange={event => transform("index_100", event.target.value)} /></label>}<span className="chart-type-switch" role="group" aria-label={`${indicator.label} chart type`}>{(["line", "bar"] as const).map(type => <button key={type} type="button" aria-pressed={chartType === type} onClick={() => setChartType(type)}>{type === "line" ? "Line" : "Bars"}</button>)}</span><button className={`plot-focus${active ? " selected" : ""}`} disabled={!context.countries.length} aria-pressed={active} onClick={focus}><MessageCircle size={13} />{active ? "Ask context" : "Use in Ask"}</button></div>
     {context.countries.length < totalCountries && <p className="notice">{totalCountries - context.countries.length} selected {totalCountries - context.countries.length === 1 ? "country has" : "countries have"} no coverage for this indicator.</p>}
@@ -87,7 +94,7 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
   </section>;
 }
 
-export default function ExploreWorkspace({ catalog, view, onViewChange, onFocus, inspect, onPlotError, active = true }: Props) {
+export default function ExploreWorkspace({ catalog, view, onViewChange, onFocus, inspect, onPlotError, setByAsk, openSourcesFor, onSourcesOpened, active = true }: Props) {
   const bounds = useMemo(() => viewBounds(catalog, view), [catalog, view]);
   const range = viewRange(view, bounds);
   const [startYear, endYear] = range;
@@ -104,6 +111,6 @@ export default function ExploreWorkspace({ catalog, view, onViewChange, onFocus,
   useEffect(() => { if (active) onFocus(JSON.parse(focusKey)); }, [focusKey, onFocus, active]);
   return <div className="explore-workspace">
     <section className="explore-filters" aria-label="Explore filters"><div className="explore-selects"><MultiSelect label="Variables" options={catalog.indicators.map(item => ({ value: item.id, label: item.label }))} value={view.variables} onChange={next => onViewChange(withVariables(view, next))} /><MultiSelect label="Countries" options={catalog.countries.map(item => ({ value: item.code, label: item.label }))} value={view.countries} onChange={countries => update({ countries })} /></div><YearRange min={bounds[0]} max={bounds[1]} value={range} onChange={next => update({ range: next })} />{view.range && <button className="text-button" onClick={() => update({ range: null })}>All available years</button>}<p className="explore-filter-note">{view.variables.length} variables · {view.countries.length} {view.countries.length === 1 ? "country" : "countries"} · one plot per variable. Year bounds follow observed source history; availability differs by country and variable.</p></section>
-    <div className="variable-grid">{contexts.map(({ indicator, context }) => <VariablePlot key={indicator.id} indicator={indicator} context={context} catalog={catalog} totalCountries={view.countries.length} active={focused?.indicator.id === indicator.id} chartType={chartTypeOf(view, indicator.id)} setChartType={type => update({ chartTypes: { ...view.chartTypes, [indicator.id]: type } })} compareOpen={!!view.compareOpen[indicator.id]} setCompareOpen={open => update({ compareOpen: { ...view.compareOpen, [indicator.id]: open } })} focus={() => update({ focus: indicator.id })} transform={(value, base) => update({ transforms: { ...view.transforms, [indicator.id]: { value, base } }, focus: indicator.id })} inspect={inspect} onError={onPlotError ? message => onPlotError(indicator.id, message) : undefined} />)}</div>
+    <div className="variable-grid">{contexts.map(({ indicator, context }) => <VariablePlot key={indicator.id} indicator={indicator} context={context} catalog={catalog} totalCountries={view.countries.length} active={focused?.indicator.id === indicator.id} chartType={chartTypeOf(view, indicator.id)} setChartType={type => update({ chartTypes: { ...view.chartTypes, [indicator.id]: type } })} compareOpen={!!view.compareOpen[indicator.id]} setCompareOpen={open => update({ compareOpen: { ...view.compareOpen, [indicator.id]: open } })} focus={() => update({ focus: indicator.id })} transform={(value, base) => update({ transforms: { ...view.transforms, [indicator.id]: { value, base } }, focus: indicator.id })} inspect={inspect} onError={onPlotError ? message => onPlotError(indicator.id, message) : undefined} setByAsk={setByAsk === indicator.id} openSources={openSourcesFor === indicator.id} onSourcesOpened={onSourcesOpened} />)}</div>
   </div>;
 }

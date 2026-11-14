@@ -14,7 +14,7 @@ from time import monotonic
 from typing import Literal
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, model_validator
 
 from packages.agent import actions as app_actions
 from packages.agent import claims as comparisons
@@ -58,6 +58,15 @@ _PERIOD = re.compile(r"^\d{4}(-(?:0[1-9]|1[0-2]))?$")
 
 class _Arguments(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _years_as_text(cls, data):
+        # Models often send years as numbers (2010); periods are text ("2010").
+        if isinstance(data, dict):
+            return {key: str(value) if key in ("start_period", "end_period", "base_period") and type(value) is int else value
+                    for key, value in data.items()}
+        return data
 
 
 class Selection(_Arguments):
@@ -486,7 +495,7 @@ class _Run:
                 result = {"evidence_id": eid, **data}
             ok = True
         except (ValueError, TypeError, KeyError, ValidationError) as error:
-            ok, result = False, {"error": str(error)[:240] if isinstance(error, ValueError) and not isinstance(error, ValidationError) else "Invalid tool arguments. Follow the registered schema."}
+            ok, result = False, {"error": str(error)[:240] if isinstance(error, ValueError) and not isinstance(error, ValidationError) else _argument_error(error)}
         except Exception:
             ok, result = False, {"error": "Official data unavailable for this selection. Explain the limitation; do not substitute unrelated data."}
         self.trace.append({"name": safe_name, "ok": ok})
@@ -555,6 +564,14 @@ class _Run:
                 return reason + "\n\nRetrieved report context; AI interpretation is unavailable:\n\n" + "\n\n".join(f"{fact['statement']} [{fact['evidence_id']}]" for fact in selected)
             return reason + "\n\nVerified data only; AI interpretation is unavailable:\n\n" + "\n\n".join(f"{fact['statement']} [{fact['evidence_id']}]" for fact in selected)
         return reason
+
+
+def _argument_error(error):
+    """Name the wrong fields so the model can correct its call; values are never echoed."""
+    if not isinstance(error, ValidationError):
+        return "Invalid tool arguments. Follow the registered schema."
+    problems = [f"{'.'.join(str(part) for part in item['loc']) or 'arguments'}: {item['msg']}" for item in error.errors()[:3]]
+    return ("Invalid tool arguments. " + "; ".join(problems))[:300]
 
 
 def _schemas(publications=False, actions=False):
@@ -1033,6 +1050,14 @@ async def answer(message, context, conversation, context_revision, service, *, c
         tail = ("\n\n" if streamed else "") + run.fallback(reason)
         await run.emit("answer_delta", delta=tail)
         rendered = "".join(streamed)
+    # A view request still works when the model does not: read it by rule and change the view.
+    if fallback and run.wants_action and not run.actions:
+        requested = app_actions.parse(message, run.catalog, run.app_state)
+        if requested:
+            action, omitted, changes = app_actions.plan(requested, run.catalog, run.app_state, message)
+            if action:
+                run.actions.append({"action": action, "omitted": omitted, "changes": changes, "by_rule": True})
+                await run.emit("app_action", action=action, omitted=omitted, changes=changes)
     rendered = "".join(streamed) if streamed else rendered
     return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,

@@ -17,9 +17,11 @@ import {
   Info,
   LoaderCircle,
   Plus,
+  RotateCcw,
   Send,
   Sparkles,
   Square,
+  TriangleAlert,
   X,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -36,6 +38,7 @@ import type {
 } from "./types";
 import { safeUrl, transformLabels } from "./types";
 import type { AppState } from "./app-state";
+import type { ActionOutcome, ViewChange } from "./agent-actions";
 import "./assistant-stream.css";
 const Chart = lazy(() => import("./Chart"));
 export interface AssistantProps {
@@ -49,6 +52,11 @@ export interface AssistantProps {
   selectIndicator: (id: string) => void;
   inspect: (evidence: Evidence) => void;
   close: () => void;
+  /** Counts the user's own view changes; Ask's change is cancelled if it moved after the question was sent. */
+  viewVersion?: number;
+  onAppAction?: (change: ViewChange, sentVersion: number) => ActionOutcome;
+  canUndo?: boolean;
+  onUndo?: () => void;
 }
 interface Activity {
   id: string;
@@ -67,6 +75,7 @@ interface Turn {
   stopped: boolean;
   error: string;
   retryAt?: number;
+  viewChange?: { change: ViewChange; outcome: ActionOutcome | "undone" };
 }
 const toolLabels: Record<string, string> = {
   analyze_series: "Analyze observations",
@@ -102,6 +111,10 @@ export default function Assistant({
   selectIndicator,
   inspect,
   close,
+  viewVersion = 0,
+  onAppAction,
+  canUndo = false,
+  onUndo,
 }: AssistantProps) {
   const messageId = useId();
   const [message, setMessage] = useState("");
@@ -122,7 +135,13 @@ export default function Assistant({
     controller: AbortController;
     turnId: number;
     stop: () => void;
+    context: string;
   } | null>(null);
+  // Set while Ask's own view change settles, so the focus change it causes does not stop its answer.
+  const agentMoving = useRef(0);
+  // Events arrive in a closure created when the question was sent; always call App's latest handler.
+  const appAction = useRef(onAppAction);
+  appAction.current = onAppAction;
   // Revisions can change when Explore refocuses the same selection.
   const contextKey = JSON.stringify([
     selection.indicator_id, selection.countries, selection.transform,
@@ -131,6 +150,10 @@ export default function Assistant({
   const activeContext = useRef(contextKey);
   useLayoutEffect(() => {
     activeContext.current = contextKey;
+    if (request.current && Date.now() < agentMoving.current) {
+      request.current.context = contextKey;
+      return;
+    }
     // Stop the old request while retaining its displayed partial and the draft.
     request.current?.stop();
   }, [contextKey, available]);
@@ -145,6 +168,7 @@ export default function Assistant({
     [],
   );
   const loading = turns.some((turn) => turn.busy);
+  const lastActionTurn = [...turns].reverse().find((turn) => turn.viewChange?.outcome === "applied")?.id;
   const indicator = catalog.indicators.find(
     (item) => item.id === selection.indicator_id,
   )!;
@@ -165,12 +189,13 @@ export default function Assistant({
     const question = text.trim();
     const turnId = ++counter.current;
     const controller = new AbortController();
-    const submittedContext = contextKey;
+    const sentVersion = viewVersion;
+    let agentActed = false;
     let finalAnswer: AskResult | undefined;
     const valid = () =>
       !controller.signal.aborted &&
-      activeContext.current === submittedContext &&
-      request.current?.turnId === turnId;
+      request.current?.turnId === turnId &&
+      activeContext.current === request.current.context;
     function finalize() {
       if (!valid() || !finalAnswer) return;
       const completed = finalAnswer;
@@ -197,7 +222,7 @@ export default function Assistant({
     }
     function receiveResult(answer: AskResult) {
       if (!valid()) return;
-      if (answer.context_revision !== revision) {
+      if (answer.context_revision !== revision && !agentActed) {
         patch(turnId, (turn) => ({
           ...turn,
           busy: false,
@@ -226,7 +251,7 @@ export default function Assistant({
       }));
       request.current = null;
     }
-    request.current = { controller, turnId, stop };
+    request.current = { controller, turnId, stop, context: contextKey };
     nearBottom.current = true;
     setMessage("");
     setTurns((previous) => [
@@ -271,6 +296,14 @@ export default function Assistant({
       }
       if (event.event === "result") {
         receiveResult(event.data);
+        return;
+      }
+      if (event.event === "app_action") {
+        const change = event.data;
+        agentMoving.current = Date.now() + 2500;
+        const outcome = appAction.current ? appAction.current(change, sentVersion) : "stale";
+        if (outcome === "applied") agentActed = true;
+        patch(turnId, (turn) => ({ ...turn, viewChange: { change, outcome } }));
         return;
       }
       if (event.event === "status")
@@ -532,6 +565,33 @@ export default function Assistant({
                       ? "Receiving answer…"
                       : "Working with your selected data…"}
                   </p>
+                )}
+                {turn.viewChange && (
+                  <div className={`view-receipt view-receipt-${turn.viewChange.outcome}`} role="status">
+                    {turn.viewChange.outcome === "stale" ? (
+                      <p className="view-receipt-note"><TriangleAlert size={14} /> You changed the view while this answer was being written, so Ask did not change it.</p>
+                    ) : turn.viewChange.outcome === "nothing" ? (
+                      <p className="view-receipt-note"><Info size={14} /> There was no change by Ask to undo.</p>
+                    ) : (
+                      <>
+                        <div className="view-receipt-head">
+                          <Sparkles size={14} />
+                          {turn.viewChange.outcome === "undone" ? "View restored to how it was" : turn.viewChange.change.action.undo ? "Restored the previous view" : "Changed the view"}
+                          {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && canUndo && turn.id === lastActionTurn && (
+                            <button className="view-undo" onClick={() => { onUndo?.(); patch(turn.id, (current) => current.viewChange ? { ...current, viewChange: { ...current.viewChange, outcome: "undone" } } : current); }}>
+                              <RotateCcw size={13} /> Undo
+                            </button>
+                          )}
+                        </div>
+                        {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && (
+                          <ul>{turn.viewChange.change.changes.map((item) => <li key={item.label}><span>{item.label}</span> {item.after}</li>)}</ul>
+                        )}
+                      </>
+                    )}
+                    {!!turn.viewChange.change.omitted.length && turn.viewChange.outcome !== "stale" && (
+                      <p className="view-receipt-note"><TriangleAlert size={14} /> {turn.viewChange.change.omitted.join(" ")}</p>
+                    )}
+                  </div>
                 )}
                 {(markdown || result) && (
                   <article

@@ -976,3 +976,13 @@ async def test_view_tool_is_refused_when_the_user_did_not_ask(monkeypatch):
     assert all(tool["function"]["name"] != "change_view" for tool in bodies[0]["tools"])
     assert not result["app_actions"]
     assert {"name": "change_view", "ok": False} in result["tool_trace"]
+
+
+async def test_view_request_still_changes_the_view_when_the_model_is_unavailable(monkeypatch):
+    limited = httpx.Response(429, headers={"retry-after": "30"}, json={"error": {"message": "rate limited"}})
+    result, _, _ = await scripted(monkeypatch, [limited], message="Show GDP growth for France and Germany as bars")
+    assert result["fallback"]
+    action = result["app_actions"][0]
+    assert action["by_rule"] is True
+    assert action["action"]["explore"]["countries"] == ["FRA", "DEU"]
+    assert action["action"]["explore"]["chart_types"] == {"gdp_growth": "bar"}

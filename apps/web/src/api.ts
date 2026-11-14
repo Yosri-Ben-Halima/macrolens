@@ -1,4 +1,5 @@
 import type { AppState } from "./app-state";
+import type { ViewChange } from "./agent-actions";
 import type {
   AskResult,
   Capabilities,
@@ -92,6 +93,7 @@ export type AskStreamEvent =
     }
   | { event: "answer_delta"; data: { delta: string } }
   | { event: "result"; data: AskResult }
+  | { event: "app_action"; data: ViewChange }
   | { event: "error"; data: { code: string; message: string } };
 
 export async function streamAsk(

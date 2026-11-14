@@ -139,3 +139,61 @@ def plan(args: ChangeView, catalog, app_state, message):
         action["theme"] = args.theme
         changes.append({"label": "Theme", "after": args.theme.capitalize()})
     return action, omitted, changes
+
+
+# Words people use for each indicator. "Inflation" means annual consumer price inflation; monthly HICP is named explicitly.
+_ALIASES = [
+    ("hicp_annual_rate", r"(?:monthly\s+)?(?:hicp|harmoni[sz]ed(?:\s+consumer\s+prices?)?)(?:\s+(?:annual\s+)?inflation(?:\s+rate)?)?|monthly inflation"),
+    ("gdp_per_capita", r"gdp per (?:capita|person|head)|income per (?:capita|person)"),
+    ("gdp_growth", r"gdp growth|economic growth|growth rate|\bgrowth\b"),
+    ("inflation_cpi", r"consumer price|\bcpi\b|\binflation\b|\bprices\b"),
+    ("unemployment", r"unemploy|jobless|\bjobs\b"),
+    ("population", r"population|\bpeople\b"),
+    ("exports_pct_gdp", r"exports?|\btrade\b"),
+]
+_COUNTRY_ALIASES = {"us": "USA", "usa": "USA", "u.s.": "USA", "america": "USA", "uk": "GBR", "britain": "GBR", "england": "GBR"}
+
+
+def parse(message, catalog, app_state=None):
+    """Read a plain view request without the model, for when the model is unavailable. Returns None if nothing is recognised."""
+    text = message or ""
+    if _UNDO.search(text):
+        return ChangeView(undo=True)
+    ids = {item["id"] for item in catalog["indicators"]}
+    # Variables and countries keep the order the user wrote them in.
+    found = []
+    remaining = text
+    for vid, pattern in _ALIASES:
+        match = re.search(pattern, remaining, re.I) if vid in ids else None
+        if match:
+            found.append((match.start(), vid))
+            remaining = re.sub(pattern, lambda hit: " " * len(hit[0]), remaining, flags=re.I)
+    variables = [vid for _, vid in sorted(found)]
+    places = {}
+    for item in catalog["countries"]:
+        match = re.search(r"\b" + re.escape(item["label"]) + r"\b", text, re.I)
+        if match:
+            places.setdefault(item["code"], match.start())
+    for word, code in _COUNTRY_ALIASES.items():
+        # Short forms (US, UK) only count in capitals, so the word "us" is not a country.
+        match = re.search(r"(?<![\w.])" + re.escape(word if len(word) > 3 else word.upper()) + r"(?![\w])", text, re.I if len(word) > 3 else 0)
+        if match:
+            places.setdefault(code, match.start())
+    countries = [code for code, _ in sorted(places.items(), key=lambda item: item[1])]
+    years = [int(year) for year in re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", text)]
+    start = end = None
+    if re.search(r"\bsince\s+(?:19|20)\d{2}", text, re.I):
+        start = years[0]
+    elif len(years) >= 2:
+        start, end = min(years[:2]), max(years[:2])
+    elif len(years) == 1:
+        start = end = years[0]
+    chart = "bar" if re.search(r"\bbars?\b|bar chart", text, re.I) else "line" if re.search(r"\bline\b|line chart", text, re.I) else None
+    theme = "dark" if re.search(r"\bdark\b", text, re.I) else "light" if re.search(r"\blight (?:mode|theme)\b", text, re.I) else None
+    page = None
+    if not variables and not countries:
+        page = "overview" if re.search(r"\boverview\b", text, re.I) else "about" if re.search(r"\babout\b|methodology", text, re.I) else None
+    if not any((variables, countries, start, end, chart, theme, page)):
+        return None
+    return ChangeView(variables=variables or None, countries=countries or None, start_year=start, end_year=end,
+                      chart_type=chart, theme=theme, page=page, focus=variables[0] if variables else None)

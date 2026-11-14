@@ -65,3 +65,37 @@ def test_page_theme_overview_and_sources():
     assert action == {"page": "overview", "overview_country": "TUN", "theme": "dark"}
     action, _, _ = plan(ChangeView(sources_open=True), CATALOG, STATE, "Open the sources for this chart")
     assert action["sources"] == {"open": True, "variable": "gdp_growth"}
+
+
+def test_numeric_years_are_accepted_and_bad_fields_are_named():
+    from pydantic import ValidationError
+
+    from packages.agent.service import Analyze, _argument_error
+    assert Analyze.model_validate({"indicator_id": "unemployment", "start_period": 2010, "end_period": 2024}).start_period == "2010"
+    try:
+        Analyze.model_validate({"indicator_id": "unemployment", "chart": "bar"})
+    except ValidationError as error:
+        assert "chart" in _argument_error(error)
+    else:
+        raise AssertionError("unknown field accepted")
+
+
+
+@pytest.mark.parametrize("message, expected", [
+    ("Show unemployment for France and Germany since 2010 as bars", {"variables": ["unemployment"], "countries": ["FRA", "DEU"], "start_year": 2010, "chart_type": "bar"}),
+    ("Show inflation for Tunisia from 2015 to 2020", {"variables": ["inflation_cpi"], "countries": ["TUN"], "start_year": 2015, "end_year": 2020}),
+    ("Show monthly HICP inflation for Germany", {"variables": ["hicp_annual_rate"], "countries": ["DEU"]}),
+    ("Show GDP per capita for the US and the UK", {"variables": ["gdp_per_capita"], "countries": ["USA", "GBR"]}),
+    ("Switch to dark mode", {"theme": "dark"}),
+])
+def test_rule_reader_understands_plain_view_requests(message, expected):
+    from packages.agent.actions import parse
+    request = parse(message, CATALOG).model_dump(exclude_none=True)
+    for key, value in expected.items():
+        assert request[key] == value, (key, request)
+
+
+def test_rule_reader_returns_none_for_non_view_text():
+    from packages.agent.actions import parse
+    assert parse("Hmm, interesting", CATALOG) is None
+    assert parse("Undo that", CATALOG).undo is True
