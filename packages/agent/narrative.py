@@ -8,6 +8,14 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
 _QUANTITY_UNIT = re.compile(r"\d\s*(?:%|percent\b|percentage|persons\b|people\b|dollars\b|USD\b|EUR\b|million\b|billion\b)|[$€£]\s*\d", re.I)
 
+# Hyphenated names such as COVID-19 or G-20 are words, not measurements.
+_NAMED_TERM = re.compile(r"(?<![\w-])[A-Za-z]+-\d{1,2}(?![\w.,%])")
+
+
+def without_named_terms(text):
+    return _NAMED_TERM.sub(" ", text)
+
+
 class Section(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     text: StrictStr = Field(max_length=2000)
@@ -139,7 +147,8 @@ def _bind_inline(sentence, fact_ids, run, years):
     for start, end, replacement, _ in sorted(spans, reverse=True):
         validation = validation[:start] + " " + validation[end:]
         rendered = rendered[:start] + replacement + rendered[end:]
-    if any(number not in years for number in re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", validation)) or _QUANTITY_UNIT.search(validation):
+    checked = without_named_terms(validation)
+    if any(number not in years for number in re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)) or _QUANTITY_UNIT.search(checked):
         return None
     return rendered, validation, {fid for _, _, _, fid in spans}
 
@@ -163,10 +172,11 @@ def render(section, run):
     retained, validation_parts, inline_ids = [], [], set()
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
-        numbers = re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", normalized)
+        checked = without_named_terms(normalized)
+        numbers = re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)
         copied_measurement = (any(character.isnumeric() and not unicodedata.normalize("NFKC", character).isdecimal() for character in sentence)
                               or any(number not in years for number in numbers)
-                              or _QUANTITY_UNIT.search(normalized))
+                              or _QUANTITY_UNIT.search(checked))
         if copied_measurement:
             # Measurements have one representation; replace the whole assertion,
             # including any wrong attribution, with the selected scoped facts below.

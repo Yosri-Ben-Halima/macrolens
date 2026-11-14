@@ -18,13 +18,17 @@ interface Props {
 }
 
 function plotSelection(indicator: Indicator, countries: string[], years: [number, number], transform = "level", base?: string): Selection {
+  const covered = countries.filter(code => indicator.countries.includes(code));
+  const start_period = indicator.frequency === "M" ? `${years[0]}-01` : String(years[0]);
+  // Default index base: the first period inside the range where every selected country has started reporting.
+  const defaultBase = [start_period, ...covered.flatMap(code => indicator.availability?.[code]?.start ?? [])].sort().at(-1);
   return {
     indicator_id: indicator.id,
-    countries: countries.filter(code => indicator.countries.includes(code)),
-    start_period: indicator.frequency === "M" ? `${years[0]}-01` : String(years[0]),
+    countries: covered,
+    start_period,
     end_period: indicator.frequency === "M" ? `${years[1]}-12` : String(years[1]),
     transform,
-    base_period: transform === "index_100" ? base ?? countries.flatMap(code => indicator.availability?.[code]?.start ?? []).sort()[0] ?? (indicator.frequency === "M" ? `${years[0]}-01` : String(years[0])) : undefined,
+    base_period: transform === "index_100" ? base ?? defaultBase : undefined,
   };
 }
 

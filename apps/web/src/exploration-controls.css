@@ -29,5 +29,5 @@
 .explore-range-sliders input:focus-visible { outline: none; z-index: 3; }
 .explore-range-sliders input:focus-visible::-webkit-slider-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
 .explore-range-sliders input:focus-visible::-moz-range-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
-.explore-range-sliders .explore-range-min.at-end { z-index: 2; }
+.explore-range-sliders .explore-range-min.on-top { z-index: 2; }
 .explore-range-bounds { display: flex; justify-content: space-between; font-size: 11px; color: #53647c; font-variant-numeric: tabular-nums; }

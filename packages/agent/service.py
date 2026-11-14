@@ -17,7 +17,12 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
 from packages.agent.facts import build_facts
-from packages.agent.narrative import complete_sections, public_arguments, validate_complete
+from packages.agent.narrative import (
+    complete_sections,
+    public_arguments,
+    validate_complete,
+    without_named_terms,
+)
 from packages.agent.narrative import render as render_section
 from packages.agent.narrative import schema as narrative_schema
 from packages.agent.publications import search_publications
@@ -450,7 +455,7 @@ class _Run:
             if ref not in valid_refs:
                 raise ValueError("Unknown evidence citation.")
         stripped = re.sub(r"\[E\d+\]", "", stripped)
-        stripped = re.sub(r"(?<!\w)[−‑–](?=\d)", "-", stripped)
+        stripped = without_named_terms(re.sub(r"(?<!\w)[−‑–](?=\d)", "-", stripped))
         number_pattern = r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][+-]?\d+)?"
         # Numerical prose has one representation: a server-owned scoped statement.
         # Literal years are allowed only to describe the selected interval.
@@ -780,6 +785,12 @@ async def _economy_checklist(run, messages):
             continue
         context_args = _selection(run.context).model_dump()
         context_args.update(indicator_id=indicator_id, transform="level", base_period=None)
+        # The UI selection may be monthly (HICP); align its range to this indicator's frequency.
+        frequency = next(item["frequency"] for item in run.catalog["indicators"] if item["id"] == indicator_id)
+        for field, month in (("start_period", "-01"), ("end_period", "-12")):
+            period = context_args.get(field)
+            if period:
+                context_args[field] = period[:4] if frequency == "A" else period if len(period) == 7 else period + month
         years = re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", run.message)
         if len(years) == 2:
             context_args.update(start_period=years[0], end_period=years[1])
@@ -896,8 +907,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
                 await run.emit("answer_delta", delta=rendered)
             elif mode == "fixture":
                 fallback = True
-                label = "Fixture mode" if mode == "fixture" else "AI is not configured"
-                run.warnings.append(label + ": this is a calculated response, not live AI analysis.")
+                run.warnings.append("Fixture mode: this is a calculated response, not live AI analysis.")
                 raw = {"indicator_id": run.context["indicator_id"]}
                 years = re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", message)
                 if len(years) == 2:
@@ -905,7 +915,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
                 if re.search(r"chart|plot|graph", message, re.I):
                     raw["chart_type"] = "bar" if re.search(r"\bbar\b", message, re.I) else "line"
                 await run.execute("analyze_series", raw)
-                rendered = run.fallback(label + ".")
+                rendered = run.fallback("Fixture mode.")
                 await run.emit("answer_delta", delta=rendered)
             else:
                 if _safe_task(message) != message:

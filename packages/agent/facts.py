@@ -26,7 +26,11 @@ def _next(period):
 
 def _number(value):
     # Display rounding only; full precision remains in the evidence series.
-    return f"{value:,.2f}".rstrip("0").rstrip(".") if value else "0"
+    if not value:
+        return "0"
+    # Keep two significant digits for tiny values instead of rounding them to "0" or "-0".
+    text = f"{value:,.2f}" if abs(value) >= 0.005 else f"{value:.2g}"
+    return text.rstrip("0").rstrip(".") if "." in text and "e" not in text else text
 
 
 def _value(value, unit):

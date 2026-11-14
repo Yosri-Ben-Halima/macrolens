@@ -2,6 +2,7 @@
 
 import json
 from copy import deepcopy
+from functools import cache
 from pathlib import Path
 
 _COUNTRY_METADATA = json.loads(Path(__file__).with_name("countries.json").read_text(encoding="utf-8"))
@@ -92,8 +93,10 @@ INDICATORS = [
 ]
 
 
-def catalog():
-    result = deepcopy({"indicators": INDICATORS, "countries": COUNTRIES})
+@cache
+def _catalog():
+    # Snapshots are committed and read-only at runtime; parse the manifest once per process.
+    result = {"indicators": deepcopy(INDICATORS), "countries": COUNTRIES}
     try:
         manifest = json.loads(Path(__file__).with_name("snapshots").joinpath("manifest.json").read_text(encoding="utf-8"))
         availability = {bundle["indicator_id"]: bundle.get("availability", {}) for bundle in manifest["bundles"]}
@@ -102,3 +105,8 @@ def catalog():
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return result
+
+
+def catalog():
+    # Callers may mutate their copy; the cached original stays pristine.
+    return deepcopy(_catalog())

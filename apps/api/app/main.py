@@ -92,6 +92,20 @@ def query_selection(
         raise DomainError("INVALID_REQUEST", str(exc), 422) from exc
 
 
+class _ReleasingStream(StreamingResponse):
+    """Release the per-client ask lock even if the body generator never starts (early disconnect)."""
+
+    def __init__(self, *args, release, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._release = release
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._release()
+
+
 def create_app(service=None):
     app = FastAPI(title="MacroLens", version="0.1.0")
     data = service if service is not None else DataService()
@@ -290,7 +304,7 @@ def create_app(service=None):
             finally:
                 active_asks.discard(identity)
 
-        return StreamingResponse(events(), media_type="text/event-stream", headers={
+        return _ReleasingStream(events(), release=lambda: active_asks.discard(identity), media_type="text/event-stream", headers={
             "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no",
         })
 
