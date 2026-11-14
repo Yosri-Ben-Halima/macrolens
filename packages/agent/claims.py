@@ -46,6 +46,10 @@ def check(claim, facts, sentence, evidence):
     relation, left, right = claim.get("relation"), claim.get("left"), list(claim.get("right") or [])
     if relation not in RELATIONS:
         return f"Unknown comparison {relation!r}."
+    # A figure compared with itself says nothing; ignore it.
+    right = [fid for fid in right if fid != left]
+    if not right and claim.get("right"):
+        return None
     ids = [left, *right]
     if not right or any(fid not in facts for fid in ids):
         return "A comparison refers to a figure that does not exist."
@@ -80,12 +84,15 @@ def check(claim, facts, sentence, evidence):
         return None if holds else f"{first.get('display')} is not the {'largest' if relation == 'max_of' else 'smallest'} of the figures compared."
     if relation == "about_same":
         return None if near_tie(a, others[0]["value"], unit) else "The figures differ too much to be called about the same."
-    # rose or fell: two periods of one series.
+    # rose or fell: two periods of one series. The order the model lists them in does not matter.
     later = others[0]
     if first.get("country") != later.get("country") or _series_key(first) != _series_key(later):
         return "A rise or fall must compare two periods of the same series."
-    if not first.get("period") or not later.get("period") or str(first["period"]) >= str(later["period"]):
-        return "A rise or fall must go from an earlier period to a later one."
+    if not first.get("period") or not later.get("period") or str(first["period"]) == str(later["period"]):
+        return "A rise or fall must compare two different periods."
+    if str(first["period"]) > str(later["period"]):
+        first, later = later, first
+        a = first["value"]
     b = later["value"]
     if near_tie(a, b, unit):
         return "The change is too small to call a rise or a fall."

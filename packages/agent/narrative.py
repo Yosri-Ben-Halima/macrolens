@@ -55,14 +55,13 @@ def schema(facts, evidence):
         "description": "Finish with sentences that place verified figures as {{F#}} slots, declared comparisons in claims, and evidence_ids for citations. Observed years are allowed in text; typed measurements are not.",
         "parameters": {"type": "object", "additionalProperties": False, "required": ["sections"], "properties": {
             "sections": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
-                "required": ["text", "claims", "evidence_ids"], "properties": {
+                "required": ["text", "evidence_ids"], "properties": {
                     "text": {"type": "string", "description": "Interpretation in plain sentences. Write each figure as a {{F#}} slot using a fact id, e.g. 'growth fell to {{F3}} in 2020'; never type numbers. Observed years are allowed."},
                     "claims": {"type": "array", "maxItems": 6, "description": "Every comparison the text makes between figures: higher or lower (greater, less), highest or lowest of several (max_of, min_of), about the same (about_same), or a rise or fall over time within one series (rose, fell; left is the earlier fact).",
                         "items": {"type": "object", "additionalProperties": False, "required": ["relation", "left", "right"], "properties": {
                             "relation": {"type": "string", "enum": list(comparisons.RELATIONS)},
                             "left": {"type": "string", "enum": list(facts) or [""]},
                             "right": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"type": "string", "enum": list(facts) or [""]}}}}},
-                    "fact_ids": {"type": "array", "maxItems": 12, "description": "Optional: verified statements to list after the text.", "items": {"type": "string", "enum": list(facts) or [""]}},
                     "evidence_ids": {"type": "array", "maxItems": 6, "items": {"type": "string", "enum": [item["evidence_id"] for item in evidence] or [""]}},
                 }}}}}}}
 
@@ -194,6 +193,18 @@ def _fail(run, reason):
         failures.append(reason)
 
 
+def _covering(sentence, claims, run, labels):
+    """The declared comparisons that involve at least two of the countries the sentence names."""
+    code = {item["label"]: item["code"] for item in run.catalog["countries"]} if getattr(run, "catalog", None) else {}
+    named = {code[label] for label in labels if label in code and re.search(r"\b" + re.escape(label) + r"\b", sentence)}
+    covering = []
+    for claim in claims:
+        countries = {run.facts[fid].get("country") for fid in (claim.left, *claim.right) if fid in run.facts}
+        if len(countries & named) >= 2:
+            covering.append(claim)
+    return covering
+
+
 def _check_slotted(sentence, slots, relevant, run, years, labels):
     """Return (reason, text without slots); reason is None when every slot and comparison checks out."""
     stripped = _SLOT.sub(" ", sentence)
@@ -238,7 +249,7 @@ def render(section, run):
     retained, validation_parts, inline_ids = [], [], set()
     labels = [item["label"] for item in run.catalog["countries"]] if getattr(run, "catalog", None) else []
     attached = set()
-    if section.text and _DESCRIBING.search(section.text) and not slotted and not section.fact_ids and not claimed:
+    if section.text and _DESCRIBING.search(section.text) and not slotted and not section.fact_ids:
         _fail(run, "Describing words such as 'sharp' or 'modest' need the figure they describe in the same section.")
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
@@ -257,9 +268,16 @@ def render(section, run):
                 retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fallback)
                 inline_ids.update(fallback)
             continue
-        if not section.claims and comparisons.undeclared(normalized, [], run.facts, labels):
-            _fail(run, "A sentence ranks or orders countries without declaring the comparison in claims.")
-            continue
+        if comparisons.undeclared(normalized, [], run.facts, labels):
+            covering = _covering(normalized, section.claims, run, labels)
+            if not covering:
+                _fail(run, "A sentence ranks or orders countries without declaring the comparison in claims.")
+                continue
+            attached.update(id(claim) for claim in covering)
+            reason = next((reason for claim in covering if (reason := comparisons.check(claim.model_dump(), run.facts, normalized, run.evidence))), None)
+            if reason:
+                _fail(run, reason)
+                continue
         checked = without_named_terms(normalized)
         numbers = re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)
         copied_measurement = (any(character.isnumeric() and not unicodedata.normalize("NFKC", character).isdecimal() for character in sentence)
@@ -269,7 +287,9 @@ def render(section, run):
             # Measurements have one representation; replace the whole assertion,
             # including any wrong attribution, with the selected scoped facts below.
             if not section.fact_ids:
-                raise ValueError("Keep measurements in fact_ids and citations in evidence_ids.")
+                _fail(run, "A figure was typed instead of placed in a {{F#}} slot.")
+                run.canonicalized_sentences += 1
+                continue
             bound = _bind_inline(normalized, section.fact_ids, run, years)
             if bound:
                 rendered, validation, used = bound
@@ -281,11 +301,6 @@ def render(section, run):
         else:
             retained.append(normalized)
             validation_parts.append(normalized)
-    for claim in section.claims:
-        if id(claim) not in attached:
-            reason = comparisons.check(claim.model_dump(), run.facts, section.text, run.evidence)
-            if reason:
-                _fail(run, reason)
     text = " ".join(retained)
     run.expand(" ".join(validation_parts), allow_years=years)
     if not text and not section.fact_ids:

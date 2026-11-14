@@ -16,6 +16,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
+from packages.agent import claims as comparisons
 from packages.agent.facts import build_facts
 from packages.agent.narrative import (
     complete_sections,
@@ -487,9 +488,18 @@ class _Run:
         for fid in re.findall(r"\{\{([^{}]+)\}\}", text):
             if fid not in self.facts:
                 raise ValueError("Unknown fact marker.")
-        for line in text.splitlines():
+        labels = [item["label"] for item in self.catalog["countries"]]
+        inline_lines = set()
+        for number, line in enumerate(text.split("\n")):
             if "{{" in line and not re.fullmatch(r"\s*(?:[-*]\s+)?(?:\{\{F\d+\}\}\s*)+", line):
-                raise ValueError("Fact markers must stand on their own line.")
+                # Inline slots are allowed for figures with a display value; prose cannot declare comparisons.
+                if any("display" not in self.facts[fid] for fid in re.findall(r"\{\{(F\d+)\}\}", line)):
+                    raise ValueError("Fact markers must stand on their own line.")
+                for sentence in re.split(r"(?<=[.!?])\s+", line):
+                    slots = re.findall(r"\{\{(F\d+)\}\}", sentence)
+                    if slots and comparisons.undeclared(re.sub(r"\{\{F\d+\}\}", " ", sentence), slots, self.facts, labels):
+                        raise ValueError("A sentence ranks or orders figures without declaring the comparison in claims.")
+                inline_lines.add(number)
         stripped = re.sub(r"\{\{F\d+\}\}", "", text)
         valid_refs = {item["evidence_id"] for item in self.evidence}
         for ref in re.findall(r"\[(E\d+)\]", stripped):
@@ -502,9 +512,17 @@ class _Run:
         # Literal years are allowed only to describe the selected interval.
         years = {period[:4] for selection in self.selections.values()
                  for period in (selection.get("start_period"), selection.get("end_period")) if period}
+        years |= {row["period"][:4] for item in self.evidence for row in item.get("data", {}).get("observations", []) if row.get("value") is not None}
         years.update(allow_years)
         if any(token not in years for token in re.findall(number_pattern, stripped)) or re.search(r"\{\{|\}\}|\bF\d+\b", stripped):
             raise ValueError("Numerical statements must use verified fact markers.")
+        if inline_lines:
+            lines = text.split("\n")
+            for number in inline_lines:
+                cited = list(dict.fromkeys(self.facts[fid]["evidence_id"] for fid in re.findall(r"\{\{(F\d+)\}\}", lines[number])))
+                lines[number] = re.sub(r"\{\{(F\d+)\}\}", lambda match: self.facts[match[1]]["display"], lines[number])
+                lines[number] += "".join(f" [{eid}]" for eid in cited if f"[{eid}]" not in lines[number])
+            text = "\n".join(lines)
         for fid, fact in self.facts.items():
             text = text.replace("{{" + fid + "}}", fact["statement"] + f" [{fact['evidence_id']}]")
         return text
@@ -665,6 +683,9 @@ class ProviderFailure(Exception):
         self.message = message
         self.retry_after_seconds = retry_after_seconds
         super().__init__(message)
+
+
+_FORMAT_FAILURES = {"The provider rejected the answer format.", "Numerical statements must use verified fact markers."}
 
 
 class NarrativeFailure(ValueError):
@@ -866,6 +887,7 @@ async def _model_loop(run, message, context, conversation, client):
     if run.economy and len(years) in (0, 2) and named == set(run.context["countries"]) and not re.search(r"compar|versus|\bvs\b|\bwith\b|chart|plot|graph|\bUS\b|\bUK\b|\b(?:last|past|previous)\b", message, re.I):
         await _economy_checklist(run, messages)
     repaired = False
+    format_retry = False
     committed = ""
     for round_no in range(MAX_ROUNDS):
         await run.emit("status", phase="waiting_model", message="Analyzing the question and verified facts.", round=round_no + 1)
@@ -886,6 +908,11 @@ async def _model_loop(run, message, context, conversation, client):
             run.rejections.append(error.reason)
             if run.on_rejected:
                 run.on_rejected({"reason": error.reason, "draft": error.draft, "published_prefix": error.emitted})
+            # A rewrite that ignored the answer format (no tool call, or plain prose) gets one more try while rounds remain.
+            if repaired and not format_retry and round_no < MAX_ROUNDS - 1 and error.reason in _FORMAT_FAILURES:
+                format_retry = True
+                messages[0]["content"] += "\nYou must call compose_answer now; do not write prose outside it."
+                continue
             if repaired or round_no == MAX_ROUNDS - 1:
                 raise
             repaired = True

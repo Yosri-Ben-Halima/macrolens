@@ -66,7 +66,7 @@ def test_ordinary_words_are_not_quantities():
 
 def test_section_limits_are_declared_to_the_model():
     items = schema({"F1": {}}, [{"evidence_id": "E1"}])["function"]["parameters"]["properties"]["sections"]["items"]["properties"]
-    assert items["fact_ids"]["maxItems"] == 12
+    assert "fact_ids" not in items and items["claims"]["maxItems"] == 6
     assert items["evidence_ids"]["maxItems"] == 6
 
 

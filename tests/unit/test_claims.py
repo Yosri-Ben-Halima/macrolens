@@ -55,7 +55,8 @@ def test_different_periods_must_be_named():
 
 def test_rise_and_fall_need_one_series_in_time_order():
     assert "same series" in check("rose", "F1", "F5")
-    assert "earlier period" in check("fell", "F7", "F4")
+    assert check("fell", "F7", "F4") is None                  # listed later-first; still 2021 to 2024
+    assert check("fell", "F4", "F4") is None                  # a figure compared with itself is ignored
     assert "did not rose" in check("rose", "F4", "F7")
 
 
@@ -124,4 +125,10 @@ def test_typed_number_next_to_a_slot_is_rejected():
 def test_undeclared_ranking_without_slots_is_rejected():
     section = {"text": "Tunisia's rebound was the strongest, ahead of France and Germany.", "claims": [], "evidence_ids": ["E1"]}
     with pytest.raises(ValueError, match="without declaring"):
+        render(section, _run())
+
+
+def test_describing_words_need_a_figure_even_with_claims():
+    section = {"text": "Growth swung sharply and then settled at a modest pace.", "claims": [{"relation": "greater", "left": "F4", "right": ["F7"]}], "evidence_ids": ["E1"]}
+    with pytest.raises(ValueError, match="Describing words"):
         render(section, _run())
