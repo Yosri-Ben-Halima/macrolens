@@ -16,6 +16,10 @@ LABELS = {"FRA": "France", "DEU": "Germany"}
 def by_kind(facts, kind):
     return next(f["text"] for f in facts if f["kind"] == kind)
 
+def by_kind_fact(facts, kind):
+    return next(f for f in facts if f["kind"] == kind)
+
+
 
 def test_worst_year_and_calendar_recovery_have_units_and_actual_periods():
     facts = build_facts(series([("FRA", "2019", 1.8), ("FRA", "2020", -7.44), ("FRA", "2021", 6.82)]), LABELS)
@@ -23,7 +27,8 @@ def test_worst_year_and_calendar_recovery_have_units_and_actual_periods():
     assert "2021" in by_kind(facts, "next_after_minimum")
     assert "14.26 percentage points" in by_kind(facts, "recovery")
     assert "mean of 3 observed values" in by_kind(facts, "mean")
-    assert all(set(f) <= {"kind", "country", "text", "quote"} for f in facts)
+    assert all(set(f) <= {"kind", "country", "text", "quote", "value", "period", "unit", "display", "from_period"} for f in facts)
+    assert by_kind_fact(facts, "minimum")["value"] == -7.44 and by_kind_fact(facts, "minimum")["display"] == "-7.44%"
     quotes = {f["kind"]: f["quote"] for f in facts}
     assert quotes["minimum"] == "-7.44% in 2020"
     assert quotes["next_after_minimum"] == "6.82% in 2021"

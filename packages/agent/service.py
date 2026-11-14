@@ -296,6 +296,8 @@ class _Run:
         self.on_rejected = None
         self.provider_stream_error = None
         self.app_state = None
+        self.repaired = False
+        self.check_failures = []
         self.stream_shape = {"events": 0, "content_chunks": 0, "tool_chunks": 0, "finish_reasons": []}
         self.discovery_answer = False
 
@@ -390,7 +392,7 @@ class _Run:
                     elif fact["kind"] in ("minimum", "maximum"):
                         adjective = "lowest" if fact["kind"] == "minimum" else "highest"
                         statement = f"The {adjective} {measure} for {labels.get(fact.get('country'), fact.get('country'))} in this selection was {fact['quote']}."
-                    self.facts[fid] = {**fact, "evidence_id": eid,
+                    self.facts[fid] = {**fact, "evidence_id": eid, "indicator": series["indicator"]["id"],
                                        "statement": statement}
                     facts.append({"id": fid, "kind": fact["kind"], "country": fact.get("country"), "text": fact.get("quote", fact["text"])})
                 self.evidence[-1]["analysis"] = {
@@ -887,9 +889,12 @@ async def _model_loop(run, message, context, conversation, client):
             if repaired or round_no == MAX_ROUNDS - 1:
                 raise
             repaired = True
+            run.repaired = True
             committed = error.emitted
             await run.emit("status", phase="checking_answer", message="Checking the wording against the calculated facts.")
-            messages[0]["content"] += "\nUse compose_answer. Keep measurements in fact_ids and citations in evidence_ids. Text may name observed years, but must not copy measurements. Omit unsupported benchmarks and causes."
+            messages[0]["content"] += ("\nUse compose_answer. Place figures as {{F#}} slots, declare every comparison in claims, and cite evidence_ids. "
+                                       "Text may name observed years, but must not type measurements. Omit unsupported benchmarks and causes. "
+                                       f"The previous draft was rejected: {error.reason}")
             if committed:
                 messages.append({"role": "assistant", "content": committed})
                 messages.append({"role": "user", "content": "The preceding paragraphs are already displayed. Compose only the remaining explanation without repeating them. Keep figures in fact_ids."})
