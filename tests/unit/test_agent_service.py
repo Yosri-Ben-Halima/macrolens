@@ -1036,3 +1036,15 @@ async def test_a_model_that_calls_one_tool_per_round_can_still_change_the_view_a
     result, bodies, _ = await scripted(monkeypatch, replies)
     assert not result["fallback"], result["diagnostics"].get("failure")
     assert len(bodies) == 6
+
+
+def test_only_groq_keeps_the_small_input_cap(monkeypatch):
+    history = [{"role": "system", "content": "x"}, {"role": "user", "content": "y" * 20000}]
+    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
+    assert len(agent._json(agent._body(history, [])).encode()) > agent.MAX_INPUT_BYTES
+    monkeypatch.setenv("AGENT_PROVIDER", "groq")
+    try:
+        trimmed = agent._body(history, [])
+    except ValueError:
+        return
+    assert len(agent._json(trimmed).encode()) <= agent.MAX_INPUT_BYTES

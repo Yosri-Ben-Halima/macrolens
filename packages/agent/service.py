@@ -41,6 +41,8 @@ TIMEOUT_SECONDS = 30
 RETRY_BUDGET_SECONDS = 20
 # About 3.5K tokens: well inside Groq's 8K tokens-per-minute cap, with room for app state and the answer schema.
 MAX_INPUT_BYTES = 13000
+# Without Groq's per-minute cap a request may carry more history: models that call one tool per round need it.
+WIDE_INPUT_BYTES = 40000
 # Reasoning models spend part of this on reasoning; 2K still fits Groq's 8K tokens-per-minute cap with the request.
 MAX_OUTPUT_TOKENS = 2000
 # Providers without Groq's per-minute cap get more room: some reasoning models spend over 2K tokens before answering.
@@ -127,7 +129,7 @@ def capabilities():
             "provider": name if mode == "live" else None,
             "model": model if mode == "live" else None,
             "limits": {"rounds": MAX_ROUNDS, "tool_calls": MAX_CALLS, "seconds": TIMEOUT_SECONDS,
-                       "concurrent_model_requests": 2, "request_bytes": MAX_INPUT_BYTES}}
+                       "concurrent_model_requests": 2, "request_bytes": MAX_INPUT_BYTES if name == "groq" else WIDE_INPUT_BYTES}}
 
 
 def _selection(context):
@@ -679,7 +681,8 @@ def _body(messages, tools, require_tool=False, *, compose=None):
     elif body["model"].startswith("qwen/qwen3.8"):
         body["reasoning_effort"] = "none"
     # The byte ceiling conservatively bounds token input without guessing English token ratios.
-    while len(_json(body).encode()) > MAX_INPUT_BYTES:
+    limit = MAX_INPUT_BYTES if provider()[0] == "groq" else WIDE_INPUT_BYTES
+    while len(_json(body).encode()) > limit:
         shortened = False
         for item in body["messages"][1:]:
             if item["role"] == "user":
