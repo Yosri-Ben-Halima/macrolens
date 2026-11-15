@@ -43,16 +43,18 @@ MAX_INPUT_BYTES = 13000
 MAX_OUTPUT_TOKENS = 2000
 _MODEL_SLOTS = asyncio.Semaphore(2)
 # OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
+# The default is Nemotron 3 Ultra on OpenRouter's paid endpoint, chosen in the v2 model race
+# (docs/evidence/race-v2-2026-11-15.md): free endpoints were too unreliable for a live demo.
 _PROVIDERS = {
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b"),
-    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY", "gemini-3.8-flash"),
 }
 
 
 def provider():
     """Return (name, endpoint, key environment variable, model) for the configured provider."""
-    name = os.getenv("AGENT_PROVIDER", "groq").strip().lower()
+    name = (os.getenv("AGENT_PROVIDER") or "openrouter").strip().lower()
     if name not in _PROVIDERS:
         raise ValueError(f"Unknown AGENT_PROVIDER {name!r}; choose one of {', '.join(_PROVIDERS)}.")
     endpoint, key_env, default_model = _PROVIDERS[name]
