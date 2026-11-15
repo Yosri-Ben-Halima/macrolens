@@ -10,14 +10,14 @@ MacroLens currently contains a Python starter and a specification package, not a
 - `macrolens-engineering/specs/`: indicator catalog and agent tool schemas.
 - `macrolens-engineering/`: Docker, Render, and CI templates; these require application sources before use.
 
-The proposed layout is `apps/web` for React/TypeScript, `apps/api` for FastAPI, `packages/{data,analytics,agent}` for shared logic, and `tests/{unit,integration,e2e,contracts,fixtures}`. These directories and frontend assets do not exist yet. Implement Python analytics first; add Rust only after profiling.
+The proposed layout is `apps/web` for React/TypeScript, `apps/api` for FastAPI, `packages/{data,analytics,agent}` for shared logic, and `tests/{unit,integration,e2e,contracts,fixtures}`. Only `packages/data/macrolens_data` (missing-value classification and opt-in gap filling) and `tests/unit` exist so far. Implement Python analytics first; add Rust only after profiling.
 
 ## Build, Test, and Development Commands
 
 - `python main.py`: run the current starter using Python 3.14.
 - `python -m venv .venv`: create a local virtual environment.
 
-No build, lint, or test commands are configured for the current starter. Once the planned application and dependencies exist, the CI template expects:
+Run `uv run pytest` for the existing unit tests and `ruff check packages tests` to lint (configured in `pyproject.toml`). Once the planned application and dependencies exist, the CI template expects:
 
 - `ruff check apps/api packages tests`: lint Python.
 - `pytest -q tests/unit tests/integration`: run backend checks.
@@ -31,7 +31,7 @@ Use four-space Python indentation, `snake_case` for functions/modules, and `Pasc
 
 ## Testing Guidelines
 
-The blueprint specifies Pytest, Vitest, and Playwright; none is installed or configured yet. Name Python tests `test_*.py`. Cover missing observations, invalid transforms, provider failures, snapshot fallback, and agent tool limits. Mock external services for deterministic checks. No numeric coverage threshold is defined.
+The blueprint specifies Pytest, Vitest, and Playwright; only Pytest is configured so far (dev dependency via uv). Name Python tests `test_*.py`. Cover missing observations, invalid transforms, provider failures, snapshot fallback, and agent tool limits. Mock external services for deterministic checks. No numeric coverage threshold is defined.
 
 ## Commit & Pull Request Guidelines
 

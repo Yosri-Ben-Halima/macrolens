@@ -19,12 +19,14 @@
     "gdp_per_capita": {
       "code": "NY.GDP.PCAP.CD",
       "frequency": "A",
-      "unit": "current USD"
+      "unit": "current USD",
+      "fill_methods": ["log_linear"]
     },
     "population": {
       "code": "SP.POP.TOTL",
       "frequency": "A",
-      "unit": "persons"
+      "unit": "persons",
+      "fill_methods": ["linear", "log_linear"]
     },
     "exports_pct_gdp": {
       "code": "NE.EXP.GNFS.ZS",

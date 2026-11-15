@@ -36,7 +36,7 @@ Keep provider identity separate from delivery mode: a bundled World Bank observa
 2. Check bounded memory cache; on miss request source with e.g. 4-second connect and 7-second read timeouts; two bounded exponential backoff retries ONLY for transient 429/5xx; honor Retry-After when feasible.
 3. Validate HTTP status/content type/response size; parse provider metadata and null values.
 4. Normalize identifier, timestamp, period, units and source lineages. Validate uniqueness `(source, series_code, geography, period)` and monotonic periodic index. Explicitly surface revisions if available.
-5. Apply transformations after range filtering with at least one preceding observation where necessary. Do not forward-fill annual missing periods automatically.
+5. Apply transformations after range filtering with at least one preceding observation where necessary. Do not forward-fill annual missing periods automatically. Classify every missing period by reason (`before_first_observation`, `after_latest_observation`, `interior_gap`, `no_observation_day`, `no_data_in_range`, `provider_unavailable`). Interpolation is opt-in, limited to interior gaps no longer than one period by default, and allowed only for methods listed in the indicator's catalog `fill_methods`; rate indicators list none. Filled values carry `imputed:<method>` quality flags and are excluded from descriptive statistics.
 6. Return arrays in ascending order plus `coverage_start`, `coverage_end`, `last_observed_period`, `retrieved_at`, `source_url`, `is_fallback`, `transform_def`.
 7. On failure, read pinned snapshot and mark stale/fallback; if no snapshot exists, emit structured 503 with retriable reason.
 
