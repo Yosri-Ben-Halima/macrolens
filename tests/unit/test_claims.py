@@ -161,3 +161,24 @@ def test_fallback_statements_are_not_repeated():
                "claims": [{"relation": "max_of", "left": "F6", "right": ["F4", "F5"]}], "evidence_ids": ["E1"]}
     out = render(section, run_)
     assert out.count("TUN gdp_growth was 4.74 in 2021.") == 1
+
+
+GROWTH = [{"evidence_id": "E1", "data": {"observations": [
+    {"country": country, "period": period, "value": value}
+    for country, rows in (("FRA", (("2019", 2.03), ("2020", -7.44), ("2021", 6.88), ("2024", 1.19))),
+                          ("DEU", (("2019", 0.98), ("2020", -4.13), ("2021", 3.91), ("2024", -0.5))))
+    for period, value in rows]}}]
+CODES = {"France": "FRA", "Germany": "DEU", "Tunisia": "TUN"}
+
+
+def test_above_throughout_must_hold_in_every_shared_period():
+    # The live gpt-oss sentence: France was below Germany in 2020.
+    reason = claims.persistent_order("France rebounded strongly, keeping it above Germany throughout the period.", GROWTH, {"E1"}, CODES)
+    assert "2020" in reason
+    # The country named first is the subject: Germany was below France except in 2020.
+    assert "2020" in claims.persistent_order("Germany was consistently below France.", GROWTH, {"E1"}, CODES)
+    # Named years limit the periods checked.
+    assert claims.persistent_order("Since 2021 France has consistently grown faster than Germany.", GROWTH, {"E1"}, CODES) is None
+    # No persistence word, or evidence not cited: nothing to check here.
+    assert claims.persistent_order("France grew faster than Germany in 2024.", GROWTH, {"E1"}, CODES) is None
+    assert claims.persistent_order("France stayed above Germany throughout.", GROWTH, {"E2"}, CODES) is None

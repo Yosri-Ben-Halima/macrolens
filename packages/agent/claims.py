@@ -7,6 +7,7 @@ Rules (decided in the Ask agent map, "Which comparisons the agent may assert and
   a hedged direction ("slightly higher", "edged up") is accepted when the direction is right.
 - "Steadily", "every year" and "continuously" need every step to move in the stated direction.
 - A sentence that ranks or orders two or more figures or countries must declare the comparison.
+- "X stayed above Y throughout" (or consistently, every year) must hold in every shared period of the cited series.
 """
 
 import re
@@ -115,3 +116,48 @@ def undeclared(text, slots, facts, country_labels):
     countries = {facts[fid].get("country") for fid in slots if fid in facts} - {None}
     named = {label for label in country_labels if re.search(r"\b" + re.escape(label) + r"\b", text)}
     return len(set(slots)) >= 2 or len(countries) >= 2 or len(named) >= 2
+
+
+_ALWAYS = re.compile(r"\b(?:throughout|every year|each year|every period|in all years|consistently|always|at all times|without exception)\b", re.I)
+_ABOVE = re.compile(r"\b(?:above|higher than|ahead of|stronger than|faster than|greater than|outpac\w*|outperform\w*|exceed\w*)\b", re.I)
+_BELOW = re.compile(r"\b(?:below|lower than|behind|weaker than|slower than|trail\w*|lagg?\w*)\b", re.I)
+
+
+def persistent_order(sentence, evidence, references, countries):
+    """For "X stayed above Y throughout", check every shared period of each cited series. Returns a reason or None.
+
+    countries maps a country's label to its code. The country named first is the one said to be above or below.
+    Years named in the sentence ("since 2010", "2019-2024") limit the periods checked.
+    """
+    if not _ALWAYS.search(sentence):
+        return None
+    above, below = _ABOVE.search(sentence), _BELOW.search(sentence)
+    if bool(above) == bool(below):
+        return None
+    found = []
+    for label, code in countries.items():
+        match = re.search(r"\b" + re.escape(label) + r"\b", sentence)
+        if match:
+            found.append((match.start(), code, label))
+    found = sorted(found)
+    named = list(dict.fromkeys((code, label) for _, code, label in found))
+    if len(named) != 2:
+        return None
+    (subject, subject_label), (other, other_label) = named
+    years = sorted(_YEAR.findall(sentence))
+    start, end = (years[0], years[-1] if len(years) > 1 else "9999") if years else ("0000", "9999")
+    for item in evidence:
+        if item.get("evidence_id") not in references:
+            continue
+        values = {}
+        for row in (item.get("data") or {}).get("observations", []):
+            if isinstance(row.get("value"), (int, float)) and start <= str(row.get("period"))[:4] <= end:
+                values.setdefault(str(row["period"]), {})[row.get("country")] = row["value"]
+        shared = [(period, pair) for period, pair in sorted(values.items()) if subject in pair and other in pair]
+        if len(shared) < 2:
+            continue
+        broken = [period for period, pair in shared if (pair[subject] <= pair[other] if above else pair[subject] >= pair[other])]
+        if broken:
+            side = "above" if above else "below"
+            return f"{subject_label} was not {side} {other_label} in every period ({broken[0]} is an exception); describe the periods separately."
+    return None

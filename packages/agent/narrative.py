@@ -265,7 +265,7 @@ def _fill(sentence, run):
     return _SLOT.sub(value, sentence)
 
 
-def _check_slotted(sentence, slots, relevant, run, years, labels):
+def _check_slotted(sentence, slots, relevant, run, years, labels, references=()):
     """Return (reason, text without slots); reason is None when every slot and comparison checks out."""
     stripped = _SLOT.sub(" ", sentence)
     if any(fid not in run.facts or "display" not in run.facts[fid] for fid in slots):
@@ -281,7 +281,14 @@ def _check_slotted(sentence, slots, relevant, run, years, labels):
             return reason, stripped
     if not relevant and comparisons.undeclared(stripped, slots, run.facts, labels):
         return "A sentence ranks or orders figures without declaring the comparison in claims.", stripped
+    reason = comparisons.persistent_order(stripped, run.evidence, set(references) | {run.facts[fid]["evidence_id"] for fid in slots}, _country_codes(run))
+    if reason:
+        return reason, stripped
     return None, stripped
+
+
+def _country_codes(run):
+    return {item["label"]: item["code"] for item in run.catalog["countries"]} if getattr(run, "catalog", None) else {}
 
 
 def render(section, run):
@@ -320,7 +327,7 @@ def render(section, run):
         if slots:
             relevant = [claim for claim in section.claims if claim.left in slots or set(claim.right) & set(slots)]
             attached.update(id(claim) for claim in relevant)
-            reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels)
+            reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels, references)
             if reason is None:
                 retained.append(_fill(normalized, run))
                 validation_parts.append(stripped)
@@ -331,6 +338,10 @@ def render(section, run):
                 fresh = [fid for fid in fallback if _claim_key(run.facts[fid]) not in run.rendered_claims and fid not in inline_ids]
                 retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fresh)
                 inline_ids.update(fallback)
+            continue
+        persistent = comparisons.persistent_order(normalized, run.evidence, references, _country_codes(run))
+        if persistent:
+            _fail(run, persistent)
             continue
         if comparisons.undeclared(normalized, [], run.facts, labels):
             covering = _covering(normalized, section.claims, run, labels)
