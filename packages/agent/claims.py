@@ -20,6 +20,7 @@ _ORDER_WORDS = re.compile(
     r"|(?:higher|lower|stronger|weaker|faster|slower|deeper|larger|smaller|bigger|greater|sharper|steeper) than"
     r"|more than|less than|exceed\w*|outpac\w*|ahead of|behind|outperform\w*|lagg?\w*)\b", re.I)
 _HEDGE = re.compile(r"\b(?:slightly|marginally|barely|fractionally|a touch|a little|edg(?:ed|es|ing)|ticked|just (?:above|below|over|under))\b", re.I)
+_VERB = {"rose": "rise", "fell": "fall"}
 _YEAR = re.compile(r"(?<!\d)(?:1[89]|20)\d{2}(?!\d)")
 
 
@@ -100,12 +101,12 @@ def check(claim, facts, sentence, evidence):
     if near_tie(a, b, unit) and not ((b > a) == (relation == "rose") and b != a and _HEDGE.search(sentence)):
         return "The change is too small to call a rise or a fall. Say the value was about the same and declare about_same."
     if (b > a) != (relation == "rose"):
-        return f"The series did not {relation} between {first['period']} and {later['period']}."
+        return f"The series did not {_VERB[relation]} between {first['period']} and {later['period']}."
     if _STEADY.search(sentence):
         rows = [row for row in _observations(evidence, first) if str(first["period"]) <= row["period"] <= str(later["period"])]
         steps = [current["value"] - previous["value"] for previous, current in zip(rows, rows[1:])]
         if not steps or any((step <= 0) if relation == "rose" else (step >= 0) for step in steps):
-            return f"The series did not {relation} in every period between {first['period']} and {later['period']}."
+            return f"The series did not {_VERB[relation]} in every period between {first['period']} and {later['period']}."
     return None
 
 

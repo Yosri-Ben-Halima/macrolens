@@ -66,7 +66,7 @@ def test_rise_and_fall_need_one_series_in_time_order():
     assert "same series" in check("rose", "F1", "F5")
     assert check("fell", "F7", "F4") is None                  # listed later-first; still 2021 to 2024
     assert check("fell", "F4", "F4") is None                  # a figure compared with itself is ignored
-    assert "did not rose" in check("rose", "F4", "F7")
+    assert "did not rise" in check("rose", "F4", "F7")
 
 
 def test_steadily_needs_every_step():
