@@ -1,0 +1,16 @@
+.git
+.venv
+**/node_modules
+apps/web/dist
+**/.env
+**/.env.*
+.superpowers
+.scratch
+.pytest_cache
+.ruff_cache
+**/__pycache__
+tests
+macrolens-engineering
+docs
+test-results
+playwright-report

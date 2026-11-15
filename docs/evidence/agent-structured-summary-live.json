@@ -1,0 +1,118 @@
+{
+  "started_at": "2026-11-05T18:00:36.530655+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-120b",
+  "interval_seconds": 40,
+  "suite": "tests/fixtures/agent_conversations.json",
+  "suite_sha256": "a984107c2891efe68923f9f037b053567cfe5ba3372180decef2e51741b576dc",
+  "agent_source": {
+    "sha256": "edb435935eae2dc6276cceb90fc899c2375eba93a348bf8aaaa60d57e8cab348",
+    "files": {
+      "packages/agent/__init__.py": "3d93066d89be96e701cafc8aeaefe3db5a7cdca562806ef405cab79ae80f5e7f",
+      "packages/agent/facts.py": "c090f082460d2c0430b144ef3705d2ef01cddab3e0c4c154c2e08420629970ba",
+      "packages/agent/narrative.py": "d675440f2cd883479c76ee1da93170175de0661d3ea5e0ac1967144728d66b74",
+      "packages/agent/publications.py": "e6dba60b3b3398c1644b3a6a2f550df52fba18b108674b4a9372c234379692db",
+      "packages/agent/service.py": "b61f486828655b92b06b1ebf6f05a0f2e514005fa6ab66536157a2d407436aa8",
+      "packages/agent/prompts/skills/charts.md": "6516e767baae546ff15c0ff13cf6bbd8d631351e0a28e97211109afab7a82e9d",
+      "packages/agent/prompts/skills/comparisons.md": "5e23c86127fe02fa2b8679ef935dda02994291bd47ffc851b4e7783c957388e3",
+      "packages/agent/prompts/skills/discovery.md": "331b0c715ad7ffeab588ed65ddf09b186bafcda51355f50e5ff189d1586acbf6",
+      "packages/agent/prompts/skills/economy.md": "a9cb78cd91505be0afc84d703ca1757cde3570febb1d87790037f4a797cfa50d",
+      "packages/agent/prompts/skills/explanations.md": "6def285213f29d9d303ee28c1bb22cc089e518c112915e1a846951234e585b2f",
+      "packages/agent/prompts/skills/interpretation.md": "44b914c66ddc298e0f6a7a406368edd98907615445edb9222c6f89ae46a10448",
+      "packages/agent/prompts/skills/trends.md": "ec22fa84f336609e58923041691ceb449947e5c7e4a6b737b828adf19e49b4ab",
+      "packages/agent/prompts/system.md": "3e45437f4a64bf9a8a4998bc3181e3811d257ccef107b74948d977109e4ffdc1"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "summary_france"
+  ],
+  "cases": [
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion"
+      ],
+      "answer": "I couldn't produce a verified explanation for this request. Please retry.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's GDP growth was 0.84% in 2025. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 5022,
+        "failure": "The model returned no usable answer.",
+        "provider_limit": null,
+        "usage": null,
+        "model_requests": 1,
+        "rejections": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled.",
+        "I couldn't produce a verified explanation for this request. Please retry."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.22
+    }
+  ],
+  "complete": true,
+  "stopped_reason": null,
+  "passed": 0,
+  "failed": 1,
+  "duration_seconds": 1.23
+}

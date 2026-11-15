@@ -12,7 +12,7 @@
 - GDP per capita (current US$): `NY.GDP.PCAP.CD` World Bank.
 - Total population: `SP.POP.TOTL` World Bank.
 - Exports of goods & services (% GDP): `NE.EXP.GNFS.ZS` World Bank.
-- Geography MVP: FRA, DEU, USA, GBR (Tunisia dropped 2026-11-15). World Bank identifiers should be validated through API contract tests before release.
+- Geography: 217 World Bank countries/economies, excluding regional/income aggregates; 27 countries in the current ECB HICP window. `packages/data/countries.json` records official metadata sources and retrieval time. Country selection may use an indicator's full coverage; missing observations remain explicit.
 
 ## Canonical observation schema
 ```
@@ -36,7 +36,7 @@ Keep provider identity separate from delivery mode: a bundled World Bank observa
 2. Check bounded memory cache; on miss request source with e.g. 4-second connect and 7-second read timeouts; two bounded exponential backoff retries ONLY for transient 429/5xx; honor Retry-After when feasible.
 3. Validate HTTP status/content type/response size; parse provider metadata and null values.
 4. Normalize identifier, timestamp, period, units and source lineages. Validate uniqueness `(source, series_code, geography, period)` and monotonic periodic index. Explicitly surface revisions if available.
-5. Apply transformations after range filtering with at least one preceding observation where necessary. Trim every annual series to the panel window (catalog `panel.start_year`, 1991, through the last closed calendar year) and report how many observed values were trimmed. Classify each missing period by reason, then complete it in this order: (a) an official estimate from a second provider listed in the indicator's `estimate_sources`, accepted only if it matches the primary series within `consistency_tolerance` over the window; (b) shape-preserving PCHIP interpolation for interior gaps (no kinks, no overshoot, monotone stretches stay monotone); (c) the conditional mean of an AR(1) fitted to the series, with persistence clipped to [0, 0.99], for remaining leading or trailing gaps. Level indicators (`kind: level`) are filled in logs and extended on log growth. Never forward-fill, mean-fill or use unconstrained cubic splines. Every filled value carries `estimate:<provider>` or `imputed:<method>` quality flags and is excluded from descriptive statistics and correlation. Daily series are not completed: non-observation days are not gaps.
+5. Apply transformations after range filtering with at least one preceding observation where necessary. Do not forward-fill annual missing periods automatically. Every missing row carries a `missing_reason` (`before_first_observation`, `after_latest_observation`, `interior_gap`, `no_observation_day`, `no_data_in_range`, `provider_unavailable`) from `packages/data/missingness.py`. Gap-filling tools (`estimates.py`, `gap_filling.py`, `alignment.py`) exist but are not applied; the imputation policy is pending. See the [gap audit](../research/gap-audit-2026-11-15/README.md).
 6. Return arrays in ascending order plus `coverage_start`, `coverage_end`, `last_observed_period`, `retrieved_at`, `source_url`, `is_fallback`, `transform_def`.
 7. On failure, read pinned snapshot and mark stale/fallback; if no snapshot exists, emit structured 503 with retriable reason.
 
@@ -44,7 +44,7 @@ Keep provider identity separate from delivery mode: a bundled World Bank observa
 - `pct_change`: `100 * (x_t/x_{t-1}-1)` if denominator finite and non-zero and periods adjacent. No percentage-change of an already percent growth rate without explicit special definition.
 - `yoy`: compare `x_t` with same quarter/month previous year, or annual prior year for annual **levels**. Never apply YoY automatically to an existing YoY growth statistic.
 - `index_100`: `100*x_t/x_base`; only on suitable positive level values, requires observed base period; reject nominal rate indicators and invalid bases.
-- Comparison: same indicator and same unit; align on the shared panel window; filled periods are marked and excluded from descriptive statistics.
+- Comparison: same indicator and same unit; align on strict periods; show missing as gaps; optional intersection sample must disclose removed periods.
 - Descriptive stats: sample size, period range, mean, standard deviation, min/max; correlation only >=5 paired finite observations and compatible series (warn about spurious levels).
 - Chart must include annotations for provider, snapshot date, unit, source name, period and transformation.
 

@@ -1,0 +1,825 @@
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Globe2,
+  Info,
+  LoaderCircle,
+  MessageCircle,
+  Plus,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Square,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import { api } from "./api";
+import type { AskStreamEvent } from "./api";
+import type {
+  AskResult,
+  Capabilities,
+  Catalog,
+  ChatMessage,
+  Evidence,
+  Selection,
+  Series,
+} from "./types";
+import { safeUrl, transformLabels } from "./types";
+import type { AppState } from "./app-state";
+import type { ActionOutcome, ViewChange } from "./agent-actions";
+import "./assistant-stream.css";
+const Chart = lazy(() => import("./Chart"));
+export interface AssistantProps {
+  available?: boolean;
+  appState?: AppState;
+  catalog: Catalog;
+  selection: Selection;
+  revision: number;
+  capabilities: Capabilities | null;
+  openChart: (selection: Selection, type: "line" | "bar") => void;
+  selectIndicator: (id: string) => void;
+  inspect: (evidence: Evidence) => void;
+  close: () => void;
+  /** Counts the user's own view changes; Ask's change is cancelled if it moved after the question was sent. */
+  viewVersion?: number;
+  onAppAction?: (change: ViewChange, sentVersion: number) => ActionOutcome;
+  canUndo?: boolean;
+  onUndo?: () => void;
+}
+interface Activity {
+  id: string;
+  kind: "status" | "tool";
+  name?: string;
+  message: string;
+  state: "running" | "complete" | "failed" | "stopped";
+}
+interface Turn {
+  id: number;
+  question: string;
+  markdown: string;
+  result: AskResult | null;
+  activities: Activity[];
+  busy: boolean;
+  stopped: boolean;
+  error: string;
+  retryAt?: number;
+  viewChange?: { change: ViewChange; outcome: ActionOutcome | "undone" };
+}
+const toolLabels: Record<string, string> = {
+  analyze_series: "Analyze observations",
+  find_indicators: "Find indicators",
+  resolve_countries: "Find countries",
+  find_publications: "Find official context",
+  get_series: "Load observations",
+  compute_summary: "Summarize observations",
+  compare_countries: "Compare countries",
+  create_chart: "Prepare chart",
+  get_indicator_catalog: "Find indicators",
+};
+const topicNames: Record<string, string> = {
+  gdp_growth: "GDP",
+  gdp_per_capita: "Income",
+  inflation_cpi: "Inflation",
+  hicp_annual_rate: "HICP",
+  unemployment: "Labor market",
+  population: "Population",
+  exports_pct_gdp: "Trade",
+};
+
+const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count === 1 ? "call" : "calls"}`;
+
+export default function Assistant({
+  available = true,
+  appState,
+  catalog,
+  selection,
+  revision,
+  capabilities,
+  openChart,
+  selectIndicator,
+  inspect,
+  close,
+  viewVersion = 0,
+  onAppAction,
+  canUndo = false,
+  onUndo,
+}: AssistantProps) {
+  const messageId = useId();
+  const [message, setMessage] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [activityOpen, setActivityOpen] = useState<Record<number, boolean>>({});
+  const [showJump, setShowJump] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const waitingToRetry = turns.some((turn) => (turn.retryAt ?? 0) > now);
+  useEffect(() => {
+    if (!waitingToRetry) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waitingToRetry]);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const nearBottom = useRef(true);
+  const counter = useRef(0);
+  const request = useRef<{
+    controller: AbortController;
+    turnId: number;
+    stop: () => void;
+    context: string;
+  } | null>(null);
+  // Set while Ask's own view change settles, so the focus change it causes does not stop its answer.
+  const agentMoving = useRef(0);
+  // Events arrive in a closure created when the question was sent; always call App's latest handler.
+  const appAction = useRef(onAppAction);
+  appAction.current = onAppAction;
+  // Revisions can change when Explore refocuses the same selection.
+  const contextKey = JSON.stringify([
+    selection.indicator_id, selection.countries, selection.transform,
+    selection.start_period, selection.end_period, selection.base_period,
+  ]);
+  const activeContext = useRef(contextKey);
+  useLayoutEffect(() => {
+    activeContext.current = contextKey;
+    if (request.current && Date.now() < agentMoving.current) {
+      request.current.context = contextKey;
+      return;
+    }
+    // Stop the old request while retaining its displayed partial and the draft.
+    request.current?.stop();
+  }, [contextKey, available]);
+  useLayoutEffect(() => {
+    if (nearBottom.current && bodyRef.current)
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [turns]);
+  useEffect(
+    () => () => {
+      request.current?.controller.abort();
+    },
+    [],
+  );
+  const loading = turns.some((turn) => turn.busy);
+  const lastActionTurn = [...turns].reverse().find((turn) => turn.viewChange?.outcome === "applied")?.id;
+  const indicator = catalog.indicators.find(
+    (item) => item.id === selection.indicator_id,
+  )!;
+  const countryNames = selection.countries
+    .map(
+      (code) =>
+        catalog.countries.find((country) => country.code === code)?.label ??
+        code,
+    )
+    .join(", ");
+  function patch(id: number, update: (turn: Turn) => Turn) {
+    setTurns((previous) =>
+      previous.map((turn) => (turn.id === id ? update(turn) : turn)),
+    );
+  }
+  async function ask(text: string) {
+    if (!available || !text.trim() || request.current) return;
+    const question = text.trim();
+    const turnId = ++counter.current;
+    const controller = new AbortController();
+    const sentVersion = viewVersion;
+    let agentActed = false;
+    let finalAnswer: AskResult | undefined;
+    const valid = () =>
+      !controller.signal.aborted &&
+      request.current?.turnId === turnId &&
+      activeContext.current === request.current.context;
+    function finalize() {
+      if (!valid() || !finalAnswer) return;
+      const completed = finalAnswer;
+      patch(turnId, (turn) => ({
+        ...turn,
+        busy: false,
+        markdown: completed.answer_markdown,
+        result: completed,
+        retryAt: completed.retry_after_seconds ? Date.now() + completed.retry_after_seconds * 1000 : undefined,
+        activities: turn.activities.some((activity) => activity.kind === "tool")
+          ? turn.activities
+          : [
+              ...turn.activities,
+              ...completed.tool_trace.map((tool, index) => ({
+                id: `final-${index}`,
+                kind: "tool" as const,
+                name: tool.name,
+                message: tool.ok ? "Completed" : "Not completed",
+                state: tool.ok ? ("complete" as const) : ("failed" as const),
+              })),
+            ],
+      }));
+      request.current = null;
+    }
+    function receiveResult(answer: AskResult) {
+      if (!valid()) return;
+      if (answer.context_revision !== revision && !agentActed) {
+        patch(turnId, (turn) => ({
+          ...turn,
+          busy: false,
+          error:
+            "The response context changed. Retry with the current selection.",
+        }));
+        request.current = null;
+        return;
+      }
+      finalAnswer = answer;
+      setNow(Date.now());
+      finalize();
+    }
+    function stop() {
+      if (controller.signal.aborted || request.current?.turnId !== turnId) return;
+      controller.abort();
+      patch(turnId, (turn) => ({
+        ...turn,
+        busy: false,
+        stopped: true,
+        activities: turn.activities.map((activity) =>
+          activity.state === "running"
+            ? { ...activity, state: "stopped", message: "Stopped" }
+            : activity,
+        ),
+      }));
+      request.current = null;
+    }
+    request.current = { controller, turnId, stop, context: contextKey };
+    nearBottom.current = true;
+    setMessage("");
+    setTurns((previous) => [
+      ...previous,
+      {
+        id: turnId,
+        question,
+        markdown: "",
+        result: null,
+        activities: [],
+        busy: true,
+        stopped: false,
+        error: "",
+      },
+    ]);
+    const conversation: ChatMessage[] = turns
+      .filter((turn) => turn.result)
+      .flatMap((turn) => [
+        {
+          role: "user" as const,
+          content: turn.question,
+          ...(turn.result!.request_context
+            ? { context: turn.result!.request_context }
+            : {}),
+        },
+        {
+          role: "assistant" as const,
+          content: turn.result!.answer_markdown.slice(0, 4000),
+          ...(turn.result!.resolved_context
+            ? { context: turn.result!.resolved_context }
+            : {}),
+        },
+      ])
+      .slice(-6);
+    function onEvent(event: AskStreamEvent) {
+      if (!valid()) return;
+      if (event.event === "answer_delta") {
+        patch(turnId, (turn) => ({
+          ...turn, markdown: turn.markdown + event.data.delta,
+        }));
+        return;
+      }
+      if (event.event === "result") {
+        receiveResult(event.data);
+        return;
+      }
+      if (event.event === "app_action") {
+        const change = event.data;
+        agentMoving.current = Date.now() + 2500;
+        const outcome = appAction.current ? appAction.current(change, sentVersion) : "stale";
+        if (outcome === "applied") agentActed = true;
+        patch(turnId, (turn) => ({ ...turn, viewChange: { change, outcome } }));
+        return;
+      }
+      if (event.event === "status")
+        patch(turnId, (turn) => ({
+          ...turn,
+          activities: [
+            ...turn.activities,
+            {
+              id: `status-${turn.activities.length}`,
+              kind: "status",
+              message: event.data.message,
+              state: "complete",
+            },
+          ],
+        }));
+      if (event.event === "tool_start")
+        patch(turnId, (turn) => ({
+          ...turn,
+          activities: [
+            ...turn.activities,
+            {
+              id: event.data.call_id,
+              kind: "tool",
+              name: event.data.name,
+              message: "Running",
+              state: "running",
+            },
+          ],
+        }));
+      if (event.event === "tool_result")
+        patch(turnId, (turn) => {
+          const activity: Activity = {
+            id: event.data.call_id,
+            kind: "tool",
+            name: event.data.name,
+            message: event.data.ok ? "Completed" : "Not completed",
+            state: event.data.ok ? "complete" : "failed",
+          };
+          return {
+            ...turn,
+            activities: turn.activities.some((step) => step.id === activity.id)
+              ? turn.activities.map((step) =>
+                  step.id === activity.id ? activity : step,
+                )
+              : [...turn.activities, activity],
+          };
+        });
+    }
+    try {
+      const answer = await api.streamAsk(
+        question,
+        selection,
+        revision,
+        onEvent,
+        controller.signal,
+        conversation,
+        appState,
+      );
+      if (!finalAnswer) receiveResult(answer);
+    } catch (error) {
+      if (!valid()) return;
+      patch(turnId, (turn) => ({
+        ...turn,
+        busy: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "The answer could not finish. Retry the question.",
+        activities: turn.activities.map((activity) =>
+          activity.state === "running"
+            ? { ...activity, state: "failed", message: "Interrupted" }
+            : activity,
+        ),
+      }));
+      request.current = null;
+    }
+  }
+  return (
+    <aside className="assistant" aria-label="MacroLens research assistant">
+      <div className="assistant-title">
+        <div className="assistant-mark">
+          <Sparkles size={20} />
+        </div>
+        <div>
+          <h2>Ask MacroLens</h2>
+          <span>Reason from the data.</span>
+        </div>
+        <button
+          className="icon-button mobile-close"
+          onClick={close}
+          aria-label="Close assistant"
+        >
+          <X size={20} />
+        </button>
+      </div>
+      <div
+        className="assistant-body"
+        ref={bodyRef}
+        onScroll={() => {
+          const body = bodyRef.current;
+          if (body) {
+            nearBottom.current =
+              body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+            setShowJump(!nearBottom.current);
+          }
+        }}
+      >
+        <div className="assistant-intro">
+          <h3>Hi, I’m MacroLens.</h3>
+          <p>
+            Choose a topic, compare countries, and follow every answer to its
+            source.
+          </p>
+        </div>
+        <div className="assistant-topics" aria-label="Macroeconomic topics">
+          {catalog.indicators.map((item) => (
+            <button
+              key={item.id}
+              aria-pressed={item.id === selection.indicator_id}
+              onClick={() => selectIndicator(item.id)}
+            >
+              {topicNames[item.id] ?? item.label}
+            </button>
+          ))}
+        </div>
+        <div className="context-box">
+          <span className="context-label">
+            <Globe2 size={13} /> Your analysis context
+          </span>
+          <strong>{countryNames}</strong>
+          <span>
+            {indicator.label} ·{" "}
+            {transformLabels[selection.transform] ?? selection.transform}
+          </span>
+          <span>
+            {selection.start_period ?? "Earliest available"} —{" "}
+            {selection.end_period ?? "Latest available"}
+            {selection.base_period ? ` · base ${selection.base_period}` : ""}
+          </span>
+        </div>
+        {!available && (
+          <p className="assistant-mode" role="status">
+            Choose countries covered by a selected variable to continue asking.
+          </p>
+        )}
+        <div className="suggestions">
+          <button
+            onClick={() =>
+              void ask(
+                `Summarize ${indicator.label} for ${countryNames} using the selected period.`,
+              )
+            }
+            disabled={loading || !available}
+          >
+            Summarize this trend <ArrowRight size={14} />
+          </button>
+          <button
+            onClick={() =>
+              void ask(
+                `Explain the latest available ${indicator.label} observation and its source for ${countryNames}.`,
+              )
+            }
+            disabled={loading || !available}
+          >
+            Explain the latest observation <ArrowRight size={14} />
+          </button>
+          <button
+            onClick={() =>
+              void ask(
+                `Create a line chart of ${indicator.label} for ${countryNames} using the current selection.`,
+              )
+            }
+            disabled={loading || !available}
+          >
+            Build a chart from this selection <Plus size={14} />
+          </button>
+        </div>
+        {capabilities && capabilities.agent_mode !== "live" && (
+          <p className="assistant-mode">
+            <Info size={14} />
+            {capabilities.agent_mode === "fixture"
+              ? "Test fixture mode · deterministic responses"
+              : "Guided data mode · AI is not configured"}
+          </p>
+        )}
+        <div
+          className="chat-timeline"
+          role="log"
+          aria-label="Assistant conversation"
+          aria-live="polite"
+          aria-relevant="additions"
+        >
+          {turns.map((turn) => {
+            const result = turn.result;
+            const evidenceSeries = result?.evidence
+              .filter((evidence) =>
+                result.chart_spec?.evidence_ids.includes(evidence.evidence_id),
+              )
+              .map((evidence) => evidence.data.series ?? evidence.data)
+              .find((data) => data.indicator && data.observations) as
+              | Series
+              | undefined;
+            let markdown = turn.markdown;
+            for (const evidence of result?.evidence ?? [])
+              markdown = markdown
+                .split(`[${evidence.evidence_id}]`)
+                .join(
+                  `[${evidence.evidence_id}](#evidence-${evidence.evidence_id})`,
+                );
+            return (
+              <section
+                className="chat-turn"
+                key={turn.id}
+                aria-label={`Question: ${turn.question}`}
+              >
+                <div className="question-bubble">{turn.question}</div>
+                {turn.activities.length > 0 && (
+                  <details
+                    className="tool-trace live-activity"
+                    open={activityOpen[turn.id] ?? turn.busy}
+                  >
+                    <summary onClick={(event) => {
+                      event.preventDefault();
+                      setActivityOpen((previous) => ({
+                        ...previous,
+                        [turn.id]: !(previous[turn.id] ?? turn.busy),
+                      }));
+                    }}>
+                      {turn.activities.some((activity) => activity.kind === "tool")
+                        ? toolActivityLabel(turn.activities.filter((activity) => activity.kind === "tool").length)
+                        : "Request status"}{turn.busy ? " · live" : ""}
+                    </summary>
+                    <ol>
+                      {turn.activities.map((activity) => (
+                        <li
+                          key={activity.id}
+                          className={`activity-${activity.state}`}
+                        >
+                          {activity.state === "running" ? (
+                            <LoaderCircle size={12} className="spin" />
+                          ) : activity.state === "failed" ? (
+                            <Info size={12} />
+                          ) : (
+                            <Check size={12} />
+                          )}
+                          <div>
+                            {activity.name && <strong>{toolLabels[activity.name] ?? activity.name.replaceAll("_", " ")}</strong>}
+                            <span>{activity.message}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+                {turn.busy && (
+                  <p className="request-state" role="status">
+                    <LoaderCircle className="spin" size={14} />
+                    {turn.markdown
+                      ? "Receiving answer…"
+                      : "Working with your selected data…"}
+                  </p>
+                )}
+                {turn.viewChange && (
+                  <div className={`view-receipt view-receipt-${turn.viewChange.outcome}`} role="status">
+                    {turn.viewChange.outcome === "stale" ? (
+                      <p className="view-receipt-note"><TriangleAlert size={14} /> You changed the view while this answer was being written, so Ask did not change it.</p>
+                    ) : turn.viewChange.outcome === "nothing" ? (
+                      <p className="view-receipt-note"><Info size={14} /> There was no change by Ask to undo.</p>
+                    ) : (
+                      <>
+                        <div className="view-receipt-head">
+                          <Sparkles size={14} />
+                          {turn.viewChange.outcome === "undone" ? "View restored to how it was" : turn.viewChange.change.action.undo ? "Restored the previous view" : "Changed the view"}
+                          {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && canUndo && turn.id === lastActionTurn && (
+                            <button className="view-undo" onClick={() => { onUndo?.(); patch(turn.id, (current) => current.viewChange ? { ...current, viewChange: { ...current.viewChange, outcome: "undone" } } : current); }}>
+                              <RotateCcw size={13} /> Undo
+                            </button>
+                          )}
+                        </div>
+                        {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && (
+                          <ul>{turn.viewChange.change.changes.map((item) => <li key={item.label}><span>{item.label}</span> {item.after}</li>)}</ul>
+                        )}
+                      </>
+                    )}
+                    {!!turn.viewChange.change.omitted.length && turn.viewChange.outcome !== "stale" && (
+                      <p className="view-receipt-note"><TriangleAlert size={14} /> {turn.viewChange.change.omitted.join(" ")}</p>
+                    )}
+                  </div>
+                )}
+                {(markdown || result) && (
+                  <article
+                    className={`answer${turn.busy ? " answer-streaming" : ""}`}
+                    aria-busy={turn.busy}
+                  >
+                    <span className="answer-label">
+                      <Sparkles size={13} />
+                      {result?.fallback
+                        ? capabilities?.agent_mode === "fixture" ? "Fixture response" : "AI unavailable"
+                        : capabilities?.agent_mode === "fixture"
+                          ? "Fixture response"
+                          : turn.busy
+                            ? "Live answer"
+                            : turn.stopped
+                              ? "Partial answer"
+                              : "Data-backed answer"}
+                    </span>
+                    <div className="markdown" aria-live="off">
+                      <ReactMarkdown
+                        components={{
+                          a: ({ href, children }) =>
+                            href?.startsWith("#evidence-") ? (
+                              <button
+                                className="citation"
+                                onClick={() => {
+                                  const evidence = result?.evidence.find(
+                                    (item) =>
+                                      `#evidence-${item.evidence_id}` === href,
+                                  );
+                                  if (evidence) inspect(evidence);
+                                }}
+                              >
+                                {children}
+                              </button>
+                            ) : (
+                              <a
+                                href={safeUrl(href ?? "")}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {children}
+                              </a>
+                            ),
+                        }}
+                      >
+                        {markdown}
+                      </ReactMarkdown>
+                    </div>
+                    {!!result?.warnings.length && (result.fallback ? result.warnings.filter(warning => !result.answer_markdown.includes(warning)).map((warning, index) => (
+                      <p className="small notice" key={index}>{warning}</p>
+                    )) : <details className="answer-data-notes"><summary>Data notes · {result.warnings.length}</summary>{result.warnings.map((warning, index) => <p className="small notice" key={index}>{warning}</p>)}</details>)}
+                    {!!result?.evidence.length && (
+                      <div className="evidence-links">
+                        {result.evidence.map((evidence) => (
+                          <button
+                            key={evidence.evidence_id}
+                            className="citation"
+                            onClick={() => inspect(evidence)}
+                          >
+                            <BookOpen size={12} />
+                            {evidence.evidence_id} · Inspect source
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {result?.chart_spec && (
+                      <div className="generated-chart">
+                        {evidenceSeries && (
+                          <Suspense fallback={<p>Preparing chart…</p>}>
+                            <Chart
+                              series={evidenceSeries}
+                              catalog={catalog}
+                              type={result.chart_spec.type}
+                              compact
+                            />
+                          </Suspense>
+                        )}
+                        <button
+                          className="primary-button"
+                          onClick={() =>
+                            openChart(
+                              result.chart_spec!,
+                              result.chart_spec!.type,
+                            )
+                          }
+                        >
+                          Open in Explore <ArrowUpRight size={14} />
+                        </button>
+                      </div>
+                    )}
+                    {!turn.busy && !!result?.next_steps?.length && (
+                      <div className="next-steps" aria-label="Suggested next steps">
+                        {result.next_steps.map((step) => (
+                          <button
+                            key={`${step.kind}-${step.label}`}
+                            className="next-step"
+                            disabled={loading || !available}
+                            onClick={() => {
+                              if (step.kind === "question") void ask(step.label);
+                              else if (step.kind === "sources") {
+                                const evidence = result.evidence.find((item) => item.evidence_id === step.evidence_id);
+                                if (evidence) inspect(evidence);
+                              } else {
+                                // A clicked view step is the user's own request: apply it now, with Undo.
+                                const change = { action: step.action, omitted: [], changes: step.changes };
+                                const outcome = appAction.current ? appAction.current(change, viewVersion) : "stale";
+                                patch(turn.id, (current) => ({ ...current, viewChange: { change, outcome } }));
+                              }
+                            }}
+                          >
+                            {step.kind === "question" ? <MessageCircle size={12} /> : step.kind === "sources" ? <BookOpen size={12} /> : <ArrowRight size={12} />}
+                            {step.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {result && (
+                      <p className="stream-request-id">
+                        Request {result.request_id}
+                      </p>
+                    )}
+                    {result?.fallback && capabilities?.agent_mode === "live" && (
+                      <button
+                        className="primary-button"
+                        disabled={loading || !available || (turn.retryAt ?? 0) > now}
+                        onClick={() => void ask(turn.question)}
+                      >
+                        {(turn.retryAt ?? 0) > now
+                          ? `Retry in ${Math.ceil((turn.retryAt! - now) / 1000)}s`
+                          : "Retry question"}
+                      </button>
+                    )}
+                  </article>
+                )}
+                {turn.stopped && (
+                  <p className="stream-stopped" role="status">
+                    Stopped
+                  </p>
+                )}
+                {turn.error && (
+                  <div className="assistant-error" role="alert">
+                    <p>{turn.error}</p>
+                    <button
+                      disabled={loading || !available}
+                      onClick={() => void ask(turn.question)}
+                    >
+                      Retry question
+                    </button>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </div>
+      {showJump && (
+        <div className="jump-latest-bar">
+          <button
+            type="button"
+            className="jump-latest"
+            onClick={() => {
+              nearBottom.current = true;
+              setShowJump(false);
+              if (bodyRef.current)
+                bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+            }}
+          >
+            <ArrowDown size={12} /> Jump to latest
+          </button>
+        </div>
+      )}
+      <form
+        className="ask-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void ask(message);
+        }}
+      >
+        <label htmlFor={messageId}>Ask about your selection</label>
+        <div className="ask-input">
+          <textarea
+            id={messageId}
+            disabled={!available}
+            placeholder="What changed, and what does the data show?"
+            value={message}
+            maxLength={2000}
+            onChange={(event) => setMessage(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing &&
+                event.keyCode !== 229
+              ) {
+                event.preventDefault();
+                void ask(message);
+              }
+            }}
+            rows={3}
+          />
+          <button
+            type="submit"
+            disabled={!available || !message.trim() || loading}
+            aria-label="Send question"
+          >
+            <Send size={17} />
+          </button>
+        </div>
+        <div className="composer-actions">
+          <span>Enter to send · Shift+Enter for a new line</span>
+          {loading && (
+            <button
+              className="stop-generation"
+              type="button"
+              aria-label="Stop generating"
+              onClick={() => request.current?.stop()}
+            >
+              <Square size={10} /> Stop
+            </button>
+          )}
+        </div>
+        <p>
+          Answers reference public data. Check sources before drawing
+          conclusions.
+        </p>
+      </form>
+    </aside>
+  );
+}

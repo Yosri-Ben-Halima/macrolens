@@ -1,0 +1,904 @@
+{
+  "retrieved_at": "2026-11-05T14:00:50.306742+00:00",
+  "sources": [
+    "https://api.worldbank.org/v2/country?format=json&per_page=400",
+    "https://data-api.ecb.europa.eu/service/data/HICP/M..N.000000.4D0.ANR?format=csvdata"
+  ],
+  "countries": [
+    {
+      "code": "AFG",
+      "label": "Afghanistan"
+    },
+    {
+      "code": "ALB",
+      "label": "Albania"
+    },
+    {
+      "code": "DZA",
+      "label": "Algeria"
+    },
+    {
+      "code": "ASM",
+      "label": "American Samoa"
+    },
+    {
+      "code": "AND",
+      "label": "Andorra"
+    },
+    {
+      "code": "AGO",
+      "label": "Angola"
+    },
+    {
+      "code": "ATG",
+      "label": "Antigua and Barbuda"
+    },
+    {
+      "code": "ARG",
+      "label": "Argentina"
+    },
+    {
+      "code": "ARM",
+      "label": "Armenia"
+    },
+    {
+      "code": "ABW",
+      "label": "Aruba"
+    },
+    {
+      "code": "AUS",
+      "label": "Australia"
+    },
+    {
+      "code": "AUT",
+      "label": "Austria",
+      "ecb_code": "AT"
+    },
+    {
+      "code": "AZE",
+      "label": "Azerbaijan"
+    },
+    {
+      "code": "BHS",
+      "label": "Bahamas, The"
+    },
+    {
+      "code": "BHR",
+      "label": "Bahrain"
+    },
+    {
+      "code": "BGD",
+      "label": "Bangladesh"
+    },
+    {
+      "code": "BRB",
+      "label": "Barbados"
+    },
+    {
+      "code": "BLR",
+      "label": "Belarus"
+    },
+    {
+      "code": "BEL",
+      "label": "Belgium",
+      "ecb_code": "BE"
+    },
+    {
+      "code": "BLZ",
+      "label": "Belize"
+    },
+    {
+      "code": "BEN",
+      "label": "Benin"
+    },
+    {
+      "code": "BMU",
+      "label": "Bermuda"
+    },
+    {
+      "code": "BTN",
+      "label": "Bhutan"
+    },
+    {
+      "code": "BOL",
+      "label": "Bolivia"
+    },
+    {
+      "code": "BIH",
+      "label": "Bosnia and Herzegovina"
+    },
+    {
+      "code": "BWA",
+      "label": "Botswana"
+    },
+    {
+      "code": "BRA",
+      "label": "Brazil"
+    },
+    {
+      "code": "VGB",
+      "label": "British Virgin Islands"
+    },
+    {
+      "code": "BRN",
+      "label": "Brunei Darussalam"
+    },
+    {
+      "code": "BGR",
+      "label": "Bulgaria",
+      "ecb_code": "BG"
+    },
+    {
+      "code": "BFA",
+      "label": "Burkina Faso"
+    },
+    {
+      "code": "BDI",
+      "label": "Burundi"
+    },
+    {
+      "code": "CPV",
+      "label": "Cabo Verde"
+    },
+    {
+      "code": "KHM",
+      "label": "Cambodia"
+    },
+    {
+      "code": "CMR",
+      "label": "Cameroon"
+    },
+    {
+      "code": "CAN",
+      "label": "Canada"
+    },
+    {
+      "code": "CYM",
+      "label": "Cayman Islands"
+    },
+    {
+      "code": "CAF",
+      "label": "Central African Republic"
+    },
+    {
+      "code": "TCD",
+      "label": "Chad"
+    },
+    {
+      "code": "CHI",
+      "label": "Channel Islands"
+    },
+    {
+      "code": "CHL",
+      "label": "Chile"
+    },
+    {
+      "code": "CHN",
+      "label": "China"
+    },
+    {
+      "code": "COL",
+      "label": "Colombia"
+    },
+    {
+      "code": "COM",
+      "label": "Comoros"
+    },
+    {
+      "code": "COD",
+      "label": "Congo, Dem. Rep."
+    },
+    {
+      "code": "COG",
+      "label": "Congo, Rep."
+    },
+    {
+      "code": "CRI",
+      "label": "Costa Rica"
+    },
+    {
+      "code": "CIV",
+      "label": "Cote d'Ivoire"
+    },
+    {
+      "code": "HRV",
+      "label": "Croatia",
+      "ecb_code": "HR"
+    },
+    {
+      "code": "CUB",
+      "label": "Cuba"
+    },
+    {
+      "code": "CUW",
+      "label": "Curacao"
+    },
+    {
+      "code": "CYP",
+      "label": "Cyprus",
+      "ecb_code": "CY"
+    },
+    {
+      "code": "CZE",
+      "label": "Czechia",
+      "ecb_code": "CZ"
+    },
+    {
+      "code": "DNK",
+      "label": "Denmark",
+      "ecb_code": "DK"
+    },
+    {
+      "code": "DJI",
+      "label": "Djibouti"
+    },
+    {
+      "code": "DMA",
+      "label": "Dominica"
+    },
+    {
+      "code": "DOM",
+      "label": "Dominican Republic"
+    },
+    {
+      "code": "ECU",
+      "label": "Ecuador"
+    },
+    {
+      "code": "EGY",
+      "label": "Egypt, Arab Rep."
+    },
+    {
+      "code": "SLV",
+      "label": "El Salvador"
+    },
+    {
+      "code": "GNQ",
+      "label": "Equatorial Guinea"
+    },
+    {
+      "code": "ERI",
+      "label": "Eritrea"
+    },
+    {
+      "code": "EST",
+      "label": "Estonia",
+      "ecb_code": "EE"
+    },
+    {
+      "code": "SWZ",
+      "label": "Eswatini"
+    },
+    {
+      "code": "ETH",
+      "label": "Ethiopia"
+    },
+    {
+      "code": "FRO",
+      "label": "Faroe Islands"
+    },
+    {
+      "code": "FJI",
+      "label": "Fiji"
+    },
+    {
+      "code": "FIN",
+      "label": "Finland",
+      "ecb_code": "FI"
+    },
+    {
+      "code": "FRA",
+      "label": "France",
+      "ecb_code": "FR"
+    },
+    {
+      "code": "PYF",
+      "label": "French Polynesia"
+    },
+    {
+      "code": "GAB",
+      "label": "Gabon"
+    },
+    {
+      "code": "GMB",
+      "label": "Gambia, The"
+    },
+    {
+      "code": "GEO",
+      "label": "Georgia"
+    },
+    {
+      "code": "DEU",
+      "label": "Germany",
+      "ecb_code": "DE"
+    },
+    {
+      "code": "GHA",
+      "label": "Ghana"
+    },
+    {
+      "code": "GIB",
+      "label": "Gibraltar"
+    },
+    {
+      "code": "GRC",
+      "label": "Greece",
+      "ecb_code": "GR"
+    },
+    {
+      "code": "GRL",
+      "label": "Greenland"
+    },
+    {
+      "code": "GRD",
+      "label": "Grenada"
+    },
+    {
+      "code": "GUM",
+      "label": "Guam"
+    },
+    {
+      "code": "GTM",
+      "label": "Guatemala"
+    },
+    {
+      "code": "GIN",
+      "label": "Guinea"
+    },
+    {
+      "code": "GNB",
+      "label": "Guinea-Bissau"
+    },
+    {
+      "code": "GUY",
+      "label": "Guyana"
+    },
+    {
+      "code": "HTI",
+      "label": "Haiti"
+    },
+    {
+      "code": "HND",
+      "label": "Honduras"
+    },
+    {
+      "code": "HKG",
+      "label": "Hong Kong SAR, China"
+    },
+    {
+      "code": "HUN",
+      "label": "Hungary",
+      "ecb_code": "HU"
+    },
+    {
+      "code": "ISL",
+      "label": "Iceland"
+    },
+    {
+      "code": "IND",
+      "label": "India"
+    },
+    {
+      "code": "IDN",
+      "label": "Indonesia"
+    },
+    {
+      "code": "IRN",
+      "label": "Iran, Islamic Rep."
+    },
+    {
+      "code": "IRQ",
+      "label": "Iraq"
+    },
+    {
+      "code": "IRL",
+      "label": "Ireland",
+      "ecb_code": "IE"
+    },
+    {
+      "code": "IMN",
+      "label": "Isle of Man"
+    },
+    {
+      "code": "ISR",
+      "label": "Israel"
+    },
+    {
+      "code": "ITA",
+      "label": "Italy",
+      "ecb_code": "IT"
+    },
+    {
+      "code": "JAM",
+      "label": "Jamaica"
+    },
+    {
+      "code": "JPN",
+      "label": "Japan"
+    },
+    {
+      "code": "JOR",
+      "label": "Jordan"
+    },
+    {
+      "code": "KAZ",
+      "label": "Kazakhstan"
+    },
+    {
+      "code": "KEN",
+      "label": "Kenya"
+    },
+    {
+      "code": "KIR",
+      "label": "Kiribati"
+    },
+    {
+      "code": "PRK",
+      "label": "Korea, Dem. People's Rep."
+    },
+    {
+      "code": "KOR",
+      "label": "Korea, Rep."
+    },
+    {
+      "code": "XKX",
+      "label": "Kosovo"
+    },
+    {
+      "code": "KWT",
+      "label": "Kuwait"
+    },
+    {
+      "code": "KGZ",
+      "label": "Kyrgyz Republic"
+    },
+    {
+      "code": "LAO",
+      "label": "Lao PDR"
+    },
+    {
+      "code": "LVA",
+      "label": "Latvia",
+      "ecb_code": "LV"
+    },
+    {
+      "code": "LBN",
+      "label": "Lebanon"
+    },
+    {
+      "code": "LSO",
+      "label": "Lesotho"
+    },
+    {
+      "code": "LBR",
+      "label": "Liberia"
+    },
+    {
+      "code": "LBY",
+      "label": "Libya"
+    },
+    {
+      "code": "LIE",
+      "label": "Liechtenstein"
+    },
+    {
+      "code": "LTU",
+      "label": "Lithuania",
+      "ecb_code": "LT"
+    },
+    {
+      "code": "LUX",
+      "label": "Luxembourg",
+      "ecb_code": "LU"
+    },
+    {
+      "code": "MAC",
+      "label": "Macao SAR, China"
+    },
+    {
+      "code": "MDG",
+      "label": "Madagascar"
+    },
+    {
+      "code": "MWI",
+      "label": "Malawi"
+    },
+    {
+      "code": "MYS",
+      "label": "Malaysia"
+    },
+    {
+      "code": "MDV",
+      "label": "Maldives"
+    },
+    {
+      "code": "MLI",
+      "label": "Mali"
+    },
+    {
+      "code": "MLT",
+      "label": "Malta",
+      "ecb_code": "MT"
+    },
+    {
+      "code": "MHL",
+      "label": "Marshall Islands"
+    },
+    {
+      "code": "MRT",
+      "label": "Mauritania"
+    },
+    {
+      "code": "MUS",
+      "label": "Mauritius"
+    },
+    {
+      "code": "MEX",
+      "label": "Mexico"
+    },
+    {
+      "code": "FSM",
+      "label": "Micronesia, Fed. Sts."
+    },
+    {
+      "code": "MDA",
+      "label": "Moldova"
+    },
+    {
+      "code": "MCO",
+      "label": "Monaco"
+    },
+    {
+      "code": "MNG",
+      "label": "Mongolia"
+    },
+    {
+      "code": "MNE",
+      "label": "Montenegro"
+    },
+    {
+      "code": "MAR",
+      "label": "Morocco"
+    },
+    {
+      "code": "MOZ",
+      "label": "Mozambique"
+    },
+    {
+      "code": "MMR",
+      "label": "Myanmar"
+    },
+    {
+      "code": "NAM",
+      "label": "Namibia"
+    },
+    {
+      "code": "NRU",
+      "label": "Naoero"
+    },
+    {
+      "code": "NPL",
+      "label": "Nepal"
+    },
+    {
+      "code": "NLD",
+      "label": "Netherlands",
+      "ecb_code": "NL"
+    },
+    {
+      "code": "NCL",
+      "label": "New Caledonia"
+    },
+    {
+      "code": "NZL",
+      "label": "New Zealand"
+    },
+    {
+      "code": "NIC",
+      "label": "Nicaragua"
+    },
+    {
+      "code": "NER",
+      "label": "Niger"
+    },
+    {
+      "code": "NGA",
+      "label": "Nigeria"
+    },
+    {
+      "code": "MKD",
+      "label": "North Macedonia"
+    },
+    {
+      "code": "MNP",
+      "label": "Northern Mariana Islands"
+    },
+    {
+      "code": "NOR",
+      "label": "Norway"
+    },
+    {
+      "code": "OMN",
+      "label": "Oman"
+    },
+    {
+      "code": "PAK",
+      "label": "Pakistan"
+    },
+    {
+      "code": "PLW",
+      "label": "Palau"
+    },
+    {
+      "code": "PAN",
+      "label": "Panama"
+    },
+    {
+      "code": "PNG",
+      "label": "Papua New Guinea"
+    },
+    {
+      "code": "PRY",
+      "label": "Paraguay"
+    },
+    {
+      "code": "PER",
+      "label": "Peru"
+    },
+    {
+      "code": "PHL",
+      "label": "Philippines"
+    },
+    {
+      "code": "POL",
+      "label": "Poland",
+      "ecb_code": "PL"
+    },
+    {
+      "code": "PRT",
+      "label": "Portugal",
+      "ecb_code": "PT"
+    },
+    {
+      "code": "PRI",
+      "label": "Puerto Rico (US)"
+    },
+    {
+      "code": "QAT",
+      "label": "Qatar"
+    },
+    {
+      "code": "ROU",
+      "label": "Romania",
+      "ecb_code": "RO"
+    },
+    {
+      "code": "RUS",
+      "label": "Russian Federation"
+    },
+    {
+      "code": "RWA",
+      "label": "Rwanda"
+    },
+    {
+      "code": "WSM",
+      "label": "Samoa"
+    },
+    {
+      "code": "SMR",
+      "label": "San Marino"
+    },
+    {
+      "code": "STP",
+      "label": "Sao Tome and Principe"
+    },
+    {
+      "code": "SAU",
+      "label": "Saudi Arabia"
+    },
+    {
+      "code": "SEN",
+      "label": "Senegal"
+    },
+    {
+      "code": "SRB",
+      "label": "Serbia"
+    },
+    {
+      "code": "SYC",
+      "label": "Seychelles"
+    },
+    {
+      "code": "SLE",
+      "label": "Sierra Leone"
+    },
+    {
+      "code": "SGP",
+      "label": "Singapore"
+    },
+    {
+      "code": "SXM",
+      "label": "Sint Maarten (Dutch part)"
+    },
+    {
+      "code": "SVK",
+      "label": "Slovak Republic",
+      "ecb_code": "SK"
+    },
+    {
+      "code": "SVN",
+      "label": "Slovenia",
+      "ecb_code": "SI"
+    },
+    {
+      "code": "SLB",
+      "label": "Solomon Islands"
+    },
+    {
+      "code": "SOM",
+      "label": "Somalia, Fed. Rep."
+    },
+    {
+      "code": "ZAF",
+      "label": "South Africa"
+    },
+    {
+      "code": "SSD",
+      "label": "South Sudan"
+    },
+    {
+      "code": "ESP",
+      "label": "Spain",
+      "ecb_code": "ES"
+    },
+    {
+      "code": "LKA",
+      "label": "Sri Lanka"
+    },
+    {
+      "code": "KNA",
+      "label": "St. Kitts and Nevis"
+    },
+    {
+      "code": "LCA",
+      "label": "St. Lucia"
+    },
+    {
+      "code": "MAF",
+      "label": "St. Martin (French part)"
+    },
+    {
+      "code": "VCT",
+      "label": "St. Vincent and the Grenadines"
+    },
+    {
+      "code": "SDN",
+      "label": "Sudan"
+    },
+    {
+      "code": "SUR",
+      "label": "Suriname"
+    },
+    {
+      "code": "SWE",
+      "label": "Sweden",
+      "ecb_code": "SE"
+    },
+    {
+      "code": "CHE",
+      "label": "Switzerland"
+    },
+    {
+      "code": "SYR",
+      "label": "Syrian Arab Republic"
+    },
+    {
+      "code": "TJK",
+      "label": "Tajikistan"
+    },
+    {
+      "code": "TZA",
+      "label": "Tanzania"
+    },
+    {
+      "code": "THA",
+      "label": "Thailand"
+    },
+    {
+      "code": "TLS",
+      "label": "Timor-Leste"
+    },
+    {
+      "code": "TGO",
+      "label": "Togo"
+    },
+    {
+      "code": "TON",
+      "label": "Tonga"
+    },
+    {
+      "code": "TTO",
+      "label": "Trinidad and Tobago"
+    },
+    {
+      "code": "TUN",
+      "label": "Tunisia"
+    },
+    {
+      "code": "TUR",
+      "label": "Turkiye"
+    },
+    {
+      "code": "TKM",
+      "label": "Turkmenistan"
+    },
+    {
+      "code": "TCA",
+      "label": "Turks and Caicos Islands"
+    },
+    {
+      "code": "TUV",
+      "label": "Tuvalu"
+    },
+    {
+      "code": "UGA",
+      "label": "Uganda"
+    },
+    {
+      "code": "UKR",
+      "label": "Ukraine"
+    },
+    {
+      "code": "ARE",
+      "label": "United Arab Emirates"
+    },
+    {
+      "code": "GBR",
+      "label": "United Kingdom"
+    },
+    {
+      "code": "USA",
+      "label": "United States"
+    },
+    {
+      "code": "URY",
+      "label": "Uruguay"
+    },
+    {
+      "code": "UZB",
+      "label": "Uzbekistan"
+    },
+    {
+      "code": "VUT",
+      "label": "Vanuatu"
+    },
+    {
+      "code": "VEN",
+      "label": "Venezuela, RB"
+    },
+    {
+      "code": "VNM",
+      "label": "Viet Nam"
+    },
+    {
+      "code": "VIR",
+      "label": "Virgin Islands (U.S.)"
+    },
+    {
+      "code": "PSE",
+      "label": "West Bank and Gaza"
+    },
+    {
+      "code": "YEM",
+      "label": "Yemen, Rep."
+    },
+    {
+      "code": "ZMB",
+      "label": "Zambia"
+    },
+    {
+      "code": "ZWE",
+      "label": "Zimbabwe"
+    }
+  ]
+}

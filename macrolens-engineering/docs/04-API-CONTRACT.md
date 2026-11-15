@@ -37,16 +37,23 @@ Request (planned shared context):
 ```json
 {"message":"Compare French and German inflation for 2015–2023","context_revision":1,"context":{"indicator_id":"inflation_cpi","countries":["FRA","DEU"],"start_period":"2015","end_period":"2023","transform":"level","base_period":null},"conversation":[]}
 ```
-Maximum 2k message characters, 6 sanitized turns, 4 countries and one active indicator. Validate the context against the catalog, supported periods and legal transforms; `base_period` is required only for `index_100`. This context replaces the earlier single-country sketch and is shared by chart and Ask state. The server echoes `context_revision`; the client must not apply an older selection's response to the current chart. This revision is a UI correlation value, not authorization.
+Maximum 2k message characters, 6 sanitized turns and one active indicator. Countries must be distinct members of the indicator catalog, up to its full coverage (currently 217 World Bank economies or 27 ECB HICP countries). Validate the context against the catalog, supported periods and legal transforms; `base_period` is required only for `index_100`. This context replaces the earlier single-country sketch and is shared by chart and Ask state. The server echoes `context_revision`; the client must not apply an older selection's response to the current chart. This revision is a UI correlation value, not authorization.
 
 Response fields: `request_id`, `context_revision`, `answer_markdown`, `evidence`, `chart_spec` (nullable), `tool_trace`, `fallback`, and `warnings`. Each evidence item has a response-scoped `evidence_id`, indicator/countries, actual coverage, frequency/unit, transform/base, original provider, source URL, retrieval timestamp, data mode and snapshot version when applicable. Computed items also identify the executed method/formula and exact input observations; reuse bounded observation references rather than duplicating entire datasets. Numerical statements in the answer reference these evidence IDs.
 
 Example chart artifact (shape only; no economic values):
 ```json
-{"type":"line","indicator_id":"inflation_cpi","countries":["FRA","DEU"],"start_period":"2015","end_period":"2023","transform":"level","base_period":null,"evidence_ids":["E1"],"missing_value_policy":"complete"}
+{"type":"line","indicator_id":"inflation_cpi","countries":["FRA","DEU"],"start_period":"2015","end_period":"2023","transform":"level","base_period":null,"evidence_ids":["E1"],"missing_value_policy":"gap"}
 ```
 Every evidence reference must resolve within the response. Validate chart identifiers, range, unit and transform against the retrieved evidence; chart periods do not imply that every requested period has observations. The explicit “Open in Explore” action applies a valid artifact. A context change must not silently replace the user's active view.
 Never permit the agent to write arbitrary Plotly code; chart spec is a constrained discriminated union interpreted by frontend rendering components.
 
 ## Contract version policy
+
+Current Ask responses additionally include `request_context` (submitted UI scope), `resolved_context` (last executed analysis scope), and sanitized `diagnostics` (`max_request_bytes`, `failure`). User and assistant conversation entries may include their corresponding `context`; only those two roles are accepted. The UI retains all visible turns while sending the latest six history entries.
+
+`POST /api/v1/ask/stream` accepts the same request and emits SSE events: `status`, `tool_start`, `tool_result`, `answer_delta`, then `result`, or a sanitized `error`. Tool events expose public names and success, not private reasoning. Answer deltas contain validated model paragraphs, rather than a replay of a completed template. Each series evidence item also includes `analysis.facts` and `analysis.rules`; original observations and provenance remain in `data`. These are additive v1 fields.
+
 JSON schema fixtures and OpenAPI snapshot tests in CI; additive fields compatible; breaking changes require `/v2`. Display units and missingness in clients.
+
+Ask results include nullable `retry_after_seconds` when the AI provider supplies a retry delay. It is a cooldown hint, not proof of a full quota reset. The UI labels unavailable synthesis separately from any verified data and exposes a timed retry.

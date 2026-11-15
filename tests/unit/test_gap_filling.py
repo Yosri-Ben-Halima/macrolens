@@ -2,8 +2,8 @@ import math
 
 import pytest
 
-from macrolens_data.estimates import OfficialEstimate
-from macrolens_data.gap_filling import (
+from packages.data.estimates import OfficialEstimate
+from packages.data.gap_filling import (
     FillMethod,
     IncompleteSeriesError,
     SeriesKind,
@@ -12,7 +12,7 @@ from macrolens_data.gap_filling import (
     observed_values,
     pchip_interpolate,
 )
-from macrolens_data.missingness import Frequency, RawObservation, assess_missingness
+from packages.data.missingness import Frequency, RawObservation, assess_missingness
 
 
 def series(values, start=2000):

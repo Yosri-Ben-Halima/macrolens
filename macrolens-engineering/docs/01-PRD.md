@@ -11,7 +11,7 @@ Students, economics researchers and curious analysts need one accessible interfa
 
 The owner's confirmed working-app acceptance decision is [Define the working-app acceptance journey](https://github.com/Yosri-Ben-Halima/macrolens/issues/2). Consult its resolution for the authoritative access, journey and failure-handling requirements; remaining details are settled through the map's other decision tickets.
 
-Dashboard with top navigation, category cards and indicators, Plotly trend chart, comparison panel and right-hand AI analysis assistant. All figures must indicate geography, exact unit, frequency, reference period and last source update or snapshot date. Every series is shown as a complete annual panel from 1991 to the last closed year. Values that are not provider observations (official estimates from a second source, or statistical fills) are visibly marked and attributed, never presented as observed.
+Dashboard with top navigation, category cards and indicators, Plotly trend chart, comparison panel and right-hand AI analysis assistant. All figures must indicate geography, exact unit, frequency, reference period and last source update or snapshot date. Show missing values rather than faking continuity.
 
 ## 3. MVP functional requirements
 | ID | Requirement | Priority | Observable acceptance |
@@ -20,7 +20,7 @@ Dashboard with top navigation, category cards and indicators, Plotly trend chart
 | F02 | Read bundled snapshot without any external API | P0 | Dashboard renders offline and after process cold start |
 | F03 | Refresh from World Bank on supported indicators | P0 | Backend validates API response, tags source, degrades to snapshot on failure |
 | F04 | Explore interactive time series | P0 | Hover gives period/value/unit, zoom and reset work |
-| F05 | Compare two countries for one indicator | P0 | Same 1991–last-closed-year window, filled values marked, units compatible |
+| F05 | Compare two countries for one indicator | P0 | Dates aligned explicitly, gaps visible, units compatible |
 | F06 | Apply transformations | P0 | Levels, percent change, year-over-year, indexing to 100 where meaningful |
 | F07 | Show provenance and processing | P0 | Source URL, latest year, period, normalization, missing-data policy shown |
 | F08 | AI Ask with supported tool calls | P0 | Agent calls catalog/series/statistics tools; outputs citation/source cards |

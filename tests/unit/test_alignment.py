@@ -1,24 +1,19 @@
-import json
 from datetime import date
-from pathlib import Path
 
 import pytest
 
-from macrolens_data.alignment import (
+from packages.data.alignment import (
     SeriesInput,
     align_panel,
     last_closed_year,
-    panel_window,
     series_kind,
 )
-from macrolens_data.estimates import OfficialEstimate
-from macrolens_data.gap_filling import FillMethod, SeriesKind
-from macrolens_data.missingness import RawObservation
+from packages.data.catalog import INDICATORS
+from packages.data.estimates import OfficialEstimate
+from packages.data.gap_filling import FillMethod, SeriesKind
+from packages.data.missingness import RawObservation
 
-CATALOG = json.loads(
-    (Path(__file__).parents[2] / "macrolens-engineering" / "specs" / "indicator-catalog.json").read_text()
-)
-TODAY = date(2026, 11, 15)
+INDICATORS_BY_ID = {indicator["id"]: indicator for indicator in INDICATORS}
 
 
 def yearly(first, last, value=lambda y: 2.0 + (y % 3) * 0.1):
@@ -30,10 +25,6 @@ def test_last_closed_year():
     assert last_closed_year(date(2027, 1, 1)) == 2026
 
 
-def test_panel_window_from_catalog():
-    assert panel_window(CATALOG, TODAY) == (1991, 2025)
-
-
 @pytest.mark.parametrize(
     ("indicator_id", "kind"),
     [
@@ -43,16 +34,11 @@ def test_panel_window_from_catalog():
         ("exports_pct_gdp", SeriesKind.RATE),
         ("population", SeriesKind.LEVEL),
         ("gdp_per_capita", SeriesKind.LEVEL),
+        ("hicp_annual_rate", SeriesKind.RATE),
     ],
 )
 def test_every_catalog_indicator_declares_its_kind(indicator_id, kind):
-    assert series_kind(CATALOG, indicator_id) is kind
-
-
-def test_catalog_start_needs_no_backcasting():
-    # Latest first observation among the 24 verified series is unemployment, 1991.
-    start, _ = panel_window(CATALOG, TODAY)
-    assert start >= 1991
+    assert series_kind(INDICATORS_BY_ID[indicator_id]) is kind
 
 
 def test_align_panel_trims_completes_and_reports():
@@ -62,7 +48,9 @@ def test_align_panel_trims_completes_and_reports():
     inputs = [
         SeriesInput("inflation_cpi", "USA", SeriesKind.RATE, yearly(1960, 2024), {"2025": cpi_estimate}),
         SeriesInput("unemployment", "FRA", SeriesKind.RATE, yearly(1991, 2025)),
-        SeriesInput("population", "GBR", SeriesKind.LEVEL, yearly(1960, 2026, lambda y: 1e6 * 1.01 ** (y - 1960))),
+        SeriesInput(
+            "population", "GBR", SeriesKind.LEVEL, yearly(1960, 2026, lambda y: 1e6 * 1.01 ** (y - 1960))
+        ),
     ]
     panel = align_panel(inputs, 1991, 2025)
 

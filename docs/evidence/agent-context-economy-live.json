@@ -1,0 +1,170 @@
+{
+  "started_at": "2026-11-05T17:20:33.828015+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-120b",
+  "interval_seconds": 40,
+  "suite": "tests/fixtures/agent_analyst_journeys.json",
+  "suite_sha256": "517213431039a40d64de8b3d2772f16026105b93131d1f5d65a94ef70ab898c6",
+  "agent_source": {
+    "sha256": "81ed57ab51d6db05684bc45f62500665e4d2cbf9c8d54d186b3744d11a0bde76",
+    "files": {
+      "packages/agent/service.py": "d9461b7ca3587a5bbdd74251db553b14e2d243dcca9e2473da7edb47339460b2",
+      "packages/agent/facts.py": "b47b1346635f2e14842a560646ebcf1dfb34478300a3764d2de40c7dfb500aa5",
+      "packages/agent/prompts/skills/charts.md": "6516e767baae546ff15c0ff13cf6bbd8d631351e0a28e97211109afab7a82e9d",
+      "packages/agent/prompts/skills/comparisons.md": "822999b7d8fc43e3a1b3a6d0218277fc4cfff6a9c9e53352a846c0f894c65032",
+      "packages/agent/prompts/skills/discovery.md": "331b0c715ad7ffeab588ed65ddf09b186bafcda51355f50e5ff189d1586acbf6",
+      "packages/agent/prompts/skills/economy.md": "a6973eeccec399b10899f7bc64f4cf0e175d95b73f89f083da449bc5b81a5cbb",
+      "packages/agent/prompts/skills/explanations.md": "6def285213f29d9d303ee28c1bb22cc089e518c112915e1a846951234e585b2f",
+      "packages/agent/prompts/skills/interpretation.md": "44b914c66ddc298e0f6a7a406368edd98907615445edb9222c6f89ae46a10448",
+      "packages/agent/prompts/skills/trends.md": "ec22fa84f336609e58923041691ceb449947e5c7e4a6b737b828adf19e49b4ab",
+      "packages/agent/prompts/system.md": "9ba595776d2c890b0901fffcf3c1274803c7bd0e1b2cfd2c13b8a7cb88bd673c"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "economy_overview"
+  ],
+  "cases": [
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data supporting your conclusions.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion",
+        "overview lacks prose connecting economic signals into an assessment"
+      ],
+      "answer": "The AI provider is rate-limiting this analysis. Please retry in 490 seconds.\n\nVerified data only; AI interpretation is unavailable:\n\nGDP growth — France: latest observed value was 0.84% in 2025. [E1]\n\nConsumer price inflation — France: latest observed value was 0.94% in 2025. [E2]\n\nUnemployment — France: latest observed value was 7.54% in 2025. [E3]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2021",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 5462,
+        "failure": "ProviderFailure"
+      },
+      "chart_spec": null,
+      "warnings": [
+        "The AI provider is rate-limiting this analysis. Please retry in 490 seconds."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "inflation_cpi",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "FP.CPI.TOTL.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 0.86
+    }
+  ],
+  "complete": true,
+  "passed": 0,
+  "failed": 1,
+  "duration_seconds": 0.88
+}

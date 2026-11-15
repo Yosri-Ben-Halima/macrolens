@@ -1,23 +1,30 @@
 [project]
 name = "macrolens"
 version = "0.1.0"
-description = "Add your description here"
+description = "Official-data macroeconomic exploration with inspectable analysis"
 readme = "README.md"
-requires-python = ">=3.14"
-dependencies = []
-
-[dependency-groups]
-dev = [
-    "pytest>=9.2.0",
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "pydantic>=2.10,<3",
+    "python-dotenv>=1,<2",
+    "uvicorn>=0.34,<1",
 ]
 
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1"]
+
 [tool.pytest.ini_options]
-pythonpath = ["packages/data"]
+pythonpath = ["."]
 testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
-line-length = 120
-target-version = "py314"
+target-version = "py312"
+line-length = 110
 
-[tool.ruff.lint.isort]
-known-first-party = ["macrolens_data"]
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

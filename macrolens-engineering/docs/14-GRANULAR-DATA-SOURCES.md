@@ -1,6 +1,6 @@
 # 14 — Granular (monthly, quarterly, daily) data sources
 
-Checked **15 November 2026** with bounded, credential-free HTTPS requests from a stdlib-only [probe](../research/granular-sources-2026-11-15/probe_granular.py). Every period, status, difference and failure below comes from the [timestamped results](../research/granular-sources-2026-11-15/granular-probe-results.json) (`R` below) unless an official documentation link is given. Scope: FRA, DEU, USA, GBR. Tunisia is out of scope. This is research evidence, not a production adapter, a snapshot bundle or a licence review.
+Checked **15 November 2026** with bounded, credential-free HTTPS requests from a stdlib-only [probe](../research/granular-sources-2026-11-15/probe_granular.py). Every period, status, difference and failure below comes from the [timestamped results](../research/granular-sources-2026-11-15/granular-probe-results.json) (`R` below) unless an official documentation link is given. Scope: FRA, DEU, USA, GBR. This is research evidence, not a production adapter, a snapshot bundle or a licence review.
 
 "Verified live" means a request in `R` returned HTTP 200 and parsed. "Docs only" means the claim comes from the linked provider page and was not exercised.
 

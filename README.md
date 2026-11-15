@@ -1,26 +1,96 @@
 # MacroLens
 
-An official-data macroeconomic dashboard project with reproducible analysis and a grounded assistant.
+Explore official macroeconomic data, compare countries, inspect calculations and sources, download CSV/PNG, and ask an evidence-backed assistant.
 
-**Current status:** specification, API feasibility evidence and deployment templates. The application currently contains only a Python starter; the dashboard, API and agent are not implemented yet.
+## Run locally
 
-- [Engineering blueprint](macrolens-engineering/README.md)
-- [Sherlock investigation](macrolens-engineering/docs/12-SHERLOCK-RESEARCH.md)
-- [World Bank and ECB feasibility](macrolens-engineering/docs/13-DATA-API-FEASIBILITY.md)
-- [Repository guidelines](AGENTS.md)
-- [Planning issues](https://github.com/Yosri-Ben-Halima/macrolens/issues)
-- [Wayfinder: route to a working MVP specification](https://github.com/Yosri-Ben-Halima/macrolens/issues/1)
-
-The planning destination is an implementation-ready MVP specification. Correct app behavior is the grading priority; no deadline constraint has been imposed. The Wayfinder map and its child decision issues are the canonical planning record.
-
-## Run the current starter
-
-Use Python 3.14, as declared in `pyproject.toml`:
+Requires Python 3.12+, uv and Node 22.12+.
 
 ```powershell
-python main.py
+uv sync --locked
+npm --prefix apps/web ci
+npm --prefix apps/web run build
+uv run python main.py
 ```
 
-The research probes use the standard library and support Python 3.12+. They make bounded, read-only requests and refresh their adjacent JSON reports; they are not production adapters or deterministic CI tests. See the feasibility report for commands.
+Open [localhost:8000](http://localhost:8000). Verified bundled snapshots load immediately; selected data automatically refresh from official providers. No key is needed for exploration, calculations, downloads or labelled deterministic assistant fallback.
 
-Keep credentials in an ignored local `.env`; shared environment examples contain placeholders. The Docker and CI files under `macrolens-engineering/` are templates requiring application source and runtime reconciliation before use.
+Explore combines multi-variable exploration and country comparison. Use the searchable Variables/Countries dropdowns and the two handles on the year scale. Each variable gets a separate plot with its own units, transformation, source inspection, downloads and country comparison. “Use in Ask” focuses the assistant on that plot. There is no separate Compare tab; old `/compare` links open Explore. Desktop is the primary interface.
+
+For frontend development, run `uv run uvicorn apps.api.app.main:app --port 8000` and `npm --prefix apps/web run dev` in separate terminals. Vite proxies the API to port 8000.
+
+## Assistant configuration
+
+Copy `.env.example` to the ignored root `.env` and set `OPENROUTER_API_KEY` for live server-side tool calling. The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_PROVIDER=groq` with `GROQ_API_KEY` still works. For the demo, set `AGENT_MODEL=anthropic/claude-sonnet-5.5`: it gave the best answers in the race (33/36), at about five times the cost. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
+
+`AGENT_MODE=fixture` is a server-only, explicitly labelled deterministic test mode. Use `AGENT_MODE=live` for real integration. Conversation context stays in the current browser session; there are no accounts or persistent chat database.
+
+Ask can summarize a series, interpret the focused chart, compare countries and assess a country across growth, inflation and unemployment. Try “Analyse France's economy”, “Interpret this chart” or “Compare that with Germany and Tunisia”. It executes registered read-only tools, calculates facts on the server, and streams the model's explanation with inspectable evidence. Follow-ups retain the resolved country and period; changing workspace selections preserves the conversation. Broad assessments use a recent comparable five-year window unless dates are supplied. These indicators cannot establish causes or provide a complete economic diagnosis.
+
+Free provider quotas apply across the account, including development evaluations. A successful data tool does not guarantee that the provider can finish the explanation. Live checks are opt-in: `uv run python scripts/evaluate_agent.py --live`; use `--suite tests/fixtures/agent_analyst_journeys.json` for broader analyst tasks. Reports record source hashes, actual prose, evidence and failures; fixture tests do not measure LLM quality.
+
+## Data and calculations
+
+- World Bank annual GDP growth, CPI inflation, modeled unemployment, GDP per capita, population and exports share across 217 countries/economies. Regional and income aggregates are excluded; individual indicators can contain missing values.
+- ECB monthly HICP annual inflation across 27 countries, with full available history and country-specific coverage, distinct from World Bank CPI. FX is deferred.
+- Search the country picker by name or ISO3 code. Selection is bounded by each indicator's available countries rather than the former five-country limit.
+- Provider requests retrieve full history. Slider bounds come from observed coverage for the selected countries and variables; “All available years” restores that range. World Bank series commonly begin in 1960; actual starts vary by indicator and country. The catalog exposes this as `availability[country].start/end`. Missing years remain gaps.
+- Source definitions, observation periods, retrieval time, estimates and snapshot delivery remain inspectable. Missing observations are gaps.
+- Percent change and base-100 apply to suitable levels. Comparisons use shared periods; rate differences are percentage points.
+- CSV exports contain displayed values and provenance; PNG exports include labels and source attribution.
+
+`packages/data/snapshots/` retains raw provider bytes and a query/hash/timestamp/attribution manifest. Update geography deliberately with `uv run python scripts/sync_countries.py`, then regenerate data with `uv run python scripts/snapshot_data.py`; review changes and rerun checks before committing. Country catalog sources and retrieval time are recorded in `packages/data/countries.json`. Older research probes are feasibility records, not application snapshot generators.
+
+## Verify
+
+```powershell
+uv run ruff check apps/api packages tests scripts
+uv run pytest -q
+npm --prefix apps/web run lint
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run test -- --run
+npm --prefix apps/web run test:e2e
+```
+
+E2E uses controlled responses rather than live Groq quota. Release evidence separately demonstrates real source refresh and live model-selected tool execution.
+
+## Container and Render
+
+```powershell
+docker build -t macrolens .
+docker run --rm -p 10000:10000 --env-file .env macrolens
+```
+
+Root `render.yaml` is a Render Blueprint with two free services from this repository. Both use `/health/ready` and deploy only after CI passes (`checksPass`).
+
+| Service | Branch | Model (`AGENT_MODEL`) | Address, if the name is free |
+| --- | --- | --- | --- |
+| `macrolens` (production) | `main` | `anthropic/claude-sonnet-5.5` | `macrolens.onrender.com` |
+| `dev-macrolens` (development) | `dev` | `nvidia/nemotron-3-ultra-550b-a55b` | `dev-macrolens.onrender.com` |
+
+To deploy, open Render and choose **New → Blueprint**. Connect this repository and enter `OPENROUTER_API_KEY` for each service when prompted.
+
+Free services share 750 instance hours a month and sleep after 15 idle minutes, so the first request after a sleep takes about a minute. Wake the production service before a demo.
+
+CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live Groq availability. Verify readiness and the complete public journey after deployment.
+
+## Project and planning
+
+- [Implementation epic](https://github.com/Yosri-Ben-Halima/macrolens/issues/9) and [approved contract](docs/plans/mvp-implementation.md).
+- [Engineering blueprint](macrolens-engineering/README.md), [research](macrolens-engineering/docs/12-SHERLOCK-RESEARCH.md), [API feasibility](macrolens-engineering/docs/13-DATA-API-FEASIBILITY.md).
+- [Contributor guide](AGENTS.md) and [domain glossary](CONTEXT.md).
+
+`apps/` and `packages/` contain the executable application. Root Docker/Render/CI files are authoritative; `macrolens-engineering/` preserves specifications and legacy templates.
+
+### Agent quality evaluation
+
+Official explanation context uses dated World Bank report abstracts; inspect each publication's date and source link in Ask. Empty searches are explicit. This is a bounded public-report tool, not general browsing; ECB report retrieval is not implemented.
+
+Run six golden cases before the full 25-turn branching suite (real model quota is consumed):
+
+```powershell
+uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conversations.json --golden
+uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conversations.json
+```
+
+A provider cooldown stops the batch and preserves partial results. Reports record source hashes, exact prose, scopes, failures and provider-reported token usage when available. Automated PASS does not establish useful economic interpretation; manual review remains required.

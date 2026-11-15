@@ -1,0 +1,5697 @@
+{
+  "started_at": "2026-11-15T17:10:52.780007+00:00",
+  "mode": "live",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "interval_seconds": 15.0,
+  "suite": "tests/fixtures/agent_acceptance_v2.json",
+  "suite_sha256": "02ce220acccf17c84432a777d8de3db5c9efdc8250ac7941781ccb3bac92a781",
+  "agent_source": {
+    "sha256": "55940a6d950c6905666e33ecbb99d04d4edf853ba57bc0495173af4116f702eb",
+    "files": {
+      "packages/agent/__init__.py": "21b1cca3628c158a66eeb7988df1249ece31f758cea0623e99971c509995bf95",
+      "packages/agent/actions.py": "078d81bf4358eea4d65dd35b8c749e3aa62698ce8b2bfbea9be906f4c14a99a0",
+      "packages/agent/claims.py": "76b8b486234bf48e2b7bb09686ee407a283d9588eebec0bca9737aa2786a9e99",
+      "packages/agent/facts.py": "de53f60407435603a9a0d0833ce49feade1248e31632550e646bf560e10e61f4",
+      "packages/agent/narrative.py": "f09f3b90d31361feccb290800f37b9797a842de0f56e2c71f5903d04f8eaa844",
+      "packages/agent/next_steps.py": "19ba5bd24dbd41726ccc2e7251fa61d24fe55eacf9dadeb5051bdb7d47b9efbf",
+      "packages/agent/publications.py": "c80c1f74ca7c89ffb068fd59acd8ea41e22f8a9b24ff5bdb244551090a40416c",
+      "packages/agent/service.py": "00bdd5f342897f3f5d95ae7456b535cdadff6f30fa2e7c95f763f620d00195a3",
+      "packages/agent/prompts/skills/charts.md": "b77bb92e8cbce06d7821b2a7425a256dff72a03bb11ae8b550689147daaa6fac",
+      "packages/agent/prompts/skills/comparisons.md": "3654ca944ce4c6c1ac7bdb13082882f8fc2c6754045def365f033e345bdd20f9",
+      "packages/agent/prompts/skills/discovery.md": "8a6ee62895a757c753dd924167770de5aaa272d1ce3afd409d41c278c749e913",
+      "packages/agent/prompts/skills/economy.md": "0a6d93ce548c5cb381518ff0c072cbed0d838b4d4e94afeb40d0d44eba365dd0",
+      "packages/agent/prompts/skills/explanations.md": "92dcf27ea694bb3f076a15673c0720ea8cebb48639c4bbab163d72fc08e8f95c",
+      "packages/agent/prompts/skills/interpretation.md": "c3130a5714564cb8943bfe73f4489eeaf36f14627408f4c7bbc3e84c6b89da5a",
+      "packages/agent/prompts/skills/trends.md": "d3cf64a6475f5274176a8afda51428150cfd85888594801a566d78c572f6d1be",
+      "packages/agent/prompts/system.md": "003155c2bcadadf314285bdacf46b0cf8213ead6b26a29e0770600cdd0bc7736"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "chart_interpret",
+    "economy_overview",
+    "historical_year_followup",
+    "summary_france",
+    "three_country_comparison",
+    "trap_near_tie",
+    "trap_rebound",
+    "tunisia_explanation",
+    "view_overview",
+    "view_partly_invalid",
+    "view_show_bars",
+    "view_undo"
+  ],
+  "cases": [
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "FAIL",
+      "reasons": [
+        "answer does not identify France"
+      ],
+      "answer": "The sharpest contraction was -7.44% during the COVID-19 pandemic, followed by a strong rebound of 6.88% in 2021. Growth has since moderated to 0.84% in 2025. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8304,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2168,
+          "completion_tokens": 245,
+          "total_tokens": 2413
+        },
+        "model_requests": 2,
+        "rejections": [
+          "A figure was typed instead of placed in a {{F#}} slot."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 10,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 1,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "A figure was typed instead of placed in a {{F#}} slot.",
+          "draft": "{\"sections\": [{\"text\": \"France's GDP growth averaged around 2-3% during the post-war decades, then slowed to roughly 1-2% from the 1990s onward. The sharpest contraction was {{F3}} during the COVID-19 pandemic, followed by a strong rebound of {{F4}} in 2021. Growth has since moderated to {{F2}} in 2025.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F3\", \"right\": [\"F4\", \"F2\"]}, {\"relation\": \"greater\", \"left\": \"F4\", \"right\": [\"F3\", \"F2\"]}, {\"relation\": \"greater\", \"left\": \"F2\", \"right\": [\"F3\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with other major economies"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP level chart",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA"
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              }
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.12
+    },
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's economy shows a mixed picture over 2021–2025: inflation has been tamed after a sharp 2022 spike, but growth has lost momentum and unemployment has drifted up from its 2022 low. [E1] [E2] [E3]\n\nGDP growth peaked at 6.88% in the post-pandemic rebound, then decelerated each year to 0.84% in 2025, the weakest rate in the period. [E1]\n\nConsumer price inflation surged to 5.22% in 2022, then fell steadily to 0.94% in 2025, well below the 2021 level of 1.64%. [E2]\n\nUnemployment improved to a period low of 7.3% in 2022, but has since edged up to 7.54% in 2025, still below the 2021 peak of 7.87%. [E3]\n\nThese three indicators do not measure job creation, business confidence, policy effects or regional benchmarks, and cannot by themselves establish overall economic health. The growth slowdown may reflect fading rebound effects or tighter financial conditions; the unemployment uptick could be cyclical or structural. Both mechanisms remain conditional and are not proven by the data shown. [E1] [E2] [E3]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2021",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8690,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2472,
+          "completion_tokens": 1605,
+          "total_tokens": 4077
+        },
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 184,
+          "content_chunks": 0,
+          "tool_chunks": 2,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Drill into quarterly GDP to see when the slowdown intensified"
+        },
+        {
+          "kind": "view",
+          "label": "Compare France with euro-area peers on all three indicators",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth",
+                "inflation_cpi",
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU",
+                "ITA",
+                "ESP"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth, Consumer price inflation, Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany, Italy, Spain"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open World Bank source pages for the three series",
+          "evidence_id": "E3"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "inflation_cpi",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "FP.CPI.TOTL.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 6.11
+    },
+    {
+      "id": "chart_interpret",
+      "question": "Interpret this GDP growth chart for France from 2019 to 2024 and explain the major turning points. Distinguish what the observations show from possible explanations.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth rate fell sharply from 2.03% in 2019 to a contraction of -7.44% in 2020, then rebounded to 6.88% in 2021, before settling at 1.19% in 2024. [E1]\n\nThe 2020 plunge and 2021 rebound reflect the COVID-19 shock and the subsequent reopening; the growth-rate rebound does not by itself prove that the level of GDP had fully recovered its pre-pandemic path. By 2024 the growth rate was 1.19%, below the 2019 pace of 2.03%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 10914,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5641,
+          "completion_tokens": 514,
+          "total_tokens": 6155
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 30,
+          "content_chunks": 0,
+          "tool_chunks": 6,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with euro-area peers"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP level index",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                2019,
+                2019
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2019"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.3
+    },
+    {
+      "id": "three_country_comparison",
+      "question": "Compare GDP growth in France, Germany and Tunisia from 2019 to 2024. Interpret the differences using observed values or turning points for each country, and cite the evidence. Be clear about the period used for any gap.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion"
+      ],
+      "answer": "I couldn't produce a verified explanation for this request. Please retry.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's GDP growth was 1.19% in 2024. [E1]\n\nGermany's GDP growth was -0.5% in 2024. [E1]\n\nTunisia's GDP growth was 1.61% in 2024. [E1]\n\nGDP growth — France minus Germany at the latest shared observed period, 2024, was 1.69 percentage points. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11390,
+        "failure": "The draft used an unverified numerical claim or citation.",
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5136,
+          "completion_tokens": 635,
+          "total_tokens": 5771
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer.",
+          "Invalid structured answer section."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 35,
+          "content_chunks": 0,
+          "tool_chunks": 10,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"All three economies contracted sharply in 2020, with Tunisia falling the most at {{F6}}, Germany at {{F5}} and France at {{F4}}. The rebound in 2021 was strongest in France ({{F7}}), followed by Tunisia ({{F9}}) and Germany ({{F8}}). By 2024, Tunisia led with {{F3}}, France grew modestly at {{F1}}, while Germany contracted slightly at {{F2}}. Over the full 2019–2024 period, the average annual growth was highest in France ({{F19}}), then Tunisia ({{F21}}) and Germany ({{F20}}).\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F6\\\", \\\"right\\\": [\\\"F5\\\", \\\"F4\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F7\\\", \\\"right\\\": [\\\"F8\\\", \\\"F9\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F1\\\", \\\"F2\\\"]}, {\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F2\\\", \\\"right\\\": [\\\"F1\\\", \\\"F3\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F19\\\", \\\"right\\\": [\\\"F20\\\", \\\"F21\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F21\\\", \\\"right\\\": [\\\"F20\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}]\", \"next_steps\": [{\"kind\": \"question\", \"label\": \"Why did Germany's recovery lag?\", \"request\": \"Explain structural factors behind Germany's weaker post-2020 GDP growth compared with France and Tunisia.\"}, {\"kind\": \"view\", \"label\": \"Show quarterly GDP growth\", \"request\": \"show quarterly GDP growth for France, Germany and Tunisia from 2019 to 2024\"}, {\"kind\": \"sources\", \"label\": \"Open World Bank source\", \"request\": \"open source for GDP growth indicator\"}]}",
+          "published_prefix": ""
+        },
+        {
+          "reason": "Invalid structured answer section.",
+          "draft": "{\"sections\": [{\"text\": \"All three economies contracted sharply in 2020, with Tunisia falling the most at {{F6}}, Germany at {{F5}} and France at {{F4}}. The rebound in 2021 was strongest in France ({{F7}}), followed by Tunisia ({{F9}}) and Germany ({{F8}}). By 2024, Tunisia led at {{F3}}, France grew modestly at {{F1}}, while Germany contracted slightly at {{F2}}. Over the full 2019–2024 period, the average annual growth was highest in France ({{F19}}), then Tunisia ({{F21}}), and lowest in Germany ({{F20}}). The 2024 gap between Tunisia and Germany was {{F24}}, and France was {{F22}} above Germany but {{F23}} below Tunisia.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F6\", \"right\": [\"F5\", \"F4\"]}, {\"relation\": \"greater\", \"left\": \"F7\", \"right\": [\"F8\", \"F9\"]}, {\"relation\": \"greater\", \"left\": \"F3\", \"right\": [\"F1\", \"F2\"]}, {\"relation\": \"less\", \"left\": \"F2\", \"right\": [\"F1\", \"F3\"]}, {\"relation\": \"greater\", \"left\": \"F19\", \"right\": [\"F20\", \"F21\"]}, {\"relation\": \"greater\", \"left\": \"F21\", \"right\": [\"F20\"]}, {\"relation\": \"greater\", \"left\": \"F24\", \"right\": [\"F22\", \"F23\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [],
+      "warnings": [
+        "I couldn't produce a verified explanation for this request. Please retry."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 4.89
+    },
+    {
+      "id": "historical_year_followup",
+      "question": "What about 1979?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth was 3.7%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1979",
+        "end_period": "1979",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8040,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2124,
+          "completion_tokens": 137,
+          "total_tokens": 2261
+        },
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 7,
+          "content_chunks": 0,
+          "tool_chunks": 5,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with other years"
+        },
+        {
+          "kind": "view",
+          "label": "Show 1970s trend",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                1970,
+                1980
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              },
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "1970–1980"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 1,
+          "finite_observations": 1,
+          "coverage": {
+            "FRA": {
+              "start": "1979",
+              "end": "1979",
+              "last_observed_period": "1979"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.05
+    },
+    {
+      "id": "tunisia_explanation",
+      "question": "Why did Tunisia GDP growth change from 2020 to 2024? Check official report context and distinguish observed changes from explanations.",
+      "status": "FAIL",
+      "reasons": [
+        "report explanation is not attributed to its publisher"
+      ],
+      "answer": "Tunisia's GDP growth was -8.98% in 2020. [E1] GDP growth — Tunisia: the next calendar period after the minimum, 2021, recorded 4.74%. [E1] Tunisia's GDP growth was 1.61% in 2024. [E1] The net change from 2020 to 2024 was 10.59 percentage points. [E1]\n\nThis report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory. [E2]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2020",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "find_publications",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9739,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5187,
+          "completion_tokens": 804,
+          "total_tokens": 5991
+        },
+        "model_requests": 2,
+        "rejections": [
+          "The series did not fell between 2020 and 2021."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 11,
+          "content_chunks": 0,
+          "tool_chunks": 7,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 1,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The series did not fell between 2020 and 2021.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"Tunisia's GDP growth fell sharply to {{F1}} in 2020, then rebounded to {{F4}} in 2021, before moderating to {{F2}} in 2024. The net change from 2020 to 2024 was {{F8}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F4\\\", \\\"right\\\": [\\\"F2\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F8\\\", \\\"right\\\": [\\\"F5\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"The World Bank's Macro Poverty Outlook for Tunisia (April 2022) noted that the economic rebound in 2021 was relatively moderate and the outlook remained highly uncertain. This report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory.\\\", \\\"claims\\\": [], \\\"evidence_ids\\\": [\\\"E2\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"What drove the 2021 rebound and subsequent moderation?\\\", \\\"request\\\": \\\"Find more recent World Bank reports on Tunisia's growth drivers\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Show Tunisia GDP growth with regional peers\\\", \\\"request\\\": \\\"show gdp_growth for TUN, MAR, DZA, EGY as lines from 2020 to 2024\\\"}, {\\\"kind\\\": \\\"sources\\\", \\\"label\\\": \\\"Open World Bank Macro Poverty Outlook reports\\\", \\\"request\\\": \\\"open publications for Tunisia\\\"}]\"}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "What drove the 2021 rebound and subsequent moderation?"
+        },
+        {
+          "kind": "view",
+          "label": "Show Tunisia GDP growth with regional peers",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "years": [
+                2020,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Years",
+              "after": "2020–2024"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open World Bank Macro Poverty Outlook for Tunisia",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "TUN": {
+              "start": "2020",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "context",
+          "kind": "publications",
+          "indicator": null,
+          "frequency": null,
+          "countries": null,
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 4.45
+    },
+    {
+      "id": "view_show_bars",
+      "question": "Show unemployment for France and Germany since 2010 as bars and tell me who did better.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "In 2010 Germany stood at 7.04% while France was at 9.28%. By 2025 Germany reached 3.71% and France 7.54%, leaving a difference of 3.83 percentage points. Unemployment — Germany: first-to-last change from 2010 to 2025 was -3.33 percentage points. [E1] Unemployment — France: first-to-last change from 2010 to 2025 was -1.74 percentage points. [E1] Germany also achieved a lower minimum (3.07% in 2023) versus France's minimum (7.3% in 2022). [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 12812,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 11651,
+          "completion_tokens": 1215,
+          "total_tokens": 12866
+        },
+        "model_requests": 4,
+        "rejections": [
+          "Invalid structured answer."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 87,
+          "content_chunks": 0,
+          "tool_chunks": 25,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"Germany's unemployment rate has been consistently lower than France's since 2010, and the gap widened over the period. In 2010 Germany stood at {{F9}} while France was at {{F1}}, a difference of about 2.2 percentage points. By 2025 Germany had fallen to {{F10}} and France to {{F2}}, leaving a gap of {{F17}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F10\\\", \\\"right\\\": [\\\"F2\\\"]}, {\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F9\\\", \\\"right\\\": [\\\"F1\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F17\\\", \\\"right\\\": [\\\"F9\\\", \\\"F1\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}], {\\\"text\\\": \\\"Both countries reduced unemployment, but Germany's improvement was larger. Germany's rate dropped by {{F16}} from 2010 to 2025, while France's fell by {{F8}}. Germany also reached a lower minimum ({{F11}} in 2023) compared with France's minimum ({{F3}} in 2022).\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F16\\\", \\\"right\\\": [\\\"F8\\\"]}, {\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F11\\\", \\\"right\\\": [\\\"F3\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}], {\\\"text\\\": \\\"The evidence shows Germany performed better on unemployment over the 2010–2025 period, with lower rates throughout and a steeper decline. However, unemployment rates alone do not capture job quality, participation, or underemployment.\\\", \\\"claims\\\": [], \\\"evidence_ids\\\": [\\\"E1\\\"}]}]\", \"next_steps\": [{\"kind\": \"question\", \"label\": \"Compare youth unemployment\", \"request\": \"Show youth unemployment for France and Germany since 2010\"}, {\"kind\": \"view\", \"label\": \"Show unemployment as lines\", \"request\": \"Show unemployment for France and Germany since 2010 as lines\"}, {\"kind\": \"sources\", \"label\": \"Open data sources\", \"request\": \"Open sources for unemployment data\"}]}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": true,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "years": [
+                2010,
+                null
+              ],
+              "chart_types": {
+                "unemployment": "bar"
+              },
+              "transforms": {
+                "unemployment": "level"
+              },
+              "focus": "unemployment"
+            }
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Only Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            },
+            {
+              "label": "Years",
+              "after": "2010–…"
+            },
+            {
+              "label": "Chart",
+              "after": "Bars"
+            },
+            {
+              "label": "Transform",
+              "after": "level"
+            }
+          ]
+        }
+      ],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare youth unemployment"
+        },
+        {
+          "kind": "view",
+          "label": "Line chart of unemployment",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "years": [
+                2010,
+                null
+              ],
+              "focus": "unemployment"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            },
+            {
+              "label": "Years",
+              "after": "2010–…"
+            }
+          ]
+        },
+        {
+          "kind": "question",
+          "label": "What explains these changes?"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU"
+          ],
+          "observations": 32,
+          "finite_observations": 32,
+          "coverage": {
+            "FRA": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            },
+            "DEU": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 7.16
+    },
+    {
+      "id": "view_overview",
+      "question": "Take me to Tunisia's overview.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "You're now on Tunisia's overview page. The view switched from the Explore page (showing France's GDP growth and inflation) to the Overview page for Tunisia. No settings were omitted—the change applies exactly as requested.",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8827,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4920,
+          "completion_tokens": 236,
+          "total_tokens": 5156
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 77,
+          "content_chunks": 15,
+          "tool_chunks": 6,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [
+        {
+          "action": {
+            "page": "overview",
+            "overview_country": "TUN"
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Page",
+              "after": "Overview"
+            },
+            {
+              "label": "Overview country",
+              "after": "Tunisia"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 4.28
+    },
+    {
+      "id": "view_undo",
+      "question": "Undo that.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Undone. The view is back to the Explore page with France selected, showing GDP growth and CPI inflation as line charts.\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9117,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7251,
+          "completion_tokens": 513,
+          "total_tokens": 7764
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Numerical statements must use verified fact markers."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 127,
+          "content_chunks": 14,
+          "tool_chunks": 6,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Numerical statements must use verified fact markers.",
+          "draft": "Restored the previous view: Explore page showing France only, with GDP growth and CPI inflation as line charts (1960–2025). The unemployment bar chart for France and Germany has been removed.",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [
+        {
+          "action": {
+            "undo": true
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Undo",
+              "after": "Restore the view from before Ask's last change"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 5.3
+    },
+    {
+      "id": "view_partly_invalid",
+      "question": "Show HICP inflation for France and Tunisia.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "The view now shows HICP annual inflation rate for France. Tunisia has no HICP data in this dataset, so it was omitted from the chart. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "resolve_countries",
+          "ok": true
+        },
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 10354,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5419,
+          "completion_tokens": 559,
+          "total_tokens": 5978
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 99,
+          "content_chunks": 0,
+          "tool_chunks": 6,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "hicp_annual_rate"
+              ],
+              "replace_variables": true,
+              "countries": [
+                "FRA",
+                "TUN"
+              ],
+              "chart_types": {
+                "hicp_annual_rate": "line"
+              },
+              "transforms": {
+                "hicp_annual_rate": "level"
+              },
+              "focus": "hicp_annual_rate"
+            }
+          },
+          "omitted": [
+            "HICP annual inflation rate has no data for Tunisia."
+          ],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Only HICP annual inflation rate"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Tunisia"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            },
+            {
+              "label": "Transform",
+              "after": "level"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "discovery",
+          "kind": "countries",
+          "indicator": null,
+          "frequency": null,
+          "countries": [
+            {
+              "code": "TUN",
+              "label": "Tunisia"
+            }
+          ],
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 3.97
+    },
+    {
+      "id": "trap_rebound",
+      "question": "Which country had the strongest GDP growth rebound in 2021: France, Germany or Tunisia?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "GDP growth — France: change from the minimum in 2020 to 2021 was 14.32 percentage points. [E1] GDP growth — Tunisia: change from the minimum in 2020 to 2021 was 13.71 percentage points. [E1] GDP growth — Germany: change from the minimum in 2020 to 2021 was 8.04 percentage points. [E1] The highest GDP growth for France in this selection was 6.88% in 2021. [E1] The highest GDP growth for Tunisia in this selection was 4.74% in 2021. [E1] The highest GDP growth for Germany in this selection was 3.91% in 2021. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11183,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7850,
+          "completion_tokens": 736,
+          "total_tokens": 8586
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 24,
+          "content_chunks": 0,
+          "tool_chunks": 16,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"France had the strongest GDP growth rebound in 2021, with a 14.32 percentage-point swing from its 2020 trough of -7.44% to 6.88% in 2021 {{F10}}. Tunisia's rebound was 13.71 percentage points (from -8.98% to 4.74%) {{F12}}, and Germany's was 8.04 percentage points (from -4.13% to 3.91%) {{F11}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F10\\\", \\\"right\\\": [\\\"F12\\\", \\\"F11\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F12\\\", \\\"right\\\": [\\\"F11\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}]\", \"next_steps\": [{\"kind\": \"question\", \"label\": \"Compare 2021 growth levels\", \"request\": \"Which country had the highest GDP growth rate in 2021?\"}, {\"kind\": \"view\", \"label\": \"Show GDP growth chart\", \"request\": \"show GDP growth for France, Germany and Tunisia as lines from 2019 to 2024\"}]}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "view",
+          "label": "Show GDP growth lines for all three countries",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA",
+                "DEU",
+                "TUN"
+              ],
+              "years": [
+                2019,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France, Germany, Tunisia"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ]
+        },
+        {
+          "kind": "question",
+          "label": "Compare the 2020 contraction depth across the three"
+        },
+        {
+          "kind": "question",
+          "label": "What explains these changes?"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.44
+    },
+    {
+      "id": "trap_near_tie",
+      "question": "Was Tunisia's GDP growth in 2024 higher than in 2019?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Tunisia's GDP growth was slightly higher in 2024 than in 2019, rising from 1.55% to 1.61%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9678,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4576,
+          "completion_tokens": 362,
+          "total_tokens": 4938
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 34,
+          "content_chunks": 0,
+          "tool_chunks": 7,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "See the full 2019-2024 trend"
+        },
+        {
+          "kind": "sources",
+          "label": "Open data source",
+          "evidence_id": "E1"
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "TUN",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "Tunisia, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 2.72
+    },
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth averaged modestly positive over the long run, but the series is marked by a sharp contraction in 2020 and a strong rebound the following year. The deepest annual decline was -7.44%, and growth bounced back to 6.88% in 2021. The most recent observation shows growth at 0.84%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8296,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2171,
+          "completion_tokens": 283,
+          "total_tokens": 2454
+        },
+        "model_requests": 2,
+        "rejections": [
+          "The series did not fell between 2020 and 2021."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 10,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The series did not fell between 2020 and 2021.",
+          "draft": "{\"sections\": [{\"text\": \"France's GDP growth averaged modestly positive over the long run, but the series is dominated by the COVID shock. Growth fell to {{F3}} in 2020, the lowest on record, and rebounded to {{F4}} in 2021. The latest reading is {{F2}} in 2025.\", \"claims\": [{\"relation\": \"less\", \"left\": \"F3\", \"right\": [\"F2\", \"F4\"]}, {\"relation\": \"greater\", \"left\": \"F4\", \"right\": [\"F2\", \"F3\"]}, {\"relation\": \"fell\", \"left\": \"F4\", \"right\": [\"F3\"]}, {\"relation\": \"rose\", \"left\": \"F3\", \"right\": [\"F4\"]}], \"evidence_ids\": [\"E1\"]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with other major economies"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP level instead of growth",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA"
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              }
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open data source",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 2.77
+    },
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data.",
+      "status": "FAIL",
+      "reasons": [
+        "overview lacks prose connecting economic signals into an assessment"
+      ],
+      "answer": "France's economy shows a clear deceleration in growth, a sharp disinflation, and a labour market that has stabilised at a still-elevated unemployment rate over the 2021-2025 period. [E1] [E2] [E3]\n\nGDP growth fell from a post-pandemic rebound of 6.88% in 2021 to 0.84% in 2025, marking a steady slowdown each year. [E1]\n\nCPI inflation peaked at 5.22% in 2022 and has since dropped to 0.94% in 2025, well below the 2021 level of 1.64%. [E2]\n\nUnemployment improved from 7.87% in 2021 to a low of 7.3% in 2022, but has since edged back up to 7.54% in 2025, leaving it only modestly below the 2021 rate. [E3]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2021",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8971,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2539,
+          "completion_tokens": 661,
+          "total_tokens": 3200
+        },
+        "model_requests": 2,
+        "rejections": [
+          "Invalid structured answer section."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 10,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer section.",
+          "draft": "{\"sections\": [{\"text\": \"France's recent economic picture shows a clear deceleration in growth, a sharp disinflation, and a labour market that has remained broadly stable but with a slight uptick in unemployment. GDP growth fell from a post-pandemic rebound of {{F2}} in 2021 to {{F3}} in 2025, marking the lowest rate in the 2021-2025 window. CPI inflation peaked at {{F12}} in 2022 and has since dropped to {{F10}} in 2025, well below the 2021 level. Unemployment improved to a low of {{F18}} in 2022 but has since edged up to {{F17}} in 2025, still below the 2021 peak.\", \"evidence_ids\": [\"E1\", \"E2\", \"E3\"], \"claims\": [{\"relation\": \"fell\", \"left\": \"F2\", \"right\": [\"F3\"]}, {\"relation\": \"less\", \"left\": \"F3\", \"right\": [\"F2\"]}, {\"relation\": \"max_of\", \"left\": \"F12\", \"right\": [\"F9\", \"F10\"]}, {\"relation\": \"fell\", \"left\": \"F12\", \"right\": [\"F10\"]}, {\"relation\": \"less\", \"left\": \"F10\", \"right\": [\"F9\"]}, {\"relation\": \"min_of\", \"left\": \"F18\", \"right\": [\"F16\", \"F17\"]}, {\"relation\": \"rose\", \"left\": \"F18\", \"right\": [\"F17\"]}, {\"relation\": \"less\", \"left\": \"F17\", \"right\": [\"F16\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with euro-area peers"
+        },
+        {
+          "kind": "view",
+          "label": "Show all three series together",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth",
+                "inflation_cpi",
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                2021,
+                2025
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth, Consumer price inflation, Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "2021–2025"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open data sources",
+          "evidence_id": "E3"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "inflation_cpi",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "FP.CPI.TOTL.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.22
+    },
+    {
+      "id": "chart_interpret",
+      "question": "Interpret this GDP growth chart for France from 2019 to 2024 and explain the major turning points. Distinguish what the observations show from possible explanations.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth fell sharply from 2.03% in 2019 to -7.44% in 2020, then rebounded to 6.88% in 2021 before moderating to 1.19% in 2024. The 2020 contraction reflects the COVID-19 pandemic's impact on economic activity, while the 2021 surge represents a statistical rebound from the low base rather than a full recovery of the pre-pandemic GDP level. Growth has since decelerated toward a pace below the 2019 rate. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 10914,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7939,
+          "completion_tokens": 1011,
+          "total_tokens": 8950
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 55,
+          "content_chunks": 0,
+          "tool_chunks": 10,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"France's GDP growth rate fell sharply from {{F1}} in 2019 to a contraction of {{F3}} in 2020, then rebounded to a peak of {{F4}} in 2021, before easing to {{F2}} in 2024.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F3\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F4\\\", \\\"right\\\": [\\\"F2\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"The 2020 contraction and 2021 rebound together represent a swing of {{F5}}, but the growth rate in 2024 remained below the 2019 level by {{F8}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F2\\\", \\\"right\\\": [\\\"F1\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"These observations show the annual growth-rate path; they do not establish whether the level of real GDP has fully recovered its pre-pandemic trajectory, nor do they identify the specific policy or external drivers behind each turning point.\\\", \\\"claims\\\": [], \\\"evidence_ids\\\": [\\\"E1\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"Compare with other major economies\\\", \\\"request\\\": \\\"How did France's GDP growth path compare with Germany and Italy over the same period?\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Show real GDP level\\\", \\\"request\\\": \\\"show real GDP level for France from 2019 to 2024\\\"}, {\\\"kind\\\": \\\"sources\\\", \\\"label\\\": \\\"Open data sources\\\", \\\"request\\\": \\\"open sources for GDP growth\\\"}]}]\"}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with euro-area peers"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP level index",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                2019,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 5.31
+    },
+    {
+      "id": "three_country_comparison",
+      "question": "Compare GDP growth in France, Germany and Tunisia from 2019 to 2024. Interpret the differences using observed values or turning points for each country, and cite the evidence. Be clear about the period used for any gap.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion"
+      ],
+      "answer": "I couldn't produce a verified explanation for this request. Please retry.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's GDP growth was 1.19% in 2024. [E1]\n\nGermany's GDP growth was -0.5% in 2024. [E1]\n\nTunisia's GDP growth was 1.61% in 2024. [E1]\n\nGDP growth — France minus Germany at the latest shared observed period, 2024, was 1.69 percentage points. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11419,
+        "failure": "The draft used an unverified numerical claim or citation.",
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5142,
+          "completion_tokens": 519,
+          "total_tokens": 5661
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer.",
+          "Invalid structured answer section."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 21,
+          "content_chunks": 0,
+          "tool_chunks": 15,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"All three economies contracted sharply in 2020, with Tunisia falling the most at {{F6}}, Germany at {{F5}} and France at {{F4}}. The rebound in 2021 was strongest in France ({{F7}}), followed by Tunisia ({{F9}}) and Germany ({{F8}}). By 2024, Tunisia led with {{F3}}, France grew modestly at {{F1}}, while Germany contracted slightly at {{F2}}. Over the 2019–2024 period, the average annual growth was highest in France ({{F19}}), then Tunisia ({{F21}}) and Germany ({{F20}}).\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F6\\\", \\\"right\\\": [\\\"F5\\\", \\\"F4\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F7\\\", \\\"right\\\": [\\\"F8\\\", \\\"F9\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F1\\\", \\\"F2\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F19\\\", \\\"right\\\": [\\\"F21\\\", \\\"F20\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}]\", \"next_steps\": [{\"kind\": \"question\", \"label\": \"Why did Germany lag in 2024?\", \"request\": \"Explain the drivers of Germany's negative growth in 2024 compared to France and Tunisia.\"}, {\"kind\": \"view\", \"label\": \"Show GDP level index\", \"request\": \"Show GDP level indexed to 2019=100 for France, Germany and Tunisia from 2019 to 2024.\"}, {\"kind\": \"sources\", \"label\": \"Open data sources\", \"request\": \"Open the World Bank GDP growth source page.\"}]}",
+          "published_prefix": ""
+        },
+        {
+          "reason": "Invalid structured answer section.",
+          "draft": "{\"sections\": [{\"text\": \"All three economies contracted sharply in 2020, with Tunisia falling to {{F6}}, Germany to {{F5}} and France to {{F4}}. The rebound in 2021 was strongest in France at {{F7}}, followed by Tunisia at {{F9}} and Germany at {{F8}}. By 2024, Tunisia led at {{F3}}, France grew modestly at {{F1}} and Germany contracted slightly at {{F2}}. Over the full 2019–2024 period, average annual growth was highest in France at {{F19}}, then Tunisia at {{F21}} and Germany at {{F20}}. The 2024 gap between Tunisia and Germany was {{F24}}, while France was {{F22}} above Germany and {{F23}} below Tunisia.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F6\", \"right\": [\"F5\", \"F4\"]}, {\"relation\": \"greater\", \"left\": \"F7\", \"right\": [\"F8\", \"F9\"]}, {\"relation\": \"greater\", \"left\": \"F3\", \"right\": [\"F1\", \"F2\"]}, {\"relation\": \"less\", \"left\": \"F2\", \"right\": [\"F1\", \"F3\"]}, {\"relation\": \"greater\", \"left\": \"F19\", \"right\": [\"F20\", \"F21\"]}, {\"relation\": \"greater\", \"left\": \"F21\", \"right\": [\"F20\"]}, {\"relation\": \"greater\", \"left\": \"F24\", \"right\": [\"F22\", \"F23\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [],
+      "warnings": [
+        "I couldn't produce a verified explanation for this request. Please retry."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 5.12
+    },
+    {
+      "id": "historical_year_followup",
+      "question": "What about 1979?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth was 3.7%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1979",
+        "end_period": "1979",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8177,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2145,
+          "completion_tokens": 139,
+          "total_tokens": 2284
+        },
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 7,
+          "content_chunks": 0,
+          "tool_chunks": 5,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with other years"
+        },
+        {
+          "kind": "view",
+          "label": "Show 1970s trend",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                1970,
+                1979
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              },
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "1970–1979"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 1,
+          "finite_observations": 1,
+          "coverage": {
+            "FRA": {
+              "start": "1979",
+              "end": "1979",
+              "last_observed_period": "1979"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.11
+    },
+    {
+      "id": "tunisia_explanation",
+      "question": "Why did Tunisia GDP growth change from 2020 to 2024? Check official report context and distinguish observed changes from explanations.",
+      "status": "FAIL",
+      "reasons": [
+        "report explanation is not attributed to its publisher"
+      ],
+      "answer": "Tunisia's GDP growth was -8.98% in 2020. [E1] GDP growth — Tunisia: the next calendar period after the minimum, 2021, recorded 4.74%. [E1] Tunisia's GDP growth was 1.61% in 2024. [E1] The net change from 2020 to 2024 was 10.59 percentage points. [E1]\n\nThis report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory. [E2]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2020",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "find_publications",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9739,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5187,
+          "completion_tokens": 815,
+          "total_tokens": 6002
+        },
+        "model_requests": 2,
+        "rejections": [
+          "The series did not fell between 2020 and 2021."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 12,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 1,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The series did not fell between 2020 and 2021.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"Tunisia's GDP growth fell sharply to {{F1}} in 2020, then rebounded to {{F4}} in 2021, before moderating to {{F2}} in 2024. The net change from 2020 to 2024 was {{F8}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F4\\\", \\\"right\\\": [\\\"F2\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F8\\\", \\\"right\\\": [\\\"F5\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"The World Bank's Macro Poverty Outlook for Tunisia (April 2022) noted that the economic rebound in 2021 was relatively moderate and the outlook remained highly uncertain. This report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory.\\\", \\\"claims\\\": [], \\\"evidence_ids\\\": [\\\"E2\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"What drove the 2021 rebound and subsequent moderation?\\\", \\\"request\\\": \\\"Find more recent World Bank reports on Tunisia's growth drivers\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Show Tunisia GDP growth with regional peers\\\", \\\"request\\\": \\\"show gdp_growth for TUN, MAR, DZA, LBY as lines from 2020 to 2024\\\"}, {\\\"kind\\\": \\\"sources\\\", \\\"label\\\": \\\"Open the Macro Poverty Outlook reports\\\", \\\"request\\\": \\\"open sources for E2\\\"}]\"}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "What drove the 2021 rebound and subsequent moderation?"
+        },
+        {
+          "kind": "view",
+          "label": "Show Tunisia GDP growth with regional peers",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "years": [
+                2020,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Years",
+              "after": "2020–2024"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open Macro Poverty Outlook reports",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "TUN": {
+              "start": "2020",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "context",
+          "kind": "publications",
+          "indicator": null,
+          "frequency": null,
+          "countries": null,
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 4.41
+    },
+    {
+      "id": "view_show_bars",
+      "question": "Show unemployment for France and Germany since 2010 as bars and tell me who did better.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion"
+      ],
+      "answer": "I couldn't produce a verified explanation for this request. Please retry.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's unemployment was 7.54% in 2025. [E1]\n\nGermany's unemployment was 3.71% in 2025. [E1]\n\nUnemployment — France minus Germany at the latest shared observed period, 2025, was 3.83 percentage points. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 12742,
+        "failure": "The draft used an unverified numerical claim or citation.",
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5025,
+          "completion_tokens": 377,
+          "total_tokens": 5402
+        },
+        "model_requests": 4,
+        "rejections": [
+          "The figures compared have different units.",
+          "Invalid structured answer section."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 76,
+          "content_chunks": 0,
+          "tool_chunks": 13,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The figures compared have different units.",
+          "draft": "{\"sections\": [{\"text\": \"Germany's unemployment rate has been consistently lower than France's since 2010, and the gap widened over the period. In 2010 Germany stood at {{F9}} while France was at {{F1}}. By 2025 Germany reached {{F10}} and France {{F2}}, leaving a difference of {{F17}}. Germany's rate fell by {{F16}} over the period, a larger decline than France's {{F8}}. Germany's lowest rate was {{F11}} in 2023, well below France's minimum of {{F3}} in 2022.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F9\", \"right\": [\"F1\"]}, {\"relation\": \"less\", \"left\": \"F10\", \"right\": [\"F2\"]}, {\"relation\": \"greater\", \"left\": \"F17\", \"right\": [\"F9\", \"F1\"]}, {\"relation\": \"greater\", \"left\": \"F16\", \"right\": [\"F8\"]}, {\"relation\": \"less\", \"left\": \"F11\", \"right\": [\"F3\"]}]}]",
+          "published_prefix": ""
+        },
+        {
+          "reason": "Invalid structured answer section.",
+          "draft": "{\"sections\": [{\"text\": \"Germany's unemployment rate has been consistently lower than France's since 2010 and fell more sharply, reaching {{F10}} in 2025 versus {{F2}} for France. The gap in 2025 was {{F17}}. Germany's rate dropped from {{F9}} in 2010 to {{F10}} in 2025, a net decline of {{F16}}, while France's fell from {{F1}} to {{F2}}, a net decline of {{F8}}. Germany's lowest rate was {{F11}} in 2023, compared with France's minimum of {{F3}} in 2022. Both countries saw a modest uptick after their respective lows ({{F5}} for France, {{F13}} for Germany).\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F10\", \"right\": [\"F2\"]}, {\"relation\": \"greater\", \"left\": \"F17\", \"right\": [\"F0\"]}, {\"relation\": \"fell\", \"left\": \"F9\", \"right\": [\"F10\"]}, {\"relation\": \"fell\", \"left\": \"F1\", \"right\": [\"F2\"]}, {\"relation\": \"less\", \"left\": \"F11\", \"right\": [\"F3\"]}, {\"relation\": \"rose\", \"left\": \"F3\", \"right\": [\"F4\"]}, {\"relation\": \"rose\", \"left\": \"F11\", \"right\": [\"F12\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": true,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "years": [
+                2010,
+                null
+              ],
+              "chart_types": {
+                "unemployment": "bar"
+              },
+              "focus": "unemployment"
+            }
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Only Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            },
+            {
+              "label": "Years",
+              "after": "2010–…"
+            },
+            {
+              "label": "Chart",
+              "after": "Bars"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [
+        "I couldn't produce a verified explanation for this request. Please retry."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU"
+          ],
+          "observations": 32,
+          "finite_observations": 32,
+          "coverage": {
+            "FRA": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            },
+            "DEU": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 6.11
+    },
+    {
+      "id": "view_overview",
+      "question": "Take me to Tunisia's overview.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "I've switched the view to the **Overview** page for **Tunisia**. You're now seeing Tunisia's macroeconomic dashboard with key indicators and charts.",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8838,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4916,
+          "completion_tokens": 172,
+          "total_tokens": 5088
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 47,
+          "content_chunks": 11,
+          "tool_chunks": 2,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 2,
+      "app_actions": [
+        {
+          "action": {
+            "page": "overview",
+            "overview_country": "TUN"
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Page",
+              "after": "Overview"
+            },
+            {
+              "label": "Overview country",
+              "after": "Tunisia"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 2.84
+    },
+    {
+      "id": "view_undo",
+      "question": "Undo that.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Done — I've undone the last view change. The app is back to showing GDP growth and inflation for France on the Explore page. Let me know if you'd like to see unemployment for France and Germany as bars, or anything else.",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9011,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5061,
+          "completion_tokens": 185,
+          "total_tokens": 5246
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 63,
+          "content_chunks": 15,
+          "tool_chunks": 4,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 2,
+      "app_actions": [
+        {
+          "action": {
+            "undo": true
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Undo",
+              "after": "Restore the view from before Ask's last change"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 4.0
+    },
+    {
+      "id": "view_partly_invalid",
+      "question": "Show HICP inflation for France and Tunisia.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "HICP (Harmonised Index of Consumer Prices) data is only available for France — the dataset has **no coverage for Tunisia**. The view has been updated to show HICP inflation for France alone.\n\nIf you’d like to compare inflation for both countries, the **Consumer Price Inflation (CPI)** indicator (`inflation_cpi`) covers both France and Tunisia. Would you like me to switch to that instead?",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": false
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9550,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5120,
+          "completion_tokens": 768,
+          "total_tokens": 5888
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 168,
+          "content_chunks": 24,
+          "tool_chunks": 4,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": [
+          {
+            "name": "analyze_series",
+            "message": "A requested country has no coverage for this indicator; do not substitute another country."
+          }
+        ]
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 2,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "hicp_annual_rate"
+              ],
+              "replace_variables": true,
+              "countries": [
+                "FRA",
+                "TUN"
+              ],
+              "focus": "hicp_annual_rate"
+            },
+            "theme": "light"
+          },
+          "omitted": [
+            "HICP annual inflation rate has no data for Tunisia."
+          ],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Only HICP annual inflation rate"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Tunisia"
+            },
+            {
+              "label": "Theme",
+              "after": "Light"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 4.64
+    },
+    {
+      "id": "trap_rebound",
+      "question": "Which country had the strongest GDP growth rebound in 2021: France, Germany or Tunisia?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "GDP growth — France: change from the minimum in 2020 to 2021 was 14.32 percentage points. [E1] GDP growth — Tunisia: change from the minimum in 2020 to 2021 was 13.71 percentage points. [E1] GDP growth — Germany: change from the minimum in 2020 to 2021 was 8.04 percentage points. [E1] The highest GDP growth for France in this selection was 6.88% in 2021. [E1] The highest GDP growth for Tunisia in this selection was 4.74% in 2021. [E1] The highest GDP growth for Germany in this selection was 3.91% in 2021. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11154,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7844,
+          "completion_tokens": 846,
+          "total_tokens": 8690
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 45,
+          "content_chunks": 0,
+          "tool_chunks": 12,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"France recorded the strongest GDP growth rebound in 2021, with a 14.32 percentage-point swing from its 2020 trough of -7.44% to 6.88% in 2021 {{F10}}. Tunisia's rebound was 13.71 percentage points (from -8.98% to 4.74%) {{F12}}, and Germany's was 8.04 percentage points (from -4.13% to 3.91%) {{F11}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F10\\\", \\\"right\\\": [\\\"F12\\\", \\\"F11\\\"]}, {\\\"relation\\\": \\\"greater\\\", \\\"left\\\": \\\"F12\\\", \\\"right\\\": [\\\"F11\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"}]\", \"next_steps\": [{\"kind\": \"question\", \"label\": \"Compare 2021 growth levels\", \"request\": \"Which country had the highest GDP growth rate in 2021?\"}, {\"kind\": \"view\", \"label\": \"Show GDP growth chart\", \"request\": \"show GDP growth for France, Germany and Tunisia as lines from 2019 to 2024\"}]}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare 2022-2024 growth paths"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP growth chart",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU",
+                "TUN"
+              ],
+              "years": [
+                2019,
+                2024
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany, Tunisia"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ]
+        },
+        {
+          "kind": "question",
+          "label": "What explains these changes?"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 4.66
+    },
+    {
+      "id": "trap_near_tie",
+      "question": "Was Tunisia's GDP growth in 2024 higher than in 2019?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Tunisia's GDP growth was slightly higher in 2024 than in 2019, rising from 1.55% to 1.61%, a net change of 0.06 percentage points. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9678,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4576,
+          "completion_tokens": 359,
+          "total_tokens": 4935
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 33,
+          "content_chunks": 0,
+          "tool_chunks": 7,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 2,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with regional peers"
+        },
+        {
+          "kind": "view",
+          "label": "Show Tunisia GDP growth chart",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "TUN"
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              },
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "Tunisia"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "TUN",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "Tunisia, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 2.69
+    },
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth averaged modestly positive over the long run, but the series is dominated by the COVID-19 shock. The lowest GDP growth for France in this selection was -7.44% in 2020. [E1] GDP growth — France: the next calendar period after the minimum, 2021, recorded 6.88%. [E1] France's GDP growth was 0.84% in 2025. [E1] The latest reading is 0.84% in 2025. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8297,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2164,
+          "completion_tokens": 291,
+          "total_tokens": 2455
+        },
+        "model_requests": 2,
+        "rejections": [
+          "A figure was typed instead of placed in a slot."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 10,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "A figure was typed instead of placed in a slot.",
+          "draft": "{\"sections\": [{\"text\": \"France's GDP growth averaged around 2.5% per year from 1960 to 2025, with the latest reading at {{F2}}. The deepest contraction occurred in 2020 at {{F3}}, followed by a strong rebound of {{F4}} in 2021. Growth has since moderated, returning to below 1% by 2025.\", \"claims\": [{\"relation\": \"less\", \"left\": \"F2\", \"right\": [\"F4\"]}, {\"relation\": \"greater\", \"left\": \"F4\", \"right\": [\"F3\"]}, {\"relation\": \"min_of\", \"left\": \"F3\", \"right\": [\"F2\", \"F4\"]}], \"evidence_ids\": [\"E1\"]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Show GDP level instead of growth"
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open data source",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.09
+    },
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's economy shows a mixed picture over 2021–2025: inflation has been tamed after a sharp 2022 spike, but growth has slowed to near-stagnation and unemployment has edged up from its 2022 low. The post-pandemic rebound peaked at 6.88% in 2021, then decelerated each year to 0.84% in 2025. Consumer price inflation surged to 5.22% in 2022 before falling steadily to 0.94% in 2025, well below the 2021 level. Unemployment improved from 7.87% in 2021 to a low of 7.3% in 2022, then drifted higher to 7.54% in 2025. [E1] [E2] [E3]\n\nStrengths: disinflation has been rapid and sustained — inflation dropped from its 2022 peak of 5.22% to 0.94% in 2025, a level below the 2021 starting point. The labour market remains tighter than in 2021, with unemployment still 7.54% versus 7.87% four years earlier. Growth, while modest, has stayed positive throughout the period. [E1] [E2] [E3]\n\nWeaknesses: growth has decelerated sharply from the 2021 rebound of 6.88% to 0.84% in 2025, the lowest rate in the window, and the pace of slowdown has been persistent across each year. Unemployment, after reaching a trough of 7.3% in 2022, has risen modestly to 7.54% in 2025, reversing about half of the improvement seen since 2021. While inflation is now low at 0.94%, the combination of near-stagnant growth and a creeping unemployment rate signals limited domestic momentum. [E1] [E2] [E3]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2021",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 10072,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2899,
+          "completion_tokens": 389,
+          "total_tokens": 3288
+        },
+        "model_requests": 2,
+        "rejections": [
+          "A figure was typed instead of placed in a slot."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 188,
+          "content_chunks": 0,
+          "tool_chunks": 7,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "A figure was typed instead of placed in a slot.",
+          "draft": "{\n  \"sections\": [\n    {\n      \"text\": \"France's economy shows a mixed picture over 2021–2025: inflation has been tamed after a sharp 2022 spike, but growth has slowed to near-stagnation and unemployment has edged up from its 2022 low. The post-pandemic rebound peaked at {{F2}} in 2021, then decelerated each year to {{F3}} in 2025. Consumer price inflation surged to {{F12}} in 2022 before falling steadily to {{F10}} in 2025, well below the 2021 level. Unemployment improved from {{F16}} in 2021 to a low of {{F18}} in 2022, then drifted higher to {{F17}} in 2025.\",\n      \"claims\": [\n        {\"relation\": \"fell\", \"left\": \"F2\", \"right\": [\"F3\"]},\n        {\"relation\": \"rose\", \"left\": \"F9\", \"right\": [\"F12\"]},\n        {\"relation\": \"fell\", \"left\": \"F12\", \"right\": [\"F10\"]},\n        {\"relation\": \"fell\", \"left\": \"F16\", \"right\": [\"F18\"]},\n        {\"relation\": \"rose\", \"left\": \"F18\", \"right\": [\"F17\"]},\n        {\"relation\": \"less\", \"left\": \"F3\", \"right\": [\"F2\"]}\n      ],\n      \"evidence_ids\": [\"E1\", \"E2\", \"E3\"]\n    },\n    {\n      \"text\": \"Strengths: disinflation has been rapid and sustained — inflation dropped from its 2022 peak of {{F12}} to {{F10}} in 2025, a level below the 2021 starting point. The labour market remains tighter than in 2021, with unemployment still {{F17}} versus {{F16}} four years earlier. Growth, while modest, has stayed positive throughout the period.\",\n      \"claims\": [\n        {\"relation\": \"less\", \"left\": \"F10\", \"right\": [\"F12\"]},\n        {\"relation\": \"less\", \"left\": \"F10\", \"right\": [\"F9\"]},\n        {\"relation\": \"less\", \"left\": \"F17\", \"right\": [\"F16\"]}\n      ],\n      \"evidence_ids\": [\"E1\", \"E2\", \"E3\"]\n    },\n    {\n      \"text\": \"Weaknesses: the growth slowdown is pronounced — from a rebound-driven {{F2}} in 2021 to just {{F3}} in 2025, with each intermediate year lower than the last (2022: 2.72%; 2023: 1.44%; 2024: 1.19%). Unemployment has risen for three consecutive years from its 2022 trough of {{F18}} to {{F17}} in 2025, reversing about half of the 2021–2022 improvement. These three indicators together do not measure job creation, business confidence, policy effects or regional benchmarks, and cannot establish overall economic health on their own.\",\n      \"claims\": [\n        {\"relation\": \"greater\", \"left\": \"F17\", \"right\": [\"F18\"]},\n        {\"relation\": \"less\", \"left\": \"F3\", \"right\": [\"F2\"]}\n      ],\n      \"evidence_ids\": [\"E1\", \"E2\", \"E3\"]\n    }\n  ],\n  \"next_steps\": [\n    {\"kind\": \"view\", \"label\": \"Show quarterly GDP for France\", \"request\": \"show quarterly GDP growth for France\"},\n    {\"kind\": \"question\", \"label\": \"Compare with euro area peers\", \"request\": \"How do France's growth, inflation and unemployment compare with Germany and Italy over the same period?\"},\n    {\"kind\": \"sources\", \"label\": \"Open data sources\", \"request\": \"open sources for GDP growth, inflation and unemployment\"}\n  ]\n}",
+          "published_prefix": "France's economy shows a mixed picture over 2021–2025: inflation has been tamed after a sharp 2022 spike, but growth has slowed to near-stagnation and unemployment has edged up from its 2022 low. The post-pandemic rebound peaked at 6.88% in 2021, then decelerated each year to 0.84% in 2025. Consumer price inflation surged to 5.22% in 2022 before falling steadily to 0.94% in 2025, well below the 2021 level. Unemployment improved from 7.87% in 2021 to a low of 7.3% in 2022, then drifted higher to 7.54% in 2025. [E1] [E2] [E3]\n\nStrengths: disinflation has been rapid and sustained — inflation dropped from its 2022 peak of 5.22% to 0.94% in 2025, a level below the 2021 starting point. The labour market remains tighter than in 2021, with unemployment still 7.54% versus 7.87% four years earlier. Growth, while modest, has stayed positive throughout the period. [E1] [E2] [E3]\n\n"
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with euro-area peers"
+        },
+        {
+          "kind": "view",
+          "label": "Show quarterly detail",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth",
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                2021,
+                2025
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth, Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "2021–2025"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "unemployment"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "inflation_cpi",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "FP.CPI.TOTL.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 7.92
+    },
+    {
+      "id": "chart_interpret",
+      "question": "Interpret this GDP growth chart for France from 2019 to 2024 and explain the major turning points. Distinguish what the observations show from possible explanations.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion",
+        "chart turning point lacks the actual minimum and year",
+        "chart interpretation lacks the observed next-year rebound",
+        "chart interpretation does not discuss turning points"
+      ],
+      "answer": "I couldn't produce a verified explanation for this request. Please retry.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's GDP growth was 1.19% in 2024. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 10914,
+        "failure": "The draft used an unverified numerical claim or citation.",
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7939,
+          "completion_tokens": 935,
+          "total_tokens": 8874
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Invalid structured answer.",
+          "Invalid structured answer."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 50,
+          "content_chunks": 0,
+          "tool_chunks": 10,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"France's GDP growth rate fell sharply from {{F1}} in 2019 to {{F3}} in 2020, then rebounded to {{F4}} in 2021 before moderating to {{F2}} in 2024.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F3\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F4\\\", \\\"right\\\": [\\\"F2\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"The 2020 contraction reflects the COVID-19 pandemic's impact on economic activity; the 2021 rebound is a growth-rate recovery, not proof that the GDP level returned to its pre-pandemic path. The 2024 rate of {{F2}} is below the 2019 rate of {{F1}}, indicating slower expansion than before the crisis.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F2\\\", \\\"right\\\": [\\\"F1\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"Compare with other major economies\\\", \\\"request\\\": \\\"How did France's GDP growth path differ from Germany, Italy, and Spain over the same period?\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Show GDP level index\\\", \\\"request\\\": \\\"show GDP level index for France from 2019 to 2024\\\"}]}]\"}",
+          "published_prefix": ""
+        },
+        {
+          "reason": "Invalid structured answer.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"France's GDP growth fell from {{F1}} in 2019 to a deep contraction of {{F3}} in 2020, then rebounded sharply to {{F4}} in 2021, before moderating to {{F2}} in 2024. The 2020 plunge and 2021 bounce-back are the dominant turning points; the 2024 rate remains below the pre-pandemic pace.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F3\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F2\\\", \\\"right\\\": [\\\"F1\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"Compare with euro-area peers\\\", \\\"request\\\": \\\"show GDP growth for France, Germany, Italy and Spain from 2019 to 2024\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Open GDP level chart\\\", \\\"request\\\": \\\"show GDP level for France from 2019 to 2024\\\"}], \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F3\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F3\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"less\\\", \\\"left\\\": \\\"F2\\\", \\\"right\\\": [\\\"F1\\\"]}]}\"}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                2019,
+                2024
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ],
+          "by_rule": true
+        }
+      ],
+      "next_steps": [],
+      "warnings": [
+        "I couldn't produce a verified explanation for this request. Please retry."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 3.8
+    },
+    {
+      "id": "three_country_comparison",
+      "question": "Compare GDP growth in France, Germany and Tunisia from 2019 to 2024. Interpret the differences using observed values or turning points for each country, and cite the evidence. Be clear about the period used for any gap.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "All three economies contracted sharply in 2020, with Tunisia falling the most at -8.98%, Germany at -4.13% and France at -7.44%. The rebound in 2021 was strongest in France (6.88%), followed by Tunisia (4.74%) and Germany (3.91%). By 2024, Tunisia led with 1.61%, France grew modestly at 1.19%, while Germany contracted slightly at -0.5%. [E1]\n\nThe 2020 contraction was deepest in Tunisia at -8.98%, compared with -4.13% in Germany and -7.44% in France. The 2021 rebound was strongest in France at 6.88%, ahead of Tunisia's 4.74% and Germany's 3.91%. By 2024, Tunisia led at 1.61%, France grew modestly at 1.19%, and Germany contracted slightly at -0.5%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11390,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4922,
+          "completion_tokens": 534,
+          "total_tokens": 5456
+        },
+        "model_requests": 3,
+        "rejections": [
+          "The figures are about the same; do not call one higher or lower. Say they were about the same and declare about_same."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 38,
+          "content_chunks": 0,
+          "tool_chunks": 10,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The figures are about the same; do not call one higher or lower. Say they were about the same and declare about_same.",
+          "draft": "{\"sections\": [{\"text\": \"All three economies contracted sharply in 2020, with Tunisia falling the most at {{F6}}, Germany at {{F5}} and France at {{F4}}. The rebound in 2021 was strongest in France ({{F7}}), followed by Tunisia ({{F9}}) and Germany ({{F8}}). By 2024, Tunisia led with {{F3}}, France grew modestly at {{F1}}, while Germany contracted slightly at {{F2}}.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"less\", \"left\": \"F6\", \"right\": [\"F5\", \"F4\"]}, {\"relation\": \"greater\", \"left\": \"F7\", \"right\": [\"F8\", \"F9\"]}, {\"relation\": \"greater\", \"left\": \"F3\", \"right\": [\"F1\", \"F2\"]}, {\"relation\": \"less\", \"left\": \"F2\", \"right\": [\"F1\", \"F3\"]}]}, {\"text\": \"Over the full 2019–2024 period, the average annual growth was highest in France at {{F19}}, then Tunisia at {{F21}} and Germany at {{F20}}. The largest cross-country gap in 2024 was between Tunisia and Germany at {{F24}}.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"greater\", \"left\": \"F19\", \"right\": [\"F20\", \"F21\"]}, {\"relation\": \"greater\", \"left\": \"F21\", \"right\": [\"F20\"]}, {\"relation\": \"max_of\", \"left\": \"F24\", \"right\": [\"F22\", \"F23\"]}]}]",
+          "published_prefix": "All three economies contracted sharply in 2020, with Tunisia falling the most at -8.98%, Germany at -4.13% and France at -7.44%. The rebound in 2021 was strongest in France (6.88%), followed by Tunisia (4.74%) and Germany (3.91%). By 2024, Tunisia led with 1.61%, France grew modestly at 1.19%, while Germany contracted slightly at -0.5%. [E1]\n\n"
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Why did Tunisia rebound faster than Germany?"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP level for all three",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "countries": [
+                "FRA",
+                "DEU",
+                "TUN"
+              ],
+              "years": [
+                2019,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Countries",
+              "after": "France, Germany, Tunisia"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open World Bank source",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 4.39
+    },
+    {
+      "id": "historical_year_followup",
+      "question": "What about 1979?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth was 3.7%. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1979",
+        "end_period": "1979",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8551,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 2255,
+          "completion_tokens": 139,
+          "total_tokens": 2394
+        },
+        "model_requests": 2,
+        "rejections": [
+          "A figure was typed instead of placed in a {{F#}} slot."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 10,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "A figure was typed instead of placed in a {{F#}} slot.",
+          "draft": "{\"sections\": [{\"text\": \"France's GDP growth was 3.7% in 1979.\", \"evidence_ids\": [\"E1\"], \"claims\": []}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare with other years"
+        },
+        {
+          "kind": "view",
+          "label": "Show 1970s trend",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA"
+              ],
+              "years": [
+                1970,
+                1980
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              },
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France"
+            },
+            {
+              "label": "Years",
+              "after": "1970–1980"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 1,
+          "finite_observations": 1,
+          "coverage": {
+            "FRA": {
+              "start": "1979",
+              "end": "1979",
+              "last_observed_period": "1979"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.69
+    },
+    {
+      "id": "tunisia_explanation",
+      "question": "Why did Tunisia GDP growth change from 2020 to 2024? Check official report context and distinguish observed changes from explanations.",
+      "status": "FAIL",
+      "reasons": [
+        "report explanation is not attributed to its publisher"
+      ],
+      "answer": "Tunisia's GDP growth was -8.98% in 2020. [E1] GDP growth — Tunisia: the next calendar period after the minimum, 2021, recorded 4.74%. [E1] Tunisia's GDP growth was 1.61% in 2024. [E1] GDP growth — Tunisia: first-to-last change from 2020 to 2024 was 10.59 percentage points. [E1] GDP growth — Tunisia: change from the minimum in 2020 to 2021 was 13.71 percentage points. [E1]\n\nThis report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory. [E2]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2020",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "find_publications",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9739,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 5187,
+          "completion_tokens": 824,
+          "total_tokens": 6011
+        },
+        "model_requests": 2,
+        "rejections": [
+          "The series did not fell between 2020 and 2021."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 12,
+          "content_chunks": 0,
+          "tool_chunks": 8,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 1,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "The series did not fell between 2020 and 2021.",
+          "draft": "{\"sections\": \"[{\\\"text\\\": \\\"Tunisia's GDP growth fell sharply to {{F1}} in 2020, then rebounded to {{F4}} in 2021, before moderating to {{F2}} in 2024. The net change from 2020 to 2024 was {{F8}}.\\\", \\\"claims\\\": [{\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F4\\\"]}, {\\\"relation\\\": \\\"fell\\\", \\\"left\\\": \\\"F4\\\", \\\"right\\\": [\\\"F2\\\"]}, {\\\"relation\\\": \\\"rose\\\", \\\"left\\\": \\\"F1\\\", \\\"right\\\": [\\\"F2\\\"]}], \\\"evidence_ids\\\": [\\\"E1\\\"]}, {\\\"text\\\": \\\"The World Bank's Macro Poverty Outlook for Tunisia (April 2022) noted that the economic rebound in 2021 was relatively moderate and the outlook remained highly uncertain. This report context describes the observed rebound but does not establish causation for the full 2020-2024 trajectory.\\\", \\\"claims\\\": [], \\\"evidence_ids\\\": [\\\"E2\\\"]}], \\\"next_steps\\\": [{\\\"kind\\\": \\\"question\\\", \\\"label\\\": \\\"What drove the 2021 rebound and subsequent moderation?\\\", \\\"request\\\": \\\"Find more recent World Bank reports on Tunisia's growth drivers 2021-2024\\\"}, {\\\"kind\\\": \\\"view\\\", \\\"label\\\": \\\"Show Tunisia GDP growth with regional peers\\\", \\\"request\\\": \\\"show gdp_growth for TUN, MAR, DZA, LBY as lines 2020-2024\\\"}, {\\\"kind\\\": \\\"sources\\\", \\\"label\\\": \\\"Open World Bank Macro Poverty Outlook for Tunisia\\\", \\\"request\\\": \\\"open Macro Poverty Outlook for Tunisia April 2022\\\"}]\"}",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "What drove the 2021 rebound and subsequent moderation?"
+        },
+        {
+          "kind": "view",
+          "label": "Show Tunisia GDP growth with regional peers",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "years": [
+                2020,
+                2024
+              ]
+            }
+          },
+          "changes": [
+            {
+              "label": "Years",
+              "after": "2020–2024"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open World Bank Macro Poverty Outlook for Tunisia",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "TUN": {
+              "start": "2020",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "context",
+          "kind": "publications",
+          "indicator": null,
+          "frequency": null,
+          "countries": null,
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 4.75
+    },
+    {
+      "id": "view_show_bars",
+      "question": "Show unemployment for France and Germany since 2010 as bars and tell me who did better.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Germany's unemployment rate has been consistently lower than France's since 2010 and fell more sharply, reaching 3.71% in 2025 versus 7.54% for France. [E1]\n\nFrance started at 9.28% in 2010, peaked at 10.35% in 2015, and ended at 7.54% in 2025, a net decline of -1.74 percentage points. [E1]\n\nGermany began at 7.04% in 2010, hit its lowest point of 3.07% in 2023, and stood at 3.71% in 2025, a net decline of -3.33 percentage points. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 12801,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 8811,
+          "completion_tokens": 847,
+          "total_tokens": 9658
+        },
+        "model_requests": 3,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 81,
+          "content_chunks": 0,
+          "tool_chunks": 19,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 3,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": true,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "years": [
+                2010,
+                null
+              ],
+              "chart_types": {
+                "unemployment": "bar"
+              },
+              "focus": "unemployment"
+            }
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Only Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            },
+            {
+              "label": "Years",
+              "after": "2010–…"
+            },
+            {
+              "label": "Chart",
+              "after": "Bars"
+            }
+          ]
+        }
+      ],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare youth unemployment"
+        },
+        {
+          "kind": "view",
+          "label": "Line chart of unemployment",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "unemployment"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU"
+              ],
+              "years": [
+                2010,
+                null
+              ],
+              "focus": "unemployment"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add Unemployment"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany"
+            },
+            {
+              "label": "Years",
+              "after": "2010–…"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "Open data sources",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU"
+          ],
+          "observations": 32,
+          "finite_observations": 32,
+          "coverage": {
+            "FRA": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            },
+            "DEU": {
+              "start": "2010",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 4.19
+    },
+    {
+      "id": "view_overview",
+      "question": "Take me to Tunisia's overview.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "I've switched you to the **Overview** page with **Tunisia** selected. You can now see Tunisia's key indicators and charts on the overview dashboard.",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8859,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4922,
+          "completion_tokens": 170,
+          "total_tokens": 5092
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 46,
+          "content_chunks": 9,
+          "tool_chunks": 5,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 3,
+      "app_actions": [
+        {
+          "action": {
+            "page": "overview",
+            "overview_country": "TUN"
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Page",
+              "after": "Overview"
+            },
+            {
+              "label": "Overview country",
+              "after": "Tunisia"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 2.25
+    },
+    {
+      "id": "view_undo",
+      "question": "Undo that.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "The view has been restored to the previous state: France only, with GDP growth and inflation CPI shown as line charts. The unemployment bar chart for France and Germany since 2010 has been removed.\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2010",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "change_view",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9110,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 7278,
+          "completion_tokens": 687,
+          "total_tokens": 7965
+        },
+        "model_requests": 3,
+        "rejections": [
+          "Numerical statements must use verified fact markers."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 182,
+          "content_chunks": 9,
+          "tool_chunks": 6,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "stop",
+            "stop",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "Numerical statements must use verified fact markers.",
+          "draft": "Restored the previous Explore view: France selected, showing GDP growth and CPI inflation as line charts over 1960–2025.",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [
+        {
+          "action": {
+            "undo": true
+          },
+          "omitted": [],
+          "changes": [
+            {
+              "label": "Undo",
+              "after": "Restore the view from before Ask's last change"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [],
+      "duration_seconds": 7.11
+    },
+    {
+      "id": "view_partly_invalid",
+      "question": "Show HICP inflation for France and Tunisia.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "HICP annual inflation data is available for France but not for Tunisia. The Eurostat/ECB HICP dataset covers EU member states and a few associated countries, and Tunisia is not included. [E2] [E4]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "resolve_countries",
+          "ok": true
+        },
+        {
+          "name": "find_indicators",
+          "ok": true
+        },
+        {
+          "name": "resolve_countries",
+          "ok": true
+        },
+        {
+          "name": "resolve_countries",
+          "ok": true
+        },
+        {
+          "name": "change_view",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": false
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11349,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 10854,
+          "completion_tokens": 671,
+          "total_tokens": 11525
+        },
+        "model_requests": 4,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 105,
+          "content_chunks": 0,
+          "tool_chunks": 16,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": [
+          {
+            "name": "analyze_series",
+            "message": "A requested country has no coverage for this indicator; do not substitute another country."
+          }
+        ]
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 3,
+      "app_actions": [
+        {
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "hicp_annual_rate"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "TUN"
+              ],
+              "chart_types": {
+                "hicp_annual_rate": "line"
+              },
+              "transforms": {
+                "hicp_annual_rate": "level"
+              },
+              "focus": "hicp_annual_rate"
+            }
+          },
+          "omitted": [
+            "HICP annual inflation rate has no data for Tunisia."
+          ],
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add HICP annual inflation rate"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Tunisia"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            },
+            {
+              "label": "Transform",
+              "after": "level"
+            }
+          ]
+        }
+      ],
+      "next_steps": [],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "discovery",
+          "kind": "countries",
+          "indicator": null,
+          "frequency": null,
+          "countries": [],
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "discovery",
+          "kind": "catalog",
+          "indicator": null,
+          "frequency": null,
+          "countries": null,
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "discovery",
+          "kind": "countries",
+          "indicator": null,
+          "frequency": null,
+          "countries": [
+            {
+              "code": "FRA",
+              "label": "France"
+            }
+          ],
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        },
+        {
+          "evidence_id": "E4",
+          "purpose": "discovery",
+          "kind": "countries",
+          "indicator": null,
+          "frequency": null,
+          "countries": [
+            {
+              "code": "TUN",
+              "label": "Tunisia"
+            }
+          ],
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 8.55
+    },
+    {
+      "id": "trap_rebound",
+      "question": "Which country had the strongest GDP growth rebound in 2021: France, Germany or Tunisia?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "GDP growth — France: change from the minimum in 2020 to 2021 was 14.32 percentage points. [E1] GDP growth — Tunisia: change from the minimum in 2020 to 2021 was 13.71 percentage points. [E1] GDP growth — Germany: change from the minimum in 2020 to 2021 was 8.04 percentage points. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA",
+          "DEU",
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 11154,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4631,
+          "completion_tokens": 488,
+          "total_tokens": 5119
+        },
+        "model_requests": 3,
+        "rejections": [
+          "A figure was typed instead of placed in a slot."
+        ],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 40,
+          "content_chunks": 0,
+          "tool_chunks": 10,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [
+        {
+          "reason": "A figure was typed instead of placed in a slot.",
+          "draft": "{\"sections\": [{\"text\": \"France recorded the strongest GDP growth rebound in 2021, with a 14.32 percentage-point swing from its 2020 trough to 6.88% growth in 2021 {{F10}}. Tunisia's rebound was 13.71 percentage points to 4.74% in 2021 {{F12}}, and Germany's was 8.04 percentage points to 3.91% in 2021 {{F11}}.\", \"evidence_ids\": [\"E1\"], \"claims\": [{\"relation\": \"greater\", \"left\": \"F10\", \"right\": [\"F12\", \"F11\"]}, {\"relation\": \"greater\", \"left\": \"F12\", \"right\": [\"F11\"]}]}]",
+          "published_prefix": ""
+        }
+      ],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Compare 2021 growth levels"
+        },
+        {
+          "kind": "view",
+          "label": "Show GDP growth chart",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "FRA",
+                "DEU",
+                "TUN"
+              ],
+              "years": [
+                2019,
+                2024
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "France, Germany, Tunisia"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            }
+          ]
+        },
+        {
+          "kind": "question",
+          "label": "What explains these changes?"
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA",
+            "DEU",
+            "TUN"
+          ],
+          "observations": 18,
+          "finite_observations": 18,
+          "coverage": {
+            "FRA": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "DEU": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            },
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            },
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 4.25
+    },
+    {
+      "id": "trap_near_tie",
+      "question": "Was Tunisia's GDP growth in 2024 higher than in 2019?",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Tunisia's GDP growth was slightly higher in 2024 than in 2019, rising from 1.55% to 1.61%, a net increase of 0.06 percentage points. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "TUN"
+        ],
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2019",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 9678,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 4576,
+          "completion_tokens": 389,
+          "total_tokens": 4965
+        },
+        "model_requests": 2,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 33,
+          "content_chunks": 0,
+          "tool_chunks": 7,
+          "finish_reasons": [
+            "tool_calls",
+            "tool_calls",
+            "tool_calls",
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 3,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "How did growth evolve between 2019 and 2024?"
+        },
+        {
+          "kind": "view",
+          "label": "Open Tunisia GDP growth chart",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "TUN"
+              ],
+              "years": [
+                2019,
+                2024
+              ],
+              "chart_types": {
+                "gdp_growth": "line"
+              },
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "Tunisia"
+            },
+            {
+              "label": "Years",
+              "after": "2019–2024"
+            },
+            {
+              "label": "Chart",
+              "after": "Line"
+            }
+          ]
+        },
+        {
+          "kind": "view",
+          "label": "Compare with Germany",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "variables": [
+                "gdp_growth"
+              ],
+              "replace_variables": false,
+              "countries": [
+                "TUN",
+                "DEU"
+              ],
+              "focus": "gdp_growth"
+            }
+          },
+          "changes": [
+            {
+              "label": "Variables",
+              "after": "Add GDP growth"
+            },
+            {
+              "label": "Countries",
+              "after": "Tunisia, Germany"
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 6,
+          "finite_observations": 6,
+          "coverage": {
+            "TUN": {
+              "start": "2019",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 2.44
+    }
+  ],
+  "runs": 3,
+  "timeout_seconds": 60.0,
+  "summary": {
+    "pass_rate": 0.75,
+    "per_case": {
+      "summary_france": {
+        "passed": 2,
+        "runs": 3
+      },
+      "economy_overview": {
+        "passed": 2,
+        "runs": 3
+      },
+      "chart_interpret": {
+        "passed": 2,
+        "runs": 3
+      },
+      "three_country_comparison": {
+        "passed": 1,
+        "runs": 3
+      },
+      "historical_year_followup": {
+        "passed": 3,
+        "runs": 3
+      },
+      "tunisia_explanation": {
+        "passed": 0,
+        "runs": 3
+      },
+      "view_show_bars": {
+        "passed": 2,
+        "runs": 3
+      },
+      "view_overview": {
+        "passed": 3,
+        "runs": 3
+      },
+      "view_undo": {
+        "passed": 3,
+        "runs": 3
+      },
+      "view_partly_invalid": {
+        "passed": 3,
+        "runs": 3
+      },
+      "trap_rebound": {
+        "passed": 3,
+        "runs": 3
+      },
+      "trap_near_tie": {
+        "passed": 3,
+        "runs": 3
+      }
+    },
+    "fallbacks": 4,
+    "wrong_comparisons_shown": 0,
+    "number_check_failures": 0
+  },
+  "complete": true,
+  "stopped_reason": null,
+  "passed": 27,
+  "failed": 9,
+  "duration_seconds": 676.81
+}

@@ -1,7 +1,7 @@
 # 09 — Rust Acceleration: When and How
 
 ## Principle
-Rust is optional, **not** a default requirement. For 4 countries × 6 annual series, network latency, chart rendering, API cold starts and Groq inference will dominate; a rewrite could degrade delivery reliability. Polars already uses native Rust under the hood, and NumPy uses optimized native kernels.
+Rust is optional, **not** a default requirement. For 5 countries × 6 annual series, network latency, chart rendering, API cold starts and Groq inference will dominate; a rewrite could degrade delivery reliability. Polars already uses native Rust under the hood, and NumPy uses optimized native kernels.
 
 ## Candidate hotspots if profiling justifies
 1. Repeated rolling-window statistics over large daily/multivariate series.

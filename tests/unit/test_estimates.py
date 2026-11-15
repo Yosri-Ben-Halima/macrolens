@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from macrolens_data.estimates import (
+from packages.data.estimates import (
     EstimateInconsistentError,
     check_consistency,
     estimates_for_periods,
@@ -16,8 +16,23 @@ IMF = json.loads((FIXTURES / "imf_datamapper_pcpipch.json").read_text())
 FRED = (FIXTURES / "fred_b020re1a156nbea.csv").read_text()
 
 # World Bank values recorded on 2026-11-15 for the same series.
-WB_USA_CPI = {"2019": 1.812, "2020": 1.234, "2021": 4.698, "2022": 8.003, "2023": 4.116, "2024": 2.95, "2025": None}
-WB_USA_EXPORTS = {"2019": 11.789, "2020": 10.123, "2021": 10.827, "2022": 11.654, "2023": 11.051, "2024": 10.975}
+WB_USA_CPI = {
+    "2019": 1.812,
+    "2020": 1.234,
+    "2021": 4.698,
+    "2022": 8.003,
+    "2023": 4.116,
+    "2024": 2.95,
+    "2025": None,
+}
+WB_USA_EXPORTS = {
+    "2019": 11.789,
+    "2020": 10.123,
+    "2021": 10.827,
+    "2022": 11.654,
+    "2023": 11.051,
+    "2024": 10.975,
+}
 
 
 def test_parse_imf_selects_country_from_multi_country_payload():

@@ -1,0 +1,129 @@
+{
+  "started_at": "2026-11-05T17:29:02.924159+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-120b",
+  "interval_seconds": 40.0,
+  "suite": "tests/fixtures/agent_conversations.json",
+  "suite_sha256": "a984107c2891efe68923f9f037b053567cfe5ba3372180decef2e51741b576dc",
+  "agent_source": {
+    "sha256": "8e956e543c262fe1097eb92b2f2bf870475dfde08095fb9291c8f39461995b47",
+    "files": {
+      "packages/agent/__init__.py": "3d93066d89be96e701cafc8aeaefe3db5a7cdca562806ef405cab79ae80f5e7f",
+      "packages/agent/facts.py": "c090f082460d2c0430b144ef3705d2ef01cddab3e0c4c154c2e08420629970ba",
+      "packages/agent/publications.py": "e6dba60b3b3398c1644b3a6a2f550df52fba18b108674b4a9372c234379692db",
+      "packages/agent/service.py": "e91d6e55af1aaa946dd44495961d51dd2c9496ed9b5eb3d6293654a13333eb71",
+      "packages/agent/prompts/skills/charts.md": "6516e767baae546ff15c0ff13cf6bbd8d631351e0a28e97211109afab7a82e9d",
+      "packages/agent/prompts/skills/comparisons.md": "5e23c86127fe02fa2b8679ef935dda02994291bd47ffc851b4e7783c957388e3",
+      "packages/agent/prompts/skills/discovery.md": "331b0c715ad7ffeab588ed65ddf09b186bafcda51355f50e5ff189d1586acbf6",
+      "packages/agent/prompts/skills/economy.md": "a6973eeccec399b10899f7bc64f4cf0e175d95b73f89f083da449bc5b81a5cbb",
+      "packages/agent/prompts/skills/explanations.md": "6def285213f29d9d303ee28c1bb22cc089e518c112915e1a846951234e585b2f",
+      "packages/agent/prompts/skills/interpretation.md": "44b914c66ddc298e0f6a7a406368edd98907615445edb9222c6f89ae46a10448",
+      "packages/agent/prompts/skills/trends.md": "ec22fa84f336609e58923041691ceb449947e5c7e4a6b737b828adf19e49b4ab",
+      "packages/agent/prompts/system.md": "9ba595776d2c890b0901fffcf3c1274803c7bd0e1b2cfd2c13b8a7cb88bd673c"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "chart_interpret",
+    "economy_overview",
+    "historical_year_followup",
+    "summary_france",
+    "three_country_comparison",
+    "tunisia_explanation"
+  ],
+  "cases": [
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion"
+      ],
+      "answer": "The AI provider is rate-limiting this analysis. Please retry in 408 seconds.\n\nVerified data only; AI interpretation is unavailable:\n\nGDP growth — France: latest observed value was 0.84% in 2025. [E1]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 5662,
+        "failure": "ProviderFailure",
+        "provider_limit": {
+          "kind": "tokens_per_day",
+          "limit": 200000,
+          "used": 199545,
+          "requested": 1399
+        },
+        "usage": {
+          "prompt_tokens": 2086,
+          "completion_tokens": 144,
+          "total_tokens": 2230
+        },
+        "model_requests": 2
+      },
+      "chart_spec": null,
+      "retry_after_seconds": 408,
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled.",
+        "The AI provider is rate-limiting this analysis. Please retry in 408 seconds."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.05
+    }
+  ],
+  "complete": false,
+  "stopped_reason": "provider_rate_limit",
+  "passed": 0,
+  "failed": 1,
+  "duration_seconds": 1.05
+}

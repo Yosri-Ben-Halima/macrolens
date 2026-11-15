@@ -2,45 +2,31 @@
 
 ## Project Structure & Module Organization
 
-MacroLens currently contains a Python starter and a specification package, not a working dashboard.
+MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and TradingView Lightweight Charts; `apps/api/app/` owns REST/SSE, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded Groq tool calling.
 
-- `main.py`: executable starter entry point.
-- `pyproject.toml` and `.python-version`: project metadata and Python 3.14 requirement.
-- `macrolens-engineering/docs/`: product, architecture, API, analytics, agent, security, and delivery specifications. Read the relevant document before implementing a feature.
-- `macrolens-engineering/specs/`: indicator catalog and agent tool schemas.
-- `macrolens-engineering/`: Docker, Render, and CI templates; these require application sources before use.
-
-The proposed layout is `apps/web` for React/TypeScript, `apps/api` for FastAPI, `packages/{data,analytics,agent}` for shared logic, and `tests/{unit,integration,e2e,contracts,fixtures}`. Only `packages/data/macrolens_data` (missing-value classification, gap filling and 1991–last-closed-year panel alignment) and `tests/unit` exist so far. Implement Python analytics first; add Rust only after profiling.
+Python tests live in `tests/unit/` and `tests/integration/`; frontend tests and Playwright scenarios live under `apps/web/`. `scripts/snapshot_data.py` regenerates public-data bundles. Root Docker/Render/CI files are executable; `macrolens-engineering/` preserves specifications, research and legacy templates.
 
 ## Build, Test, and Development Commands
 
-- `python main.py`: run the current starter using Python 3.14.
-- `python -m venv .venv`: create a local virtual environment.
-
-Run `uv run pytest` for the existing unit tests and `ruff check packages tests` to lint (configured in `pyproject.toml`). Once the planned application and dependencies exist, the CI template expects:
-
-- `ruff check apps/api packages tests`: lint Python.
-- `pytest -q tests/unit tests/integration`: run backend checks.
-- From `apps/web`, `npm ci`, followed by `npm run lint`, `npm run typecheck`, `npm run test -- --run`, and `npm run build`.
-
-Reconcile the templates' Python 3.12 setting with the root's 3.14 requirement before enabling CI or Docker builds.
+- `uv sync --locked`: install Python 3.12+ dependencies from `uv.lock`.
+- `npm --prefix apps/web ci`: install frontend dependencies with Node 22.12+.
+- `npm --prefix apps/web run build`: typecheck and compile the UI.
+- `uv run python main.py`: serve the built UI and API at port 8000.
+- `npm --prefix apps/web run dev`: start Vite, proxying API requests to port 8000.
+- `uv run ruff check apps/api packages tests scripts` and `uv run pytest -q`: check backend style and behavior.
+- Frontend scripts: `lint`, `typecheck`, `test -- --run`, `test:e2e`.
+- `docker build -t macrolens .`: build the deployment container.
 
 ## Coding Style & Naming Conventions
 
-Use four-space Python indentation, `snake_case` for functions/modules, and `PascalCase` for classes. Keep provider adapters, statistical transformations, API handlers, and agent orchestration in their designated modules. Ruff is planned; no formatter configuration currently exists.
+Use four-space Python indentation, snake_case functions/modules and PascalCase classes. Follow existing TypeScript conventions. Ruff and ESLint check style. Reuse shared selection and series contracts; keep provider, analytics, API and agent responsibilities in their modules.
 
 ## Testing Guidelines
 
-The blueprint specifies Pytest, Vitest, and Playwright; only Pytest is configured so far (dev dependency via uv). Name Python tests `test_*.py`. Cover missing observations, invalid transforms, provider failures, snapshot fallback, and agent tool limits. Mock external services for deterministic checks. No numeric coverage threshold is defined.
+Use Pytest for backend contracts and numerical edge cases, Vitest for frontend behavior, and Playwright for the user journey. Name Python tests `test_*.py`. Cover missing periods, invalid transforms, source failures, provenance, stale UI responses and agent validation/budgets. Mock remote services in CI; check live data and live Groq separately. Fixture/fallback output never proves live model execution.
 
-## Commit & Pull Request Guidelines
+## Commits, Reviews & Configuration
 
-There is no commit history establishing a convention. Use concise imperative subjects, such as `Add indicator catalog validation`. PRs should describe behavior, link relevant specifications or issues, report verification results and limitations, and include screenshots for UI changes.
+Use concise imperative commit subjects. PRs describe behavior, link issues, report checks and limitations, and include screenshots for UI changes. Keep credentials local; shared examples contain placeholders. Preserve provider identity, periods, units, estimates and provenance. Review manifests and hashes when updating snapshots.
 
-## Security & Configuration
-
-Keep `GROQ_API_KEY` server-side. Use placeholders in shared environment examples and keep local credentials out of version control. Preserve source attribution, observation periods, units, and provenance in data outputs.
-
-## Agent Skills
-
-Use GitHub issues for planning; follow [tracker operations](docs/agents/issue-tracker.md). For terminology and decision records, follow [domain documentation](docs/agents/domain.md).
+Use [tracker operations](docs/agents/issue-tracker.md) and [domain documentation](docs/agents/domain.md) for planning and decisions.

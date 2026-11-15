@@ -1,12 +1,12 @@
 # 13 — World Bank and ECB API feasibility
 
-Checked **5 November 2026** through bounded, credential-free HTTPS requests. Tunisia (TUN) was dropped from scope on 15 November 2026; its probe results below are kept as a historical record. See [granular data sources](14-GRANULAR-DATA-SOURCES.md) for monthly and quarterly coverage. Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
+Checked **5 November 2026** through bounded, credential-free HTTPS requests. Monthly, quarterly and daily sources for FRA, DEU, USA and GBR are covered in [doc 14](14-GRANULAR-DATA-SOURCES.md). Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
 
 ## Decision
 
 | Source | MacroLens use | Verified scope | Limitation |
 |---|---|---|---|
-| World Bank Indicators v2 | P0 baseline | All six catalog indicators × FRA/DEU/USA/GBR/TUN, 2015–2025 | Annual observations; recent missing values are filled from verified official estimates and flagged; revisions must remain visible |
+| World Bank Indicators v2 | P0 baseline | All six catalog indicators × FRA/DEU/USA/GBR/TUN, 2015–2025 | Annual observations; recent missing values and revisions must remain visible |
 | ECB HICP | Focused P1 inflation extension | Monthly annual-rate HICP for France/Germany | Separate definition from World Bank CPI; current `HICP` flow replaces legacy `ICP` |
 | ECB EXR | Optional P1 FX view | Daily USD per EUR | Currency-pair data requires a domain extension; not a five-country macro series |
 

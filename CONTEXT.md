@@ -8,17 +8,22 @@ The language of official-data macroeconomic exploration and evidence-backed anal
 A MacroLens release that completes the agreed exploration, comparison, transformation, evidence inspection and assistant journey, with explicit behavior when external services fail.
 _Avoid_: mockup, fallback-only agent demonstration
 
-**Panel window**:
-The common annual range every series is shown on: 1991 (the latest first observation among the catalog series) through the last closed calendar year.
-_Avoid_: date range, coverage
+**App state**:
+The description of what the user currently has on screen that Ask receives with a question: the page, the visible plots and their settings, the focused plot, and which panels are open. It holds settings only, never figures.
+_Avoid_: screenshot, UI context, page dump
 
-**Observed value**:
-A value published by the series' original provider for that period.
+**App action**:
+One change to what the app shows that Ask may request from a fixed list, such as going to a page or setting a plot's countries. The app carries it out visibly and the user can undo it.
+_Avoid_: click, command, browser automation
 
-**Official estimate**:
-A value for a missing period taken from a second official provider whose series matches the original within a stated tolerance over the panel window.
-_Avoid_: forecast, substitute
+**Analyst**:
+Ask's job of explaining what the official data shows, with every figure verified.
+_Avoid_: forecaster, advisor
 
-**Imputed value**:
-A value computed by MacroLens for a missing period (shape-preserving interpolation inside a series, AR(1) extension at its ends). Always flagged and never used in descriptive statistics.
-_Avoid_: estimate, interpolation (as a general term)
+**Guide**:
+Ask's job of operating the app for the user through app actions, only when asked.
+_Avoid_: autopilot, bot
+
+**Focused plot**:
+The one plot that "this" refers to when the user asks Ask about what is on screen.
+_Avoid_: active chart, current selection, Ask context
