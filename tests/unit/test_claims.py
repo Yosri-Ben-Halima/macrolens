@@ -44,6 +44,15 @@ def test_near_ties_cannot_be_called_higher():
     assert "differ too much" in check("about_same", "F4", "F5")
 
 
+def test_a_hedged_direction_is_accepted_for_a_near_tie_only_when_it_is_right():
+    # F7 (1.19% in 2024) and F8 (1.14% in 2019) differ by 0.05 points.
+    assert check("greater", "F7", "F8", sentence="Growth in 2024 was slightly higher than in 2019.") is None
+    assert check("rose", "F8", "F7", sentence="Growth edged up from 2019 to 2024.") is None
+    assert "about the same" in check("less", "F7", "F8", sentence="Growth in 2024 was slightly lower than in 2019.")
+    assert "too small" in check("fell", "F8", "F7", sentence="Growth edged down from 2019 to 2024.")
+    assert "too small" in check("rose", "F8", "F7", sentence="Growth rose from 2019 to 2024.")
+
+
 def test_different_indicators_only_by_direction():
     assert "only be compared by direction" in check("greater", "F9", "F4")
 

@@ -108,18 +108,31 @@ def complete_sections(raw):
             raise ValueError("Answer section budget exceeded.")
 
 
+def _unwrap_list(value):
+    """Some providers do not enforce the schema and send an array as JSON text; a string that decodes to a list is accepted."""
+    if isinstance(value, str):
+        try:
+            decoded = _DECODER.decode(value)
+        except ValueError:
+            return value
+        return decoded if isinstance(decoded, list) else value
+    return value
+
+
 def proposed_next_steps(raw):
     """The model's suggested next steps, unvalidated; the server checks them before showing any."""
     try:
         payload = _DECODER.decode(raw) if isinstance(raw, str) else None
     except ValueError:
         return []
-    steps = payload.get("next_steps") if isinstance(payload, dict) else None
+    steps = _unwrap_list(payload.get("next_steps")) if isinstance(payload, dict) else None
     return steps[:6] if isinstance(steps, list) else []
 
 
 def validate_complete(raw):
     payload = _DECODER.decode(raw)
+    if isinstance(payload, dict) and "sections" in payload:
+        payload["sections"] = _unwrap_list(payload["sections"])
     if not isinstance(payload, dict) or "sections" not in payload or not set(payload) <= {"sections", "next_steps"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
         raise ValueError("Invalid structured answer.")
     return payload["sections"]

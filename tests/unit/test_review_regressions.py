@@ -113,3 +113,21 @@ def test_provider_selection(monkeypatch):
     except ValueError:
         return
     raise AssertionError("unknown provider accepted")
+
+
+def test_sections_and_next_steps_sent_as_json_text_are_unwrapped():
+    import json
+
+    from packages.agent.narrative import proposed_next_steps, validate_complete
+
+    sections = [{"text": "Growth was {{F1}}.", "evidence_ids": ["E1"]}]
+    steps = [{"kind": "question", "label": "Why?", "request": "Why did it change?"}]
+    raw = json.dumps({"sections": json.dumps(sections), "next_steps": json.dumps(steps)})
+    assert validate_complete(raw) == sections
+    assert proposed_next_steps(raw) == steps
+    try:
+        validate_complete(json.dumps({"sections": "not a list"}))
+    except ValueError as error:
+        assert "Invalid structured answer" in str(error)
+    else:
+        raise AssertionError("a string that is not a list must still be rejected")

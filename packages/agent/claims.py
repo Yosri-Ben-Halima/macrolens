@@ -3,7 +3,8 @@
 Rules (decided in the Ask agent map, "Which comparisons the agent may assert and how they are checked"):
 - Both sides need verified figures. Across indicators only direction (rose, fell) is allowed.
 - Country comparisons use the same period, or the sentence names both periods.
-- Near-ties (under 0.2 percentage points, or 2% for levels) are "about the same", never higher or lower.
+- Near-ties (under 0.2 percentage points, or 2% for levels) are "about the same", never plainly higher or lower;
+  a hedged direction ("slightly higher", "edged up") is accepted when the direction is right.
 - "Steadily", "every year" and "continuously" need every step to move in the stated direction.
 - A sentence that ranks or orders two or more figures or countries must declare the comparison.
 """
@@ -17,6 +18,7 @@ _ORDER_WORDS = re.compile(
     r"\b(?:strongest|weakest|deepest|shallowest|highest|lowest|largest|smallest|biggest|sharpest|steepest|fastest|slowest|best|worst"
     r"|(?:higher|lower|stronger|weaker|faster|slower|deeper|larger|smaller|bigger|greater|sharper|steeper) than"
     r"|more than|less than|exceed\w*|outpac\w*|ahead of|behind|outperform\w*|lagg?\w*)\b", re.I)
+_HEDGE = re.compile(r"\b(?:slightly|marginally|barely|fractionally|a touch|a little|edg(?:ed|es|ing)|ticked|just (?:above|below|over|under))\b", re.I)
 _YEAR = re.compile(r"(?<!\d)(?:1[89]|20)\d{2}(?!\d)")
 
 
@@ -71,9 +73,9 @@ def check(claim, facts, sentence, evidence):
     a = first["value"]
     if relation in ("greater", "less"):
         b = others[0]["value"]
-        if near_tie(a, b, unit):
-            return "The figures are about the same; do not call one higher or lower. Say they were about the same and declare about_same."
         holds = a > b if relation == "greater" else a < b
+        if near_tie(a, b, unit) and not (holds and _HEDGE.search(sentence)):
+            return "The figures are about the same; do not call one higher or lower. Say they were about the same and declare about_same."
         return None if holds else f"{first.get('display')} is not {'greater' if relation == 'greater' else 'less'} than {others[0].get('display')}."
     if relation in ("max_of", "min_of"):
         values = [item["value"] for item in others]
@@ -94,7 +96,7 @@ def check(claim, facts, sentence, evidence):
         first, later = later, first
         a = first["value"]
     b = later["value"]
-    if near_tie(a, b, unit):
+    if near_tie(a, b, unit) and not ((b > a) == (relation == "rose") and b != a and _HEDGE.search(sentence)):
         return "The change is too small to call a rise or a fall. Say the value was about the same and declare about_same."
     if (b > a) != (relation == "rose"):
         return f"The series did not {relation} between {first['period']} and {later['period']}."
