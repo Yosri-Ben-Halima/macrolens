@@ -131,3 +131,17 @@ def test_sections_and_next_steps_sent_as_json_text_are_unwrapped():
         assert "Invalid structured answer" in str(error)
     else:
         raise AssertionError("a string that is not a list must still be rejected")
+
+
+def test_next_steps_folded_into_the_sections_text_are_restored():
+    import json
+
+    from packages.agent.narrative import proposed_next_steps, validate_complete
+
+    sections = [{"text": "Growth was {{F1}}.", "evidence_ids": ["E1"]}]
+    steps = [{"kind": "question", "label": "Why?", "request": "Why did it change?"}]
+    # The shape one provider sent: the sections string runs on into next_steps.
+    text = json.dumps(sections) + ', "next_steps": ' + json.dumps(steps)
+    raw = json.dumps({"sections": text})
+    assert validate_complete(raw) == sections
+    assert proposed_next_steps(raw) == steps

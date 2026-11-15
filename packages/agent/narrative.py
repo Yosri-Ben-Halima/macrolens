@@ -119,10 +119,29 @@ def _unwrap_list(value):
     return value
 
 
+def _payload(raw):
+    """Decode a compose_answer call. Some providers do not enforce the schema and send `sections` as JSON text,
+    sometimes with the rest of the answer (next_steps) inside that text; both shapes are restored."""
+    payload = _DECODER.decode(raw)
+    if isinstance(payload, dict) and isinstance(payload.get("sections"), str):
+        text = payload["sections"]
+        unwrapped = _unwrap_list(text)
+        if isinstance(unwrapped, list):
+            payload["sections"] = unwrapped
+        else:
+            try:
+                inner = _DECODER.decode('{"sections": ' + text + "}")
+            except ValueError:
+                inner = None
+            if isinstance(inner, dict) and isinstance(inner.get("sections"), list) and set(inner) <= {"sections", "next_steps"}:
+                payload.update(inner)
+    return payload
+
+
 def proposed_next_steps(raw):
     """The model's suggested next steps, unvalidated; the server checks them before showing any."""
     try:
-        payload = _DECODER.decode(raw) if isinstance(raw, str) else None
+        payload = _payload(raw) if isinstance(raw, str) else None
     except ValueError:
         return []
     steps = _unwrap_list(payload.get("next_steps")) if isinstance(payload, dict) else None
@@ -130,9 +149,7 @@ def proposed_next_steps(raw):
 
 
 def validate_complete(raw):
-    payload = _DECODER.decode(raw)
-    if isinstance(payload, dict) and "sections" in payload:
-        payload["sections"] = _unwrap_list(payload["sections"])
+    payload = _payload(raw)
     if not isinstance(payload, dict) or "sections" not in payload or not set(payload) <= {"sections", "next_steps"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
         raise ValueError("Invalid structured answer.")
     return payload["sections"]
