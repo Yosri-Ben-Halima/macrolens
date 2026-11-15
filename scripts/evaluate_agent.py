@@ -20,7 +20,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 from packages.agent import answer  # noqa: E402
 from packages.agent import service as agent_service  # noqa: E402
-from packages.agent.service import MAX_CALLS, MAX_INPUT_BYTES, provider  # noqa: E402
+from packages.agent.service import MAX_CALLS, MAX_INPUT_BYTES, WIDE_INPUT_BYTES, provider  # noqa: E402
 from packages.data.service import DataService  # noqa: E402
 
 ALLOWED_TOOLS = {"find_indicators", "resolve_countries", "analyze_series", "find_publications", "change_view"}
@@ -283,7 +283,9 @@ async def evaluate(case, result, service):
     require(bool(text.strip()), "empty answer")
     require(len(trace) <= MAX_CALLS, "tool call budget exceeded")
     require(all(t.get("name") in ALLOWED_TOOLS for t in trace), "attempted an unregistered tool")
-    require(result.get("diagnostics", {}).get("max_request_bytes", MAX_INPUT_BYTES + 1) <= MAX_INPUT_BYTES, "input byte budget exceeded")
+    # The agent's own cap depends on the provider: Groq's per-minute limit needs the small one.
+    limit = MAX_INPUT_BYTES if provider()[0] == "groq" else WIDE_INPUT_BYTES
+    require(result.get("diagnostics", {}).get("max_request_bytes", limit + 1) <= limit, "input byte budget exceeded")
     refs = set(re.findall(r"\[(E\d+)\]", text))
     ids = {e.get("evidence_id") for e in evidence}
     require(refs <= ids, "unknown evidence citation")

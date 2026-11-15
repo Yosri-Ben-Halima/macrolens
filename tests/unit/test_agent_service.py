@@ -1006,3 +1006,45 @@ async def test_answer_with_next_steps_before_sections_is_still_rendered(monkeypa
     assert not result["fallback"], result["diagnostics"]
     assert "1.5%" in result["answer_markdown"]
     assert {"kind": "question", "label": "What explains these changes?"} in result["next_steps"]
+
+
+async def test_a_refused_forced_tool_choice_is_asked_again_with_auto(monkeypatch):
+    payload = {"sections": [{"text": "France's GDP growth was {{F2}}.", "evidence_ids": ["E1"]}]}
+    refusal = httpx.Response(400, json={"error": {"message": "tool_choice: type \"tool\" and \"any\" are not supported for this model."}})
+    result, bodies, _ = await scripted(monkeypatch, [response([call()]), refusal, response([call("compose_answer", payload)])])
+    assert not result["fallback"]
+    assert bodies[1]["tool_choice"] != "auto" and bodies[2]["tool_choice"] == "auto"
+
+
+async def test_other_bad_requests_still_fall_back(monkeypatch):
+    result, bodies, _ = await scripted(monkeypatch, [response([call()]), httpx.Response(400, json={"error": {"message": "bad input"}}),
+                                                     response(content="Never reached.")])
+    assert result["fallback"] and len(bodies) == 2
+
+
+def test_only_groq_keeps_the_small_output_cap(monkeypatch):
+    monkeypatch.setenv("AGENT_PROVIDER", "groq")
+    assert agent._body([], [])["max_completion_tokens"] == agent.MAX_OUTPUT_TOKENS
+    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
+    assert agent._body([], [])["max_completion_tokens"] == agent.WIDE_OUTPUT_TOKENS
+
+
+async def test_a_model_that_calls_one_tool_per_round_can_still_change_the_view_and_answer(monkeypatch):
+    payload = {"sections": [{"text": "France's GDP growth was {{F2}}.", "evidence_ids": ["E1"]}]}
+    # Five single-tool rounds, then the answer: the shape Claude Sonnet 5.5 used for "show ... as bars".
+    replies = [response([call()]) for _ in range(5)] + [response([call("compose_answer", payload)])]
+    result, bodies, _ = await scripted(monkeypatch, replies)
+    assert not result["fallback"], result["diagnostics"].get("failure")
+    assert len(bodies) == 6
+
+
+def test_only_groq_keeps_the_small_input_cap(monkeypatch):
+    history = [{"role": "system", "content": "x"}, {"role": "user", "content": "y" * 20000}]
+    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
+    assert len(agent._json(agent._body(history, [])).encode()) > agent.MAX_INPUT_BYTES
+    monkeypatch.setenv("AGENT_PROVIDER", "groq")
+    try:
+        trimmed = agent._body(history, [])
+    except ValueError:
+        return
+    assert len(agent._json(trimmed).encode()) <= agent.MAX_INPUT_BYTES
