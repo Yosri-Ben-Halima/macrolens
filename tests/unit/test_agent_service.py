@@ -997,3 +997,12 @@ async def test_view_request_still_changes_the_view_when_the_model_is_unavailable
     assert action["by_rule"] is True
     assert action["action"]["explore"]["countries"] == ["FRA", "DEU"]
     assert action["action"]["explore"]["chart_types"] == {"gdp_growth": "bar"}
+
+
+async def test_answer_with_next_steps_before_sections_is_still_rendered(monkeypatch):
+    arguments = {"next_steps": [{"kind": "question", "label": "What explains these changes?"}],
+                 "sections": [{"text": "Growth slowed to {{F2}} in 2023.", "claims": [], "evidence_ids": ["E1"]}]}
+    result, _, _ = await scripted(monkeypatch, [response([call()]), response([call("compose_answer", arguments, "call_2")])])
+    assert not result["fallback"], result["diagnostics"]
+    assert "1.5%" in result["answer_markdown"]
+    assert {"kind": "question", "label": "What explains these changes?"} in result["next_steps"]

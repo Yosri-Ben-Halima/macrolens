@@ -37,7 +37,8 @@ MAX_CALLS = 6
 TIMEOUT_SECONDS = 30
 # Decided in "Set the retry and fallback policy": waiting for a retry may not push the answer past 20 s.
 RETRY_BUDGET_SECONDS = 20
-MAX_INPUT_BYTES = 10000
+# About 3.5K tokens: well inside Groq's 8K tokens-per-minute cap, with room for app state and the answer schema.
+MAX_INPUT_BYTES = 13000
 MAX_OUTPUT_TOKENS = 1000
 _MODEL_SLOTS = asyncio.Semaphore(2)
 # OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
@@ -582,6 +583,11 @@ def _argument_error(error):
 def _schemas(publications=False, actions=False):
     def clean(value):
         if isinstance(value, dict):
+            # "X or null" doubles the schema for every optional field; omitting a field already means null.
+            options = value.get("anyOf")
+            if isinstance(options, list) and len(options) == 2 and {"type": "null"} in options:
+                other = next(option for option in options if option != {"type": "null"})
+                value = {**{key: item for key, item in value.items() if key != "anyOf"}, **other}
             return {key: clean(item) for key, item in value.items() if key not in ("title", "default")}
         return [clean(item) for item in value] if isinstance(value, list) else value
     return [{"type": "function", "function": {"name": name, "description": _DESCRIPTIONS[name],
@@ -865,10 +871,19 @@ async def _model_turn(client, body, run):
         if len(tools) == 1 and next(iter(tools.values()))["function"]["name"] == "compose_answer":
             arguments = next(iter(tools.values()))["function"]["arguments"]
             try:
-                if draft.strip() or len(validate_complete(arguments)) != section_count:
+                if draft.strip():
                     raise ValueError("Invalid structured answer.")
+                sections = validate_complete(arguments)
+                # Streaming renders sections as they complete; any it could not see (for example when another
+                # field came first) are rendered now instead of rejecting a valid answer.
+                if len(sections) < section_count:
+                    raise ValueError("Invalid structured answer.")
+                rest = "".join(render_section(section, run) for section in sections[section_count:])
             except ValueError as error:
                 raise NarrativeFailure(emitted, arguments, str(error)) from error
+            if rest:
+                emitted += rest
+                await run.emit("answer_delta", delta=rest)
             return [], emitted, arguments
         if emitted:
             raise ValueError("A tool response mixed answer content and tool calls.")
