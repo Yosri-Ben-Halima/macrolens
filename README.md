@@ -61,7 +61,16 @@ docker build -t macrolens .
 docker run --rm -p 10000:10000 --env-file .env macrolens
 ```
 
-Root `render.yaml` configures one free service, `/health/ready` and `checksPass` deployment. Connect this private repository in Render, choose the release branch and enter the server-side Groq secret there. Free services can sleep; disclose the wake delay before a demo.
+Root `render.yaml` is a Render Blueprint with two free services from this repository. Both use `/health/ready` and deploy only after CI passes (`checksPass`).
+
+| Service | Branch | Model (`AGENT_MODEL`) | Address, if the name is free |
+| --- | --- | --- | --- |
+| `macrolens` (production) | `main` | `anthropic/claude-sonnet-5.5` | `macrolens.onrender.com` |
+| `dev-macrolens` (development) | `dev` | `nvidia/nemotron-3-ultra-550b-a55b` | `dev-macrolens.onrender.com` |
+
+To deploy, open Render and choose **New → Blueprint**. Connect this repository and enter `OPENROUTER_API_KEY` for each service when prompted.
+
+Free services share 750 instance hours a month and sleep after 15 idle minutes, so the first request after a sleep takes about a minute. Wake the production service before a demo.
 
 CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live Groq availability. Verify readiness and the complete public journey after deployment.
 

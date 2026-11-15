@@ -2,7 +2,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, feat/working-mvp]
+    branches: [main, dev, feat/working-mvp]
 permissions:
   contents: read
 jobs:
