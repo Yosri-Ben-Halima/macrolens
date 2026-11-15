@@ -78,6 +78,13 @@ Decided in [Choose the agent's model and provider](https://github.com/Yosri-Ben-
 
 `AGENT_PROVIDER` and `AGENT_MODEL` still switch the model.
 
+**Demo model:** Claude Sonnet 5.5 (`AGENT_MODEL=anthropic/claude-sonnet-5.5`). The owner decided this after the race extension:
+- Sonnet scored 33/36 (91.7%), the only model to pass the 90% bar.
+- Its median answer took 9.7 s.
+- It costs about $0.025 per answer.
+
+Nemotron stays the development default to save credit.
+
 ## 6. Retry and fallback (open)
 
 [Set the retry and fallback policy](https://github.com/Yosri-Ben-Halima/macrolens/issues/33). Standing rule from charting: retry within a time budget, then an honest fallback with verified data; app actions that need no model still work.

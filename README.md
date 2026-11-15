@@ -21,7 +21,7 @@ For frontend development, run `uv run uvicorn apps.api.app.main:app --port 8000`
 
 ## Assistant configuration
 
-Copy `.env.example` to the ignored root `.env` and set `OPENROUTER_API_KEY` for live server-side tool calling. The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_PROVIDER=groq` with `GROQ_API_KEY` still works. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
+Copy `.env.example` to the ignored root `.env` and set `OPENROUTER_API_KEY` for live server-side tool calling. The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_PROVIDER=groq` with `GROQ_API_KEY` still works. For the demo, set `AGENT_MODEL=anthropic/claude-sonnet-5.5`: it gave the best answers in the race (33/36), at about five times the cost. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
 
 `AGENT_MODE=fixture` is a server-only, explicitly labelled deterministic test mode. Use `AGENT_MODE=live` for real integration. Conversation context stays in the current browser session; there are no accounts or persistent chat database.
 
