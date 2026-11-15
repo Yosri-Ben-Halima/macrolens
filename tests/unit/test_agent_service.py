@@ -1027,3 +1027,12 @@ def test_only_groq_keeps_the_small_output_cap(monkeypatch):
     assert agent._body([], [])["max_completion_tokens"] == agent.MAX_OUTPUT_TOKENS
     monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
     assert agent._body([], [])["max_completion_tokens"] == agent.WIDE_OUTPUT_TOKENS
+
+
+async def test_a_model_that_calls_one_tool_per_round_can_still_change_the_view_and_answer(monkeypatch):
+    payload = {"sections": [{"text": "France's GDP growth was {{F2}}.", "evidence_ids": ["E1"]}]}
+    # Five single-tool rounds, then the answer: the shape Claude Sonnet 5.5 used for "show ... as bars".
+    replies = [response([call()]) for _ in range(5)] + [response([call("compose_answer", payload)])]
+    result, bodies, _ = await scripted(monkeypatch, replies)
+    assert not result["fallback"], result["diagnostics"].get("failure")
+    assert len(bodies) == 6

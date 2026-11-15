@@ -32,7 +32,9 @@ from packages.agent.narrative import schema as narrative_schema
 from packages.agent.publications import search_publications
 from packages.data.catalog import ALL_COUNTRIES
 
-MAX_ROUNDS = 4
+# Some models (Claude, for example) call one tool per round; the round limit leaves room for every allowed call
+# up to the call cap, plus the answer. MAX_CALLS and the time budget still bound the work.
+MAX_ROUNDS = 6
 MAX_CALLS = 6
 TIMEOUT_SECONDS = 30
 # Decided in "Set the retry and fallback policy": waiting for a retry may not push the answer past 20 s.
