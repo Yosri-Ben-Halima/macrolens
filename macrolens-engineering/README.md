@@ -1,6 +1,6 @@
 # MacroLens — Engineering Blueprint
 
-**Status:** specification and deployment scaffolding; NOT a complete implementation.\
+**Status:** original specification/research package. The executable MVP is now in the root `apps/` and `packages/`; use the [current README](../README.md) and [approved implementation contract](../docs/plans/mvp-implementation.md). Legacy deployment templates in this package are reference only.\
 **Target:** MoSEF Master 2 graded live demonstration.\
 **Reference visual:** user-provided Sherlock-style macroeconomic dashboard; inspired layout, original identity and UI.
 

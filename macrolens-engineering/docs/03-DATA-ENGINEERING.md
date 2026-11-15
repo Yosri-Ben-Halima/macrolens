@@ -12,7 +12,7 @@
 - GDP per capita (current US$): `NY.GDP.PCAP.CD` World Bank.
 - Total population: `SP.POP.TOTL` World Bank.
 - Exports of goods & services (% GDP): `NE.EXP.GNFS.ZS` World Bank.
-- Geography MVP: FRA, DEU, USA, GBR, TUN. World Bank identifiers should be validated through API contract tests before release.
+- Geography: 217 World Bank countries/economies, excluding regional/income aggregates; 27 countries in the current ECB HICP window. `packages/data/countries.json` records official metadata sources and retrieval time. Country selection may use an indicator's full coverage; missing observations remain explicit.
 
 ## Canonical observation schema
 ```

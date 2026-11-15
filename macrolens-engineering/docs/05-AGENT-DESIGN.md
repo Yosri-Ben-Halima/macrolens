@@ -1,5 +1,19 @@
 # 05 — Ask MacroLens: Grounded Agent Specification
 
+## Current implementation revision
+
+The live audit supersedes the original tool-router design below. Runtime truth is `packages/agent/service.py`, `facts.py` and `prompts/`. Current tool contracts are in `specs/agent-tools.json`; the rationale is in root `docs/plans/ask-agent-revision.md`.
+
+The LLM selects `find_indicators`, `resolve_countries`, `analyze_series` or, for explanations, `find_publications`. Analysis computes period-aware extrema, next-calendar recovery, summary and shared-period differences; it may create a requested line/bar chart atomically. Model inputs carry compact facts and references. UI evidence retains original observations and calculation rules. No unrelated comparison is seeded and charts are not unsolicited.
+
+Server-owned task skills cover discovery, trends, comparisons, charts, chart interpretation and broad economic assessment. The economy skill completes a GDP-growth/CPI/unemployment checklist through registered tools after the model resolves country and window. It defaults to the latest five comparable annual years for a broad full-history selection. Explicit question parameters override inherited conversation context; request and resolved context travel separately. The model writes the answer through compose_answer, a streamable assembly contract with interpretation, current fact IDs and citations. Numerical claims are rendered as scoped statements or bound inline observations with the same country, indicator, period and units. Verified dated report excerpts are separate contextual facts. Simple year-only follow-ups preserve the previous selection and load the requested year before synthesis. Economic evidence includes intermediate trajectories. Paragraphs are checked before streaming; one bounded rewrite can repair an invalid unpublished draft. These checks do not prove every qualitative interpretation or attribution correct: semantic acceptance remains essential.
+
+Budgets: 10,000 UTF-8 input bytes, 1,000 completion tokens, four model rounds/six tools, 30 seconds and two simultaneous model requests. Oversized requests are not blindly retried. Disabled AI reports configuration honestly. Fixture mode is labelled and is not live proof. Failed analysis does not substitute an unrelated dashboard selection.
+
+Publication retrieval uses the fixed World Bank Documents & Reports endpoint, at most three search results and two dated abstracts, an eight-second timeout and a 128 KiB response cap. No redirects or model-supplied URLs are fetched. Empty context is disclosed; report context is not causal identification. ECB publication retrieval is not implemented. Clear matching GDP summaries and single-year follow-ups preload the exact selection and spend one model call on interpretation; ambiguous and compound requests retain model planning.
+
+Chat retains history/drafts across context changes, forwards resolved context, cancels stale work and paints actual incoming text without a typewriter timer. Use `scripts/evaluate_agent.py` and `tests/fixtures/agent_acceptance.json` for live semantic acceptance. The remaining sections record the original blueprint; this revision takes precedence where they conflict.
+
 ## Why an agent rather than chat-only
 The model is not an economic database. It should identify which registered series to inspect, request actual observations through backend tools, run approved analytical calculations, and then explain the output with reproducible provenance. **No claim of current data without observation-level evidence.**
 

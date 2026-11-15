@@ -1,0 +1,82 @@
+{
+  "started_at": "2026-11-05T15:59:56.712592+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-120b",
+  "interval_seconds": 40,
+  "suite": "tests/fixtures/agent_analyst_journeys.json",
+  "suite_sha256": "517213431039a40d64de8b3d2772f16026105b93131d1f5d65a94ef70ab898c6",
+  "agent_source": {
+    "sha256": "910be1620f63911fab1437199f7e83f8e36b6ad4f0516822dc8166ca668074f4",
+    "files": {
+      "packages/agent/service.py": "22474b981daaf114c3d020fdb33d78ba0ac5f5c695d67b7062ced718e90d0b2b",
+      "packages/agent/facts.py": "593238673c0dab222f023abbb1a3bb9d25ff3ef4da99d84a96e1a75c621b948b",
+      "packages/agent/prompts/skills/charts.md": "6516e767baae546ff15c0ff13cf6bbd8d631351e0a28e97211109afab7a82e9d",
+      "packages/agent/prompts/skills/comparisons.md": "822999b7d8fc43e3a1b3a6d0218277fc4cfff6a9c9e53352a846c0f894c65032",
+      "packages/agent/prompts/skills/discovery.md": "331b0c715ad7ffeab588ed65ddf09b186bafcda51355f50e5ff189d1586acbf6",
+      "packages/agent/prompts/skills/economy.md": "1c0443fdcf8dd697fc2ef1c8b7b19165a2aa8fd1d294f13ec0a940f82041a361",
+      "packages/agent/prompts/skills/interpretation.md": "725b31642aa95efd84c72eee33375c989adb88d681c7c9eedd904bc73561f96d",
+      "packages/agent/prompts/skills/trends.md": "ec22fa84f336609e58923041691ceb449947e5c7e4a6b737b828adf19e49b4ab",
+      "packages/agent/prompts/system.md": "feb44419115a2f128568f596c214ed623621d4a5ae7c20494c8c3f7f97441464"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "economy_overview"
+  ],
+  "cases": [
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data supporting your conclusions.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion",
+        "no executed series evidence for the analyst journey",
+        "economy overview lacks growth, inflation, or unemployment evidence",
+        "economy overview does not identify France",
+        "economy overview does not cite inflation_cpi evidence",
+        "economy overview does not cite gdp_growth evidence",
+        "economy overview does not cite unemployment evidence",
+        "overview lacks independently supported numerical findings for at least two economic signals",
+        "economic signals use incompatible windows",
+        "overview discusses fewer than two economic signals",
+        "overview lacks prose connecting economic signals into an assessment"
+      ],
+      "answer": "The AI provider is rate-limiting this analysis. Please wait before retrying. No replacement analysis has been substituted. Adjust the selection or retry when the service is available.",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [],
+      "diagnostics": {
+        "max_request_bytes": 5457,
+        "failure": "ProviderFailure"
+      },
+      "chart_spec": null,
+      "warnings": [
+        "The AI provider is rate-limiting this analysis. Please wait before retrying."
+      ],
+      "evidence": [],
+      "duration_seconds": 0.42
+    }
+  ],
+  "passed": 0,
+  "failed": 1,
+  "duration_seconds": 0.42
+}

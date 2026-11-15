@@ -1,0 +1,118 @@
+import { useEffect, useState } from "react";
+import { ArrowDownToLine, ArrowUpRight, BookOpen, ChevronRight, ExternalLink, Globe2, Maximize2, RefreshCw } from "lucide-react";
+import Chart from "./Chart";
+import { api } from "./api";
+import type { Card, Catalog, Overview, Selection, Series } from "./types";
+import { formatValue } from "./types";
+
+interface Props {
+  catalog: Catalog;
+  overview: Overview | null;
+  selection: Selection;
+  onIndicator: (id: string) => void;
+  onCountry: (code: string) => void;
+  onExplore: (id: string) => void;
+  onInspect: (series: Series) => void;
+  onRefresh: () => void;
+  refreshing: boolean;
+  error: string;
+}
+
+function cardSeries(card: Card, country: string): Series {
+  const history = card.sparkline?.length ? card.sparkline : card.period ? [{ period: card.period, value: card.value }] : [];
+  return {
+    indicator: card.indicator, countries: [country], transform: "level",
+    observations: history.map(row => ({ ...row, country })),
+    lineage: card.lineage ? [card.lineage] : [],
+    coverage: { [country]: { start: history[0]?.period ?? null, end: history.at(-1)?.period ?? null, last_observed_period: card.period } },
+    warnings: card.warnings,
+  };
+}
+
+function MiniTrend({ card }: { card: Card }) {
+  const points = card.sparkline ?? [];
+  const values = points.flatMap(point => point.value == null ? [] : [point.value]);
+  if (values.length < 2) return <span className="mini-trend-empty">{card.period ?? "Awaiting data"}</span>;
+  const low = Math.min(...values), span = Math.max(...values) - low || 1;
+  const segments: string[] = [];
+  let path = "";
+  points.forEach((point, index) => {
+    if (point.value == null) { if (path) segments.push(path); path = ""; return; }
+    path += `${path ? "L" : "M"}${(index / Math.max(points.length - 1, 1) * 120).toFixed(1)},${(24 - (point.value - low) / span * 20).toFixed(1)} `;
+  });
+  if (path) segments.push(path);
+  return <svg viewBox="0 0 120 28" className="mini-trend" role="img" aria-label={`${card.indicator.label}, ${points[0]?.period} to ${points.at(-1)?.period}; exact values in Explore`}>
+    {segments.map((segment, index) => <path key={index} d={segment} fill="none" stroke="currentColor" strokeWidth="1.5" />)}
+  </svg>;
+}
+
+export default function OverviewDashboard({ catalog, overview, selection, onIndicator, onCountry, onExplore, onInspect, onRefresh, refreshing, error }: Props) {
+  const country = selection.countries[0];
+  const countryName = catalog.countries.find(item => item.code === country)?.label ?? country;
+  const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.id !== "hicp_annual_rate").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
+  const find = (id: string) => cards.find(card => card.indicator.id === id);
+  const [monthly, setMonthly] = useState<Series | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const indicator = catalog.indicators.find(item => item.id === "hicp_annual_rate");
+    setMonthly(null);
+    if (!indicator?.countries.includes(country)) return () => controller.abort();
+    void (async () => {
+      for (const refresh of [false, true]) {
+        try {
+          const data = await api.series({ indicator_id: indicator.id, countries: [country], transform: "level" }, refresh, controller.signal);
+          if (!controller.signal.aborted) setMonthly(data);
+        } catch { /* Annual CPI remains usable when monthly HICP cannot load. */ }
+        if (controller.signal.aborted) return;
+      }
+    })();
+    return () => controller.abort();
+  }, [country, catalog]);
+  const focusCard = find(selection.indicator_id === "gdp_growth" ? "gdp_per_capita" : selection.indicator_id) ?? find("gdp_per_capita") ?? cards[0];
+  const focus = selection.indicator_id === "hicp_annual_rate" && monthly ? monthly : focusCard ? cardSeries(focusCard, country) : null;
+  const growthCard = find("gdp_growth") ?? cards[0];
+  const growth = growthCard ? cardSeries(growthCard, country) : null;
+  const monthlyRows = monthly?.observations.filter(row => row.value != null) ?? [];
+  const latestMonthly = monthlyRows.at(-1);
+  const inflation = find("inflation_cpi"), labor = find("unemployment"), population = find("population"), output = find("gdp_per_capita"), trade = find("exports_pct_gdp");
+
+  function metric(card: Card | undefined, label?: string) {
+    if (!card) return null;
+    return <button className="category-metric" onClick={() => onExplore(card.indicator.id)} key={card.indicator.id}>
+      <span>{label ?? card.indicator.label}</span>
+      <strong>{formatValue(card.value, card.indicator.unit, true)}</strong>
+      <small>{card.period ?? "No observation"} · {card.indicator.unit}</small>
+      <MiniTrend card={card} />
+    </button>;
+  }
+
+  function chartHeader(data: Series, title: string) {
+    return <header className="dashboard-card-heading"><h2>{title}</h2><span>{data.observations[0]?.period} — {data.observations.at(-1)?.period}</span>
+      <button className="icon-button" aria-label={`Inspect ${title} sources`} onClick={() => onInspect(data)}><BookOpen size={13} /></button>
+      <button className="icon-button" aria-label={`Expand ${title}`} onClick={() => onExplore(data.indicator.id)}><Maximize2 size={13} /></button>
+    </header>;
+  }
+
+  return <div className="macro-dashboard">
+    <section className="snapshot-strip" aria-label="Economic snapshot">
+      <div className="snapshot-heading"><h1>Macroeconomics</h1><label><Globe2 size={13} /><select aria-label="Overview country" value={country} onChange={event => onCountry(event.target.value)}>{catalog.countries.map(item => <option value={item.code} key={item.code}>{item.label}</option>)}</select></label><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
+      {error && <p className="dashboard-error" role="alert">{error}</p>}
+      <div className="snapshot-metrics">{cards.map(card => <button aria-label={`Select ${card.indicator.label}`} aria-pressed={selection.indicator_id === card.indicator.id} className={`snapshot-metric ${selection.indicator_id === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => onIndicator(card.indicator.id)}>
+        <span>{({inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP"} as Record<string,string>)[card.indicator.id] ?? card.indicator.label}</span><strong>{formatValue(card.value, card.indicator.unit, true)}</strong><small>{card.period ?? "Loading"}</small>
+        <em>{card.change == null ? "—" : `${card.change > 0 ? "+" : ""}${formatValue(card.change, card.change_unit)} vs ${card.previous_period}`}</em>
+      </button>)}</div>
+    </section>
+
+    <div className="dashboard-charts">
+      <section className="dashboard-chart-card">{focus && <>{chartHeader(focus, focus.indicator.label)}<div className="dashboard-chart-meta"><strong>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</strong><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={153} /><div className="dashboard-chart-footer"><span>{countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span><a href={focus.lineage[0]?.source_url} target="_blank" rel="noreferrer">Source <ExternalLink size={10} /></a><button onClick={() => onExplore(focus.indicator.id)}>Explore <ChevronRight size={11} /></button></div></>}</section>
+      <section className="dashboard-chart-card">{growth && <>{chartHeader(growth, "GDP growth")}<div className="dashboard-chart-meta"><strong>{formatValue(growthCard.value, growth.indicator.unit)}</strong><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={153} /><div className="dashboard-chart-footer"><span>Constant local currency · annual %</span><a href={`/api/v1/series/gdp_growth/export.csv?countries=${country}`} download><ArrowDownToLine size={11} /> CSV</a><button onClick={() => onExplore("gdp_growth")}>Explore <ChevronRight size={11} /></button></div></>}</section>
+    </div>
+
+    <div className="dashboard-categories">
+      <section className="dashboard-category"><header><h2>Prices & inflation</h2><span>Annual / monthly</span><button aria-label="Explore price data" onClick={() => onExplore("inflation_cpi")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(inflation, "Consumer price inflation")}<button className="category-metric" disabled={!monthly} onClick={() => onExplore("hicp_annual_rate")}><span>Harmonised inflation</span><strong>{formatValue(latestMonthly?.value, "percent")}</strong><small>{latestMonthly ? `${latestMonthly.period} · ECB HICP` : "France / Germany only"}</small>{latestMonthly?.status === "E" && <small>Estimated observation</small>}<span className="monthly-source">Monthly · annual rate</span></button></div></section>
+      <section className="dashboard-category"><header><h2>Labor & population</h2><span>World Bank</span><button aria-label="Explore labor data" onClick={() => onExplore("unemployment")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(labor, "Unemployment rate")}{metric(population, "Total population")}</div></section>
+      <section className="dashboard-category"><header><h2>Output & income</h2><span>Annual</span><button aria-label="Explore output data" onClick={() => onExplore("gdp_per_capita")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(output, "GDP per person")}{metric(growthCard, "Real GDP growth")}</div></section>
+      <section className="dashboard-category"><header><h2>Trade & openness</h2><span>World Bank</span><button aria-label="Explore trade data" onClick={() => onExplore("exports_pct_gdp")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(trade, "Exports of goods & services")}<div className="category-metric trade-change"><span>Change from prior year</span><strong>{trade?.change == null ? "—" : formatValue(trade.change, "percentage points")}</strong><small>{trade?.previous_period && trade?.period ? `${trade.previous_period} → ${trade.period}` : "No prior observation"}</small><p>Observed values. No interpolation.</p></div></div></section>
+    </div>
+  </div>;
+}

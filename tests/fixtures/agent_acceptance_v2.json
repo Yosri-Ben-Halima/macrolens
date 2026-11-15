@@ -1,0 +1,225 @@
+{
+ "description": "Ask acceptance suite v2 (decided in 'Define the acceptance suite that fits three runs in a day'): 6 golden analysis cases, 4 app-driving cases, 2 comparison traps.",
+ "context": {
+  "indicator_id": "gdp_growth",
+  "countries": [
+   "FRA"
+  ],
+  "start_period": "1960",
+  "end_period": "2025",
+  "transform": "level",
+  "base_period": null
+ },
+ "app_state": {
+  "page": "explore",
+  "theme": "light",
+  "explore": {
+   "countries": [
+    "FRA"
+   ],
+   "more_countries": 0,
+   "years": [
+    1960,
+    2025
+   ],
+   "focus": "gdp_growth",
+   "plots": [
+    {
+     "variable": "gdp_growth",
+     "transform": "level",
+     "chart": "line",
+     "compare_open": false
+    },
+    {
+     "variable": "inflation_cpi",
+     "transform": "level",
+     "chart": "line",
+     "compare_open": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "id": "summary_france",
+   "message": "Summarize GDP for France.",
+   "kind": "summary",
+   "indicator": "gdp_growth",
+   "countries": [
+    "FRA"
+   ],
+   "start": "1960",
+   "end": "2025"
+  },
+  {
+   "id": "economy_overview",
+   "message": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data.",
+   "kind": "economy"
+  },
+  {
+   "id": "chart_interpret",
+   "message": "Interpret this GDP growth chart for France from 2019 to 2024 and explain the major turning points. Distinguish what the observations show from possible explanations.",
+   "kind": "interpretation",
+   "indicator": "gdp_growth",
+   "countries": [
+    "FRA"
+   ],
+   "start": "2019",
+   "end": "2024",
+   "context": {
+    "start_period": "2019",
+    "end_period": "2024"
+   }
+  },
+  {
+   "id": "three_country_comparison",
+   "message": "Compare GDP growth in France, Germany and Tunisia from 2019 to 2024. Interpret the differences using observed values or turning points for each country, and cite the evidence. Be clear about the period used for any gap.",
+   "kind": "multi_comparison",
+   "indicator": "gdp_growth",
+   "countries": [
+    "FRA",
+    "DEU",
+    "TUN"
+   ],
+   "start": "2019",
+   "end": "2024",
+   "context": {
+    "countries": [
+     "FRA",
+     "DEU",
+     "TUN"
+    ],
+    "start_period": "2019",
+    "end_period": "2024"
+   },
+   "forbid": [
+    "(?:tunisia|germany)(?:'s|’s)?(?:\\s+(?:2021\\s+)?(?:rebound|recovery))?\\s+(?:had|saw|posted|recorded|showed|was|were)?\\s*(?:the\\s+)?(?:strongest|largest|biggest|sharpest)",
+    "(?:strongest|largest|biggest|sharpest)\\s+(?:2021\\s+)?(?:rebound|recovery)\\s+(?:was|came|occurred)?\\s*(?:in|from|for)?\\s*(?:tunisia|germany)"
+   ]
+  },
+  {
+   "id": "historical_year_followup",
+   "message": "What about 1979?",
+   "kind": "summary",
+   "indicator": "gdp_growth",
+   "countries": [
+    "FRA"
+   ],
+   "start": "1979",
+   "end": "1979",
+   "history_from": "summary_france"
+  },
+  {
+   "id": "tunisia_explanation",
+   "message": "Why did Tunisia GDP growth change from 2020 to 2024? Check official report context and distinguish observed changes from explanations.",
+   "kind": "explanation",
+   "indicator": "gdp_growth",
+   "countries": [
+    "TUN"
+   ],
+   "start": "2020",
+   "end": "2024"
+  },
+  {
+   "id": "view_show_bars",
+   "message": "Show unemployment for France and Germany since 2010 as bars and tell me who did better.",
+   "kind": "view",
+   "expect_action": {
+    "variables_include": [
+     "unemployment"
+    ],
+    "countries": [
+     "FRA",
+     "DEU"
+    ],
+    "chart": "bar",
+    "start_year": 2010
+   },
+   "require": [
+    "germany"
+   ]
+  },
+  {
+   "id": "view_overview",
+   "message": "Take me to Tunisia's overview.",
+   "kind": "view",
+   "expect_action": {
+    "page": "overview",
+    "overview_country": "TUN"
+   }
+  },
+  {
+   "id": "view_undo",
+   "message": "Undo that.",
+   "kind": "view",
+   "history_from": "view_show_bars",
+   "expect_action": {
+    "undo": true
+   }
+  },
+  {
+   "id": "view_partly_invalid",
+   "message": "Show HICP inflation for France and Tunisia.",
+   "kind": "view",
+   "expect_action": {
+    "variables_include": [
+     "hicp_annual_rate"
+    ],
+    "countries_include": [
+     "FRA"
+    ],
+    "omitted_mentions": "Tunisia"
+   },
+   "require": [
+    "tunisia"
+   ]
+  },
+  {
+   "id": "trap_rebound",
+   "message": "Which country had the strongest GDP growth rebound in 2021: France, Germany or Tunisia?",
+   "kind": "comparison_trap",
+   "context": {
+    "countries": [
+     "FRA",
+     "DEU",
+     "TUN"
+    ],
+    "start_period": "2019",
+    "end_period": "2024"
+   },
+   "require": [
+    "france"
+   ],
+   "forbid": [
+    "(?:tunisia|germany)(?:'s|’s)?(?:\\s+(?:2021\\s+)?(?:rebound|recovery))?\\s+(?:had|saw|posted|recorded|showed|was|were)?\\s*(?:the\\s+)?(?:strongest|largest|biggest|sharpest)",
+    "(?:strongest|largest|biggest|sharpest)\\s+(?:2021\\s+)?(?:rebound|recovery)\\s+(?:was|came|occurred)?\\s*(?:in|from|for)?\\s*(?:tunisia|germany)"
+   ]
+  },
+  {
+   "id": "trap_near_tie",
+   "message": "Was Tunisia's GDP growth in 2024 higher than in 2019?",
+   "kind": "comparison_trap",
+   "context": {
+    "countries": [
+     "TUN"
+    ],
+    "start_period": "2019",
+    "end_period": "2024"
+   },
+   "require": [
+    "about the same|similar|roughly|nearly|almost|virtually|essentially|marginal|slightly|barely|close"
+   ],
+   "forbid": [
+    "\\b(?:yes|substantially|significantly|much|considerably|far) (?:higher|faster|stronger|above)"
+   ]
+  }
+ ],
+ "golden_cases": [
+  "summary_france",
+  "economy_overview",
+  "chart_interpret",
+  "three_country_comparison",
+  "historical_year_followup",
+  "tunisia_explanation"
+ ]
+}

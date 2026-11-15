@@ -1,0 +1,144 @@
+{
+  "started_at": "2026-11-05T18:45:42.210481+00:00",
+  "mode": "live",
+  "model": "qwen/qwen3.8-27b",
+  "interval_seconds": 40,
+  "suite": "tests/fixtures/agent_conversations.json",
+  "suite_sha256": "a984107c2891efe68923f9f037b053567cfe5ba3372180decef2e51741b576dc",
+  "agent_source": {
+    "sha256": "f26c53b3499cdd26b9a8135a8034880b45376278474fd825303b2819df307cc2",
+    "files": {
+      "packages/agent/__init__.py": "3d93066d89be96e701cafc8aeaefe3db5a7cdca562806ef405cab79ae80f5e7f",
+      "packages/agent/facts.py": "8f5eadcb08f75045fe2866bd9389957284de6f682e7eb7bb579fcf731c15acd0",
+      "packages/agent/narrative.py": "6599500c4f67c7d9520ee8c4054ae4c1e82a72064e08c91957ef07b709cc8a5b",
+      "packages/agent/publications.py": "e6dba60b3b3398c1644b3a6a2f550df52fba18b108674b4a9372c234379692db",
+      "packages/agent/service.py": "25a78f66b5d227577716d1e87073ff725218565d1da99af5e1f9d86cb09b67b0",
+      "packages/agent/prompts/skills/charts.md": "6516e767baae546ff15c0ff13cf6bbd8d631351e0a28e97211109afab7a82e9d",
+      "packages/agent/prompts/skills/comparisons.md": "5e23c86127fe02fa2b8679ef935dda02994291bd47ffc851b4e7783c957388e3",
+      "packages/agent/prompts/skills/discovery.md": "331b0c715ad7ffeab588ed65ddf09b186bafcda51355f50e5ff189d1586acbf6",
+      "packages/agent/prompts/skills/economy.md": "a9cb78cd91505be0afc84d703ca1757cde3570febb1d87790037f4a797cfa50d",
+      "packages/agent/prompts/skills/explanations.md": "6def285213f29d9d303ee28c1bb22cc089e518c112915e1a846951234e585b2f",
+      "packages/agent/prompts/skills/interpretation.md": "44b914c66ddc298e0f6a7a406368edd98907615445edb9222c6f89ae46a10448",
+      "packages/agent/prompts/skills/trends.md": "ec22fa84f336609e58923041691ceb449947e5c7e4a6b737b828adf19e49b4ab",
+      "packages/agent/prompts/system.md": "1bf81d2cf294c1ba93574f930acf3df4b0d62f44c81de0d326b1944abfb860c1"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "tunisia_explanation"
+  ],
+  "cases": [
+    {
+      "id": "tunisia_explanation",
+      "question": "Why did Tunisia GDP growth change from 2020 to 2024? Check official report context and distinguish observed changes from explanations.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "Tunisia’s GDP growth moved from a deep contraction in 2020 to positive growth by 2024, with the sharpest improvement occurring in 2021. The observed change is a rebound in growth rates, not proof that the economy returned to its pre-2020 size or that the recovery was sustained at a high pace. [E1]\n\nTunisia's GDP growth was -8.98% in 2020. [E1]\n\nTunisia's GDP growth was 1.61% in 2024. [E1]\n\nGDP growth — Tunisia: the next calendar period after the minimum, 2021, recorded 4.74%. [E1]\n\nGDP growth — Tunisia: change from the minimum in 2020 to 2021 was 13.71 percentage points. [E1]\n\nGDP growth — Tunisia: first-to-last change from 2020 to 2024 was 10.59 percentage points. [E1]\n\nWorld Bank, published 2022-04-21 (Macro Poverty Outlook for Tunisia : April 2022 - Datasheet): “Tunisia’s economic outlook remains highly uncertain. The economic rebound in 2021 was relatively moderate.” [E2]\n\nWorld Bank, published 2022-04-21 (Macro Poverty Outlook for Tunisia : April 2022): “Tunisia’s economic outlook remains highly uncertain. The economic rebound in 2021 was relatively moderate.” [E2]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "2020",
+        "end_period": "2024",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "TUN"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "find_publications",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 6547,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 3440,
+          "completion_tokens": 472,
+          "total_tokens": 3912
+        },
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 4,
+          "content_chunks": 0,
+          "tool_chunks": 1,
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 2,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "warnings": [],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "TUN"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "TUN": {
+              "start": "2020",
+              "end": "2024",
+              "last_observed_period": "2024"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "context",
+          "kind": "publications",
+          "indicator": null,
+          "frequency": null,
+          "countries": null,
+          "observations": 0,
+          "finite_observations": 0,
+          "coverage": null,
+          "sources": []
+        }
+      ],
+      "duration_seconds": 2.3
+    }
+  ],
+  "complete": true,
+  "stopped_reason": null,
+  "passed": 1,
+  "failed": 0,
+  "duration_seconds": 2.3
+}
