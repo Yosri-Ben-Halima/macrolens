@@ -128,7 +128,11 @@ def test_undeclared_ranking_without_slots_is_rejected():
         render(section, _run())
 
 
-def test_describing_words_need_a_figure_even_with_claims():
-    section = {"text": "Growth swung sharply and then settled at a modest pace.", "claims": [{"relation": "greater", "left": "F4", "right": ["F7"]}], "evidence_ids": ["E1"]}
-    with pytest.raises(ValueError, match="Describing words"):
-        render(section, _run())
+def test_describing_words_are_checked_over_the_whole_answer():
+    # A summary section may describe before a later section shows the figures; the answer as a whole is checked.
+    run_ = _run()
+    run_.describing_pending, run_.figures_shown = False, False
+    render({"text": "Growth swung sharply and then settled at a modest pace.", "claims": [], "evidence_ids": ["E1"]}, run_)
+    assert run_.describing_pending and not run_.figures_shown
+    render({"text": "It fell to {{F1}} in 2020.", "claims": [], "evidence_ids": ["E1"]}, run_)
+    assert run_.figures_shown

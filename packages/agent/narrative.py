@@ -264,8 +264,11 @@ def render(section, run):
     retained, validation_parts, inline_ids = [], [], set()
     labels = [item["label"] for item in run.catalog["countries"]] if getattr(run, "catalog", None) else []
     attached = set()
+    # Describing words need a figure somewhere in the answer; a summary section may come before the figures.
     if section.text and _DESCRIBING.search(section.text) and not slotted and not section.fact_ids:
-        _fail(run, "Describing words such as 'sharp' or 'modest' need the figure they describe in the same section.")
+        run.describing_pending = True
+    if slotted or section.fact_ids:
+        run.figures_shown = True
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
         slots = _SLOT.findall(normalized)

@@ -99,3 +99,8 @@ def test_rule_reader_returns_none_for_non_view_text():
     from packages.agent.actions import parse
     assert parse("Hmm, interesting", CATALOG) is None
     assert parse("Undo that", CATALOG).undo is True
+
+
+def test_focusing_a_variable_that_is_not_shown_adds_it():
+    action, _, _ = plan(ChangeView(focus="hicp_annual_rate", countries=["FRA"]), CATALOG, STATE, "Show HICP for France")
+    assert action["explore"]["variables"] == ["hicp_annual_rate"] and action["explore"]["focus"] == "hicp_annual_rate"
