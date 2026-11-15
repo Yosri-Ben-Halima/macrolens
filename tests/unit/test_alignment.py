@@ -50,7 +50,7 @@ def test_every_catalog_indicator_declares_its_kind(indicator_id, kind):
 
 
 def test_catalog_start_needs_no_backcasting():
-    # Latest first observation among the 30 verified series is unemployment, 1991.
+    # Latest first observation among the 24 verified series is unemployment, 1991.
     start, _ = panel_window(CATALOG, TODAY)
     assert start >= 1991
 
@@ -62,7 +62,7 @@ def test_align_panel_trims_completes_and_reports():
     inputs = [
         SeriesInput("inflation_cpi", "USA", SeriesKind.RATE, yearly(1960, 2024), {"2025": cpi_estimate}),
         SeriesInput("unemployment", "FRA", SeriesKind.RATE, yearly(1991, 2025)),
-        SeriesInput("population", "TUN", SeriesKind.LEVEL, yearly(1960, 2026, lambda y: 1e6 * 1.01 ** (y - 1960))),
+        SeriesInput("population", "GBR", SeriesKind.LEVEL, yearly(1960, 2026, lambda y: 1e6 * 1.01 ** (y - 1960))),
     ]
     panel = align_panel(inputs, 1991, 2025)
 
@@ -79,7 +79,7 @@ def test_align_panel_trims_completes_and_reports():
 
 
 def test_align_panel_backcasts_a_late_starting_series():
-    panel = align_panel([SeriesInput("unemployment", "TUN", SeriesKind.RATE, yearly(1993, 2025))], 1991, 2025)
+    panel = align_panel([SeriesInput("unemployment", "DEU", SeriesKind.RATE, yearly(1993, 2025))], 1991, 2025)
     rows = panel[0].rows
     assert [row.fill_method for row in rows[:2]] == [FillMethod.AR1, FillMethod.AR1]
     assert panel[0].filled == 2
@@ -87,7 +87,7 @@ def test_align_panel_backcasts_a_late_starting_series():
 
 def test_dropped_counts_only_observed_values():
     rows = [RawObservation(str(y), None) for y in range(1960, 1984)] + yearly(1984, 2025)
-    [series] = align_panel([SeriesInput("inflation_cpi", "TUN", SeriesKind.RATE, rows)], 1991, 2025)
+    [series] = align_panel([SeriesInput("inflation_cpi", "GBR", SeriesKind.RATE, rows)], 1991, 2025)
     assert series.dropped_before_start == 7  # 1984-1990, not the 24 null rows
 
 

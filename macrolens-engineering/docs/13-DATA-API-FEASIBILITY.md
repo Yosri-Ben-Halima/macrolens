@@ -1,6 +1,6 @@
 # 13 — World Bank and ECB API feasibility
 
-Checked **5 November 2026** through bounded, credential-free HTTPS requests. Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
+Checked **5 November 2026** through bounded, credential-free HTTPS requests. Tunisia (TUN) was dropped from scope on 15 November 2026; its probe results below are kept as a historical record. See [granular data sources](14-GRANULAR-DATA-SOURCES.md) for monthly and quarterly coverage. Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
 
 ## Decision
 

@@ -12,7 +12,7 @@
 - GDP per capita (current US$): `NY.GDP.PCAP.CD` World Bank.
 - Total population: `SP.POP.TOTL` World Bank.
 - Exports of goods & services (% GDP): `NE.EXP.GNFS.ZS` World Bank.
-- Geography MVP: FRA, DEU, USA, GBR, TUN. World Bank identifiers should be validated through API contract tests before release.
+- Geography MVP: FRA, DEU, USA, GBR (Tunisia dropped 2026-11-15). World Bank identifiers should be validated through API contract tests before release.
 
 ## Canonical observation schema
 ```

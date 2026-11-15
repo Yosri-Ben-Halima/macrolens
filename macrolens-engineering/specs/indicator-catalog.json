@@ -3,7 +3,7 @@
   "panel": {
     "start_year": 1991,
     "end": "last_closed_year",
-    "note": "Latest first observation among the 30 verified series is unemployment (1991). Every series is trimmed to this window and completed; fills are flagged."
+    "note": "Latest first observation among the 24 verified World Bank series (4 countries x 6 indicators) is unemployment (1991). Every series is trimmed to this window and completed; fills are flagged. Tunisia was dropped from scope on 2026-11-15."
   },
   "world_bank": {
     "gdp_growth": {
@@ -26,8 +26,7 @@
             "FRA",
             "DEU",
             "USA",
-            "GBR",
-            "TUN"
+            "GBR"
           ],
           "consistency_tolerance": 0.1,
           "verified": "2026-11-15: USA 1991-2024 max abs diff 0.066 pp vs World Bank"
@@ -75,8 +74,7 @@
     "FRA",
     "DEU",
     "USA",
-    "GBR",
-    "TUN"
+    "GBR"
   ],
   "ecb": {
     "status": "P1; sample mappings verified 2026-11-05, application adapter not implemented",

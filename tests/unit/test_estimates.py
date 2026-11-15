@@ -29,7 +29,7 @@ def test_parse_imf_selects_country_from_multi_country_payload():
 
 def test_parse_imf_unknown_country_raises():
     with pytest.raises(KeyError):
-        parse_imf_datamapper(IMF, "PCPIPCH", "TUN")
+        parse_imf_datamapper(IMF, "PCPIPCH", "ITA")
 
 
 def test_parse_fred_annual_csv():

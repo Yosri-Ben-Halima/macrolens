@@ -68,7 +68,7 @@ def test_trailing_null_is_after_latest_observation():
 
 
 def test_late_series_start_is_before_first_observation():
-    # TUN CPI starts in 1984.
+    # A series that starts after the requested window opens.
     rows = [obs("1982", None), obs("1984", 8.0), obs("1985", 7.0)]
     assessed = assess_missingness(rows, Frequency.A, "1982", "1985")
     assert reasons(assessed) == {
