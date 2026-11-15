@@ -147,3 +147,18 @@ def test_next_steps_folded_into_the_sections_text_are_restored():
     raw = json.dumps({"sections": text})
     assert validate_complete(raw) == sections
     assert proposed_next_steps(raw) == steps
+
+
+def test_claims_sent_beside_the_sections_are_restored_to_their_section():
+    import json
+
+    from packages.agent.narrative import validate_complete
+
+    sections = [{"text": "Growth was steady.", "evidence_ids": ["E1"]},
+                {"text": "It was {{F2}} against {{F1}}.", "evidence_ids": ["E1"]}]
+    claims = [{"relation": "about_same", "left": "F2", "right": ["F1"]}]
+    # The shape Claude Sonnet 5.5 sent without a forced tool choice.
+    restored = validate_complete(json.dumps({"sections": sections, "claims": json.dumps(claims)}))
+    assert "claims" not in restored[0] and restored[1]["claims"] == claims
+    inside = [{"text": "It was {{F2}}.", "evidence_ids": ["E1"], "claims": json.dumps(claims)}]
+    assert validate_complete(json.dumps({"sections": inside}))[0]["claims"] == claims
