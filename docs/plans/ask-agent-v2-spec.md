@@ -60,9 +60,23 @@ Decided in [How suggested next steps are produced](https://github.com/Yosri-Ben-
 - Model proposes; server keeps valid ones and fills gaps by rule. Up to three chips: follow-up question, view change, open sources.
 - Fallback answers show only Retry; refusals and pure view changes show none.
 
-## 5. Model and provider (open)
+## 5. Model and provider (decided 2026-11-15)
 
-[Choose the agent's model and provider](https://github.com/Yosri-Ben-Halima/macrolens/issues/27), from [Test shortlisted models head to head on the golden suite](https://github.com/Yosri-Ben-Halima/macrolens/issues/26). The provider is already configurable (`AGENT_PROVIDER`, `AGENT_MODEL`).
+Decided in [Choose the agent's model and provider](https://github.com/Yosri-Ben-Halima/macrolens/issues/27), from the [final v2 model race](../evidence/race-v2-2026-11-15.md).
+
+**Default:** Nemotron 3 Ultra on OpenRouter's paid endpoint, `nvidia/nemotron-3-ultra-550b-a55b`.
+
+**Race result against gpt-oss-120b:**
+- Both scored 27/36.
+- Nemotron gave the better answers.
+- It was faster: median 4.2 s.
+- It cost about $0.0045 per answer.
+
+**Not chosen:**
+- Free endpoints (Nemotron `:free`, Groq gpt-oss) were not reliable enough for a live demo.
+- No backup model.
+
+`AGENT_PROVIDER` and `AGENT_MODEL` still switch the model.
 
 ## 6. Retry and fallback (open)
 

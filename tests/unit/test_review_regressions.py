@@ -103,6 +103,8 @@ def test_provider_selection(monkeypatch):
     from packages.agent.service import provider
     for name in ("AGENT_PROVIDER", "AGENT_MODEL", "GROQ_MODEL"):
         monkeypatch.delenv(name, raising=False)
+    assert provider() == ("openrouter", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b")
+    monkeypatch.setenv("AGENT_PROVIDER", "groq")
     assert provider() == ("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b")
     monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
     monkeypatch.setenv("AGENT_MODEL", "some/model")
