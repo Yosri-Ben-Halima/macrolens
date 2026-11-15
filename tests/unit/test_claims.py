@@ -136,3 +136,19 @@ def test_describing_words_are_checked_over_the_whole_answer():
     assert run_.describing_pending and not run_.figures_shown
     render({"text": "It fell to {{F1}} in 2020.", "claims": [], "evidence_ids": ["E1"]}, run_)
     assert run_.figures_shown
+
+
+def test_a_falling_verb_shows_the_size_of_a_negative_change():
+    facts = {**FACTS, "F20": {**fact("DEU", "2025", -3.33, unit="percentage points"), "kind": "net_change", "display": "-3.33 percentage points"}}
+    run_ = _run()
+    run_.facts = facts
+    out = render({"text": "Germany's unemployment fell by {{F20}} over the period.", "claims": [], "evidence_ids": ["E1"]}, run_)
+    assert "fell by 3.33 percentage points" in out
+
+
+def test_fallback_statements_are_not_repeated():
+    run_ = _run(repaired=True)
+    section = {"text": "Tunisia's rebound to {{F6}} was the strongest. Tunisia's rebound to {{F6}} led the group.",
+               "claims": [{"relation": "max_of", "left": "F6", "right": ["F4", "F5"]}], "evidence_ids": ["E1"]}
+    out = render(section, run_)
+    assert out.count("TUN gdp_growth was 4.74 in 2021.") == 1
