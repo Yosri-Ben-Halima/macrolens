@@ -6,6 +6,8 @@ import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
+from packages.agent import claims as comparisons
+
 _QUANTITY_UNIT = re.compile(r"\d\s*(?:%|percent\b|percentage|persons\b|people\b|dollars\b|USD\b|EUR\b|million\b|billion\b)|[$€£]\s*\d", re.I)
 
 # The same measurements spelled out ("about one and a half percent") must also come from facts.
@@ -27,22 +29,44 @@ def without_named_terms(text):
     return _NAMED_TERM.sub(" ", text)
 
 
+_SLOT = re.compile(r"\{\{(F\d+)\}\}")
+_DESCRIBING = re.compile(r"\b(?:sharp(?:ly)?|modest(?:ly)?|strong(?:ly)?|weak(?:ly)?|steep(?:ly)?|dramatic(?:ally)?|slight(?:ly)?|robust|sluggish|marked(?:ly)?)\b", re.I)
+
+
+class Claim(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    relation: StrictStr
+    left: StrictStr
+    right: list[StrictStr] = Field(min_length=1, max_length=6)
+
+
 class Section(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+    # Figures appear as {{F#}} slots that the server fills with verified values.
     text: StrictStr = Field(max_length=2000)
-    # A three-country comparison needs several facts per country in one section.
-    fact_ids: list[StrictStr] = Field(max_length=12)
-    evidence_ids: list[StrictStr] = Field(max_length=6)
+    # Legacy: facts to list after the text. A three-country comparison needs several facts per country.
+    fact_ids: list[StrictStr] = Field(default_factory=list, max_length=12)
+    evidence_ids: list[StrictStr] = Field(default_factory=list, max_length=6)
+    claims: list[Claim] = Field(default_factory=list, max_length=6)
 
 
 def schema(facts, evidence):
     return {"type": "function", "function": {"name": "compose_answer",
-        "description": "Finish with interpretation in text, fact_ids for measurements and evidence_ids for citations. Observed years are allowed in text; measurements are not.",
+        "description": "Finish with sentences that place verified figures as {{F#}} slots, declared comparisons in claims, and evidence_ids for citations. Observed years are allowed in text; typed measurements are not.",
         "parameters": {"type": "object", "additionalProperties": False, "required": ["sections"], "properties": {
+            "next_steps": {"type": "array", "maxItems": 3, "description": "Up to three useful next steps: a follow-up question, a view change the app can make (request: a short instruction such as 'show unemployment for France and Germany as bars'), or opening sources.",
+                "items": {"type": "object", "additionalProperties": False, "required": ["kind", "label"], "properties": {
+                    "kind": {"type": "string", "enum": ["question", "view", "sources"]},
+                    "label": {"type": "string", "maxLength": 80},
+                    "request": {"type": "string", "maxLength": 160}}}},
             "sections": {"type": "array", "maxItems": 6, "items": {"type": "object", "additionalProperties": False,
-                "required": ["text", "fact_ids", "evidence_ids"], "properties": {
-                    "text": {"type": "string", "description": "Explain significance. You may name observed years, but do not copy measurements or reference markers."},
-                    "fact_ids": {"type": "array", "maxItems": 12, "items": {"type": "string", "enum": list(facts) or [""]}},
+                "required": ["text", "evidence_ids"], "properties": {
+                    "text": {"type": "string", "description": "Interpretation in plain sentences. Write each figure as a {{F#}} slot using a fact id, e.g. 'growth fell to {{F3}} in 2020'; never type numbers. Observed years are allowed."},
+                    "claims": {"type": "array", "maxItems": 6, "description": "Every comparison the text makes between figures: higher or lower (greater, less), highest or lowest of several (max_of, min_of), about the same (about_same), or a rise or fall over time within one series (rose, fell; left is the earlier fact).",
+                        "items": {"type": "object", "additionalProperties": False, "required": ["relation", "left", "right"], "properties": {
+                            "relation": {"type": "string", "enum": list(comparisons.RELATIONS)},
+                            "left": {"type": "string", "enum": list(facts) or [""]},
+                            "right": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"type": "string", "enum": list(facts) or [""]}}}}},
                     "evidence_ids": {"type": "array", "maxItems": 6, "items": {"type": "string", "enum": [item["evidence_id"] for item in evidence] or [""]}},
                 }}}}}}}
 
@@ -84,9 +108,19 @@ def complete_sections(raw):
             raise ValueError("Answer section budget exceeded.")
 
 
+def proposed_next_steps(raw):
+    """The model's suggested next steps, unvalidated; the server checks them before showing any."""
+    try:
+        payload = _DECODER.decode(raw) if isinstance(raw, str) else None
+    except ValueError:
+        return []
+    steps = payload.get("next_steps") if isinstance(payload, dict) else None
+    return steps[:6] if isinstance(steps, list) else []
+
+
 def validate_complete(raw):
     payload = _DECODER.decode(raw)
-    if not isinstance(payload, dict) or set(payload) != {"sections"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
+    if not isinstance(payload, dict) or "sections" not in payload or not set(payload) <= {"sections", "next_steps"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
         raise ValueError("Invalid structured answer.")
     return payload["sections"]
 
@@ -104,7 +138,7 @@ def public_arguments(raw):
         return None
     if not isinstance(payload, dict):
         return None
-    if set(payload) == {"sections"}:
+    if "sections" in payload and set(payload) <= {"sections", "next_steps"}:
         return raw
     if payload.get("name") == "compose_answer" and set(payload) <= {"name", "arguments", "parameters"}:
         arguments = payload.get("arguments", payload.get("parameters"))
@@ -165,6 +199,46 @@ def _bind_inline(sentence, fact_ids, run, years):
     return rendered, validation, {fid for _, _, _, fid in spans}
 
 
+def _fail(run, reason):
+    """A failing sentence gets one rewrite (the answer is re-requested with the reason); after that, its verified figures stand in."""
+    if not getattr(run, "repaired", False):
+        raise ValueError(reason)
+    failures = getattr(run, "check_failures", None)
+    if failures is not None:
+        failures.append(reason)
+
+
+def _covering(sentence, claims, run, labels):
+    """The declared comparisons that involve at least two of the countries the sentence names."""
+    code = {item["label"]: item["code"] for item in run.catalog["countries"]} if getattr(run, "catalog", None) else {}
+    named = {code[label] for label in labels if label in code and re.search(r"\b" + re.escape(label) + r"\b", sentence)}
+    covering = []
+    for claim in claims:
+        countries = {run.facts[fid].get("country") for fid in (claim.left, *claim.right) if fid in run.facts}
+        if len(countries & named) >= 2:
+            covering.append(claim)
+    return covering
+
+
+def _check_slotted(sentence, slots, relevant, run, years, labels):
+    """Return (reason, text without slots); reason is None when every slot and comparison checks out."""
+    stripped = _SLOT.sub(" ", sentence)
+    if any(fid not in run.facts or "display" not in run.facts[fid] for fid in slots):
+        return "A figure slot names a fact that does not exist.", stripped
+    checked = without_named_terms(stripped)
+    typed = (any(number not in years for number in re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked))
+             or _quantity(checked) or any(character.isnumeric() and not character.isdecimal() for character in stripped))
+    if typed:
+        return "A figure was typed instead of placed in a slot.", stripped
+    for claim in relevant:
+        reason = comparisons.check(claim.model_dump(), run.facts, sentence, run.evidence)
+        if reason:
+            return reason, stripped
+    if not relevant and comparisons.undeclared(stripped, slots, run.facts, labels):
+        return "A sentence ranks or orders figures without declaring the comparison in claims.", stripped
+    return None, stripped
+
+
 def render(section, run):
     try:
         section = Section.model_validate(section)
@@ -172,9 +246,11 @@ def render(section, run):
         raise ValueError("Invalid structured answer section.") from error
     if any(fid not in run.facts for fid in section.fact_ids):
         raise ValueError("Unknown fact marker.")
+    slotted = [fid for fid in _SLOT.findall(section.text) if fid in run.facts]
+    claimed = [fid for claim in section.claims for fid in (claim.left, *claim.right) if fid in run.facts]
     if set(section.evidence_ids) - {item["evidence_id"] for item in run.evidence}:
         raise ValueError("Unknown evidence citation.")
-    references = set(section.evidence_ids) | {run.facts[fid]["evidence_id"] for fid in section.fact_ids}
+    references = set(section.evidence_ids) | {run.facts[fid]["evidence_id"] for fid in (*section.fact_ids, *slotted, *claimed)}
     years = {row["period"][:4] for item in run.evidence if item["evidence_id"] in references
              for row in item["data"].get("observations", []) if row.get("value") is not None}
     years |= {period[:4] for eid, selection in run.selections.items() if eid in references
@@ -186,8 +262,37 @@ def render(section, run):
     # The resolved analysis range is the conversation's own interval, not a measurement.
     years |= {str(period)[:4] for period in ((getattr(run, "context", None) or {}).get("start_period"), (getattr(run, "context", None) or {}).get("end_period")) if period}
     retained, validation_parts, inline_ids = [], [], set()
+    labels = [item["label"] for item in run.catalog["countries"]] if getattr(run, "catalog", None) else []
+    attached = set()
+    if section.text and _DESCRIBING.search(section.text) and not slotted and not section.fact_ids:
+        _fail(run, "Describing words such as 'sharp' or 'modest' need the figure they describe in the same section.")
     for sentence in re.split(r"(?<=[.!?])\s+", section.text):
         normalized = unicodedata.normalize("NFKC", sentence)
+        slots = _SLOT.findall(normalized)
+        if slots:
+            relevant = [claim for claim in section.claims if claim.left in slots or set(claim.right) & set(slots)]
+            attached.update(id(claim) for claim in relevant)
+            reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels)
+            if reason is None:
+                retained.append(_SLOT.sub(lambda match: run.facts[match[1]]["display"], normalized))
+                validation_parts.append(stripped)
+                inline_ids.update(slots)
+            else:
+                fallback = [fid for fid in dict.fromkeys([*slots, *(fid for claim in relevant for fid in (claim.left, *claim.right))]) if fid in run.facts]
+                _fail(run, reason)
+                retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fallback)
+                inline_ids.update(fallback)
+            continue
+        if comparisons.undeclared(normalized, [], run.facts, labels):
+            covering = _covering(normalized, section.claims, run, labels)
+            if not covering:
+                _fail(run, "A sentence ranks or orders countries without declaring the comparison in claims.")
+                continue
+            attached.update(id(claim) for claim in covering)
+            reason = next((reason for claim in covering if (reason := comparisons.check(claim.model_dump(), run.facts, normalized, run.evidence))), None)
+            if reason:
+                _fail(run, reason)
+                continue
         checked = without_named_terms(normalized)
         numbers = re.findall(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?", checked)
         copied_measurement = (any(character.isnumeric() and not unicodedata.normalize("NFKC", character).isdecimal() for character in sentence)
@@ -197,7 +302,9 @@ def render(section, run):
             # Measurements have one representation; replace the whole assertion,
             # including any wrong attribution, with the selected scoped facts below.
             if not section.fact_ids:
-                raise ValueError("Keep measurements in fact_ids and citations in evidence_ids.")
+                _fail(run, "A figure was typed instead of placed in a {{F#}} slot.")
+                run.canonicalized_sentences += 1
+                continue
             bound = _bind_inline(normalized, section.fact_ids, run, years)
             if bound:
                 rendered, validation, used = bound

@@ -14,11 +14,15 @@ from time import monotonic
 from typing import Literal
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, model_validator
 
+from packages.agent import actions as app_actions
+from packages.agent import claims as comparisons
+from packages.agent import next_steps as suggestions
 from packages.agent.facts import build_facts
 from packages.agent.narrative import (
     complete_sections,
+    proposed_next_steps,
     public_arguments,
     validate_complete,
     without_named_terms,
@@ -31,6 +35,8 @@ from packages.data.catalog import ALL_COUNTRIES
 MAX_ROUNDS = 4
 MAX_CALLS = 6
 TIMEOUT_SECONDS = 30
+# Decided in "Set the retry and fallback policy": waiting for a retry may not push the answer past 20 s.
+RETRY_BUDGET_SECONDS = 20
 MAX_INPUT_BYTES = 10000
 MAX_OUTPUT_TOKENS = 1000
 _MODEL_SLOTS = asyncio.Semaphore(2)
@@ -56,6 +62,15 @@ _PERIOD = re.compile(r"^\d{4}(-(?:0[1-9]|1[0-2]))?$")
 
 class _Arguments(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _years_as_text(cls, data):
+        # Models often send years as numbers (2010); periods are text ("2010").
+        if isinstance(data, dict):
+            return {key: str(value) if key in ("start_period", "end_period", "base_period") and type(value) is int else value
+                    for key, value in data.items()}
+        return data
 
 
 class Selection(_Arguments):
@@ -87,8 +102,9 @@ class Publications(_Arguments):
 
 
 _TOOLS = {"find_indicators": Discovery, "resolve_countries": Discovery, "analyze_series": Analyze,
-          "find_publications": Publications}
+          "find_publications": Publications, "change_view": app_actions.ChangeView}
 _DESCRIPTIONS = {
+    "change_view": app_actions.DESCRIPTION,
     "find_indicators": "Discover indicator definitions, sources, units, frequencies and coverage.",
     "resolve_countries": "Resolve names or aliases to up to ten registered ISO3 country codes.",
     "analyze_series": "Get verified observations, trend/recovery and shared-period gaps. Omitted fields inherit resolved scope. chart_type creates a chart only when explicitly requested.",
@@ -295,6 +311,12 @@ class _Run:
         self.rendered_claims = set()
         self.on_rejected = None
         self.provider_stream_error = None
+        self.app_state = None
+        self.proposed_steps = []
+        self.wants_action = app_actions.wants_view_change(message)
+        self.actions = []
+        self.repaired = False
+        self.check_failures = []
         self.stream_shape = {"events": 0, "content_chunks": 0, "tool_chunks": 0, "finish_reasons": []}
         self.discovery_answer = False
 
@@ -363,7 +385,21 @@ class _Run:
         try:
             if name not in _TOOLS:
                 raise ValueError("Unknown tool. Use only the registered read-only tools.")
-            if name == "analyze_series":
+            if name == "change_view":
+                if not self.wants_action:
+                    raise ValueError("The user did not ask to change the view.")
+                if self.actions:
+                    raise ValueError("The view was already changed in this answer.")
+                action, omitted, changes = app_actions.plan(app_actions.ChangeView.model_validate(raw), self.catalog, self.app_state, self.message)
+                if not action:
+                    result = {"applied": False, "omitted": omitted, "note": "Nothing valid to change. Tell the user what was left out and why."}
+                else:
+                    self.actions.append({"action": action, "omitted": omitted, "changes": changes})
+                    # The view changes first; the analysis that follows is about the view now on screen.
+                    await self.emit("app_action", action=action, omitted=omitted, changes=changes)
+                    result = {"applied": changes, "omitted": omitted,
+                              "note": "The view has changed. Say briefly what was left out, if anything. Analyse only if the user asked for analysis."}
+            elif name == "analyze_series":
                 selection, chart_type = self.resolve(raw)
                 if len(self.indicators | {selection.indicator_id}) > 3:
                     raise ValueError("At most three indicators can be analyzed per answer.")
@@ -389,7 +425,7 @@ class _Run:
                     elif fact["kind"] in ("minimum", "maximum"):
                         adjective = "lowest" if fact["kind"] == "minimum" else "highest"
                         statement = f"The {adjective} {measure} for {labels.get(fact.get('country'), fact.get('country'))} in this selection was {fact['quote']}."
-                    self.facts[fid] = {**fact, "evidence_id": eid,
+                    self.facts[fid] = {**fact, "evidence_id": eid, "indicator": series["indicator"]["id"],
                                        "statement": statement}
                     facts.append({"id": fid, "kind": fact["kind"], "country": fact.get("country"), "text": fact.get("quote", fact["text"])})
                 self.evidence[-1]["analysis"] = {
@@ -464,7 +500,7 @@ class _Run:
                 result = {"evidence_id": eid, **data}
             ok = True
         except (ValueError, TypeError, KeyError, ValidationError) as error:
-            ok, result = False, {"error": str(error)[:240] if isinstance(error, ValueError) and not isinstance(error, ValidationError) else "Invalid tool arguments. Follow the registered schema."}
+            ok, result = False, {"error": str(error)[:240] if isinstance(error, ValueError) and not isinstance(error, ValidationError) else _argument_error(error)}
         except Exception:
             ok, result = False, {"error": "Official data unavailable for this selection. Explain the limitation; do not substitute unrelated data."}
         self.trace.append({"name": safe_name, "ok": ok})
@@ -484,9 +520,18 @@ class _Run:
         for fid in re.findall(r"\{\{([^{}]+)\}\}", text):
             if fid not in self.facts:
                 raise ValueError("Unknown fact marker.")
-        for line in text.splitlines():
+        labels = [item["label"] for item in self.catalog["countries"]]
+        inline_lines = set()
+        for number, line in enumerate(text.split("\n")):
             if "{{" in line and not re.fullmatch(r"\s*(?:[-*]\s+)?(?:\{\{F\d+\}\}\s*)+", line):
-                raise ValueError("Fact markers must stand on their own line.")
+                # Inline slots are allowed for figures with a display value; prose cannot declare comparisons.
+                if any("display" not in self.facts[fid] for fid in re.findall(r"\{\{(F\d+)\}\}", line)):
+                    raise ValueError("Fact markers must stand on their own line.")
+                for sentence in re.split(r"(?<=[.!?])\s+", line):
+                    slots = re.findall(r"\{\{(F\d+)\}\}", sentence)
+                    if slots and comparisons.undeclared(re.sub(r"\{\{F\d+\}\}", " ", sentence), slots, self.facts, labels):
+                        raise ValueError("A sentence ranks or orders figures without declaring the comparison in claims.")
+                inline_lines.add(number)
         stripped = re.sub(r"\{\{F\d+\}\}", "", text)
         valid_refs = {item["evidence_id"] for item in self.evidence}
         for ref in re.findall(r"\[(E\d+)\]", stripped):
@@ -499,9 +544,17 @@ class _Run:
         # Literal years are allowed only to describe the selected interval.
         years = {period[:4] for selection in self.selections.values()
                  for period in (selection.get("start_period"), selection.get("end_period")) if period}
+        years |= {row["period"][:4] for item in self.evidence for row in item.get("data", {}).get("observations", []) if row.get("value") is not None}
         years.update(allow_years)
         if any(token not in years for token in re.findall(number_pattern, stripped)) or re.search(r"\{\{|\}\}|\bF\d+\b", stripped):
             raise ValueError("Numerical statements must use verified fact markers.")
+        if inline_lines:
+            lines = text.split("\n")
+            for number in inline_lines:
+                cited = list(dict.fromkeys(self.facts[fid]["evidence_id"] for fid in re.findall(r"\{\{(F\d+)\}\}", lines[number])))
+                lines[number] = re.sub(r"\{\{(F\d+)\}\}", lambda match: self.facts[match[1]]["display"], lines[number])
+                lines[number] += "".join(f" [{eid}]" for eid in cited if f"[{eid}]" not in lines[number])
+            text = "\n".join(lines)
         for fid, fact in self.facts.items():
             text = text.replace("{{" + fid + "}}", fact["statement"] + f" [{fact['evidence_id']}]")
         return text
@@ -518,14 +571,22 @@ class _Run:
         return reason
 
 
-def _schemas(publications=False):
+def _argument_error(error):
+    """Name the wrong fields so the model can correct its call; values are never echoed."""
+    if not isinstance(error, ValidationError):
+        return "Invalid tool arguments. Follow the registered schema."
+    problems = [f"{'.'.join(str(part) for part in item['loc']) or 'arguments'}: {item['msg']}" for item in error.errors()[:3]]
+    return ("Invalid tool arguments. " + "; ".join(problems))[:300]
+
+
+def _schemas(publications=False, actions=False):
     def clean(value):
         if isinstance(value, dict):
             return {key: clean(item) for key, item in value.items() if key not in ("title", "default")}
         return [clean(item) for item in value] if isinstance(value, list) else value
     return [{"type": "function", "function": {"name": name, "description": _DESCRIPTIONS[name],
              "parameters": clean(schema.model_json_schema())}} for name, schema in _TOOLS.items()
-            if publications or name != "find_publications"]
+            if (publications or name != "find_publications") and (actions or name != "change_view")]
 
 
 def _messages(message, context, conversation, run):
@@ -535,6 +596,7 @@ def _messages(message, context, conversation, run):
                                 for code in item.get("context", {}).get("countries", [])))[-10:]
     return [{"role": "system", "content": _instructions(message, run.context["countries"], run.economy)}, *history,
             {"role": "user", "content": _json({"question": task, "resolved_defaults": run.context,
+             **({"app_state": run.app_state} if getattr(run, "app_state", None) else {}),
              **({"recent_analysis_countries": recent} if recent else {}),
              "catalog": [_brief(item) for item in run.catalog["indicators"]]})}]
 
@@ -663,6 +725,9 @@ class ProviderFailure(Exception):
         super().__init__(message)
 
 
+_FORMAT_FAILURES = {"The provider rejected the answer format.", "Numerical statements must use verified fact markers."}
+
+
 class NarrativeFailure(ValueError):
     def __init__(self, emitted, draft, reason):
         super().__init__("The draft used an unverified numerical claim or citation.")
@@ -699,8 +764,9 @@ async def _model_turn(client, body, run):
                         delay = 1
                     if not isfinite(delay):
                         delay = 1
-                    remaining = TIMEOUT_SECONDS - (monotonic() - run.started)
-                    if attempt == 0 and delay <= 10 and remaining > delay + 2:
+                    # Retry policy: only a short rate limit is retried, and only while the whole answer stays within 20 s.
+                    elapsed = monotonic() - run.started
+                    if response.status_code == 429 and attempt == 0 and delay <= 10 and elapsed + delay + 2 <= RETRY_BUDGET_SECONDS:
                         await run.emit("status", phase="retrying_model", message="Waiting briefly for the AI provider.")
                         await asyncio.sleep(delay)
                         continue
@@ -862,6 +928,7 @@ async def _model_loop(run, message, context, conversation, client):
     if run.economy and len(years) in (0, 2) and named == set(run.context["countries"]) and not re.search(r"compar|versus|\bvs\b|\bwith\b|chart|plot|graph|\bUS\b|\bUK\b|\b(?:last|past|previous)\b", message, re.I):
         await _economy_checklist(run, messages)
     repaired = False
+    format_retry = False
     committed = ""
     for round_no in range(MAX_ROUNDS):
         await run.emit("status", phase="waiting_model", message="Analyzing the question and verified facts.", round=round_no + 1)
@@ -872,22 +939,32 @@ async def _model_loop(run, message, context, conversation, client):
             {scope["indicator_id"] for scope in run.selections.values()})
         # The economy checklist is complete; spend its remaining budget on synthesis.
         ready = ((economy_complete or run.direct_summary or run.followup_year or run.since_followup) and not run.explanation) or (run.explanation and run.context_searched and run.selections)
-        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation)
+        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action)
         compose = narrative_schema(run.facts, run.evidence) if run.evidence or repaired or ready else None
         body = _body(messages, tools, require_tool, compose=compose)
         run.max_request_bytes = max(run.max_request_bytes, len(_json(body).encode()))
         try:
-            calls, rendered, _ = await _model_turn(client, body, run)
+            calls, rendered, arguments = await _model_turn(client, body, run)
+            if arguments:
+                run.proposed_steps = proposed_next_steps(arguments)
         except NarrativeFailure as error:
             run.rejections.append(error.reason)
             if run.on_rejected:
                 run.on_rejected({"reason": error.reason, "draft": error.draft, "published_prefix": error.emitted})
+            # A rewrite that ignored the answer format (no tool call, or plain prose) gets one more try while rounds remain.
+            if repaired and not format_retry and round_no < MAX_ROUNDS - 1 and error.reason in _FORMAT_FAILURES:
+                format_retry = True
+                messages[0]["content"] += "\nYou must call compose_answer now; do not write prose outside it."
+                continue
             if repaired or round_no == MAX_ROUNDS - 1:
                 raise
             repaired = True
+            run.repaired = True
             committed = error.emitted
             await run.emit("status", phase="checking_answer", message="Checking the wording against the calculated facts.")
-            messages[0]["content"] += "\nUse compose_answer. Keep measurements in fact_ids and citations in evidence_ids. Text may name observed years, but must not copy measurements. Omit unsupported benchmarks and causes."
+            messages[0]["content"] += ("\nUse compose_answer. Place figures as {{F#}} slots, declare every comparison in claims, and cite evidence_ids. "
+                                       "Text may name observed years, but must not type measurements. Omit unsupported benchmarks and causes. "
+                                       f"The previous draft was rejected: {error.reason}")
             if committed:
                 messages.append({"role": "assistant", "content": committed})
                 messages.append({"role": "user", "content": "The preceding paragraphs are already displayed. Compose only the remaining explanation without repeating them. Keep figures in fact_ids."})
@@ -917,7 +994,7 @@ async def _model_loop(run, message, context, conversation, client):
     raise ValueError("The tool-round budget was exhausted before the analysis completed.")
 
 
-async def answer(message, context, conversation, context_revision, service, *, client=None, _on_event=None, _on_rejected=None):
+async def answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, _on_event=None, _on_rejected=None):
     if not isinstance(message, str) or not message.strip() or len(message) > 2000:
         raise ValueError("Question must contain between one and two thousand characters.")
     if type(context_revision) is not int or context_revision < 0 or not isinstance(conversation, list):
@@ -925,6 +1002,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
     _validate_selection(_selection(context), service.catalog())
     run = _Run(service, context, message, conversation, _on_event)
     run.on_rejected = _on_rejected
+    run.app_state = app_state if isinstance(app_state, dict) else None
     await run.emit("status", phase="checking_context", message="Resolving the question and analysis context.")
     mode, fallback = capabilities()["agent_mode"], False
     failure_reason = None
@@ -980,10 +1058,19 @@ async def answer(message, context, conversation, context_revision, service, *, c
         tail = ("\n\n" if streamed else "") + run.fallback(reason)
         await run.emit("answer_delta", delta=tail)
         rendered = "".join(streamed)
+    # A view request still works when the model does not: read it by rule and change the view.
+    if fallback and run.wants_action and not run.actions:
+        requested = app_actions.parse(message, run.catalog, run.app_state)
+        if requested:
+            action, omitted, changes = app_actions.plan(requested, run.catalog, run.app_state, message)
+            if action:
+                run.actions.append({"action": action, "omitted": omitted, "changes": changes, "by_rule": True})
+                await run.emit("app_action", action=action, omitted=omitted, changes=changes)
     rendered = "".join(streamed) if streamed else rendered
+    steps = suggestions.build(run.proposed_steps, run, message, fallback)
     return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,
-            "chart_spec": run.chart, "tool_trace": run.trace, "fallback": fallback,
+            "chart_spec": run.chart, "app_actions": run.actions, "next_steps": steps, "tool_trace": run.trace, "fallback": fallback,
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,
@@ -992,12 +1079,12 @@ async def answer(message, context, conversation, context_revision, service, *, c
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
 
 
-async def stream_answer(message, context, conversation, context_revision, service, *, client=None):
+async def stream_answer(message, context, conversation, context_revision, service, *, client=None, app_state=None):
     queue = asyncio.Queue(maxsize=32)
 
     async def produce():
         try:
-            result = await answer(message, context, conversation, context_revision, service, client=client, _on_event=queue.put)
+            result = await answer(message, context, conversation, context_revision, service, client=client, app_state=app_state, _on_event=queue.put)
             await queue.put({"event": "result", "data": result})
         except ValueError:
             await queue.put({"event": "error", "data": {"code": "INVALID_REQUEST", "message": "The analysis request is invalid."}})

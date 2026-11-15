@@ -134,6 +134,7 @@ export interface AskResult {
       })
     | null;
   tool_trace: { name: string; ok: boolean }[];
+  next_steps?: NextStep[];
   fallback: boolean;
   retry_after_seconds?: number | null;
   warnings: string[];
@@ -209,3 +210,9 @@ export function safeUrl(value: string) {
     return undefined;
   }
 }
+
+/** A validated suggestion under an answer (packages/agent/next_steps.py). */
+export type NextStep =
+  | { kind: "question"; label: string }
+  | { kind: "view"; label: string; action: import("./agent-actions").AppAction; changes: { label: string; after: string }[] }
+  | { kind: "sources"; label: string; evidence_id: string };

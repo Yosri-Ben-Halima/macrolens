@@ -2,3 +2,8 @@
 @media(min-width:1700px){.variable-plot h2{font-size:19px}.variable-definition{font-size:13px}}
 @media(max-width:1180px){.variable-grid{grid-template-columns:1fr}.variable-plot{padding:18px}.explore-selects{gap:12px}}
 @media(max-width:650px){.explore-selects{grid-template-columns:1fr}.explore-filters{padding:18px}.variable-plot{padding:16px}}
+.chart-type-switch { display: inline-flex; border: 1px solid var(--line, #d9e3ed); border-radius: 8px; overflow: hidden; }
+.chart-type-switch button { border: 0; background: transparent; color: inherit; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.chart-type-switch button[aria-pressed="true"] { background: #087a97; color: #fff; }
+.variable-plot.set-by-ask { outline: 2px solid #087a97; outline-offset: 2px; }
+.set-by-ask-tag { margin-left: 8px; vertical-align: middle; font-size: 11px; font-weight: 600; color: #0b4b5c; background: #e3f3f7; border-radius: 999px; padding: 2px 8px; }

@@ -1,3 +1,5 @@
+import type { AppState } from "./app-state";
+import type { ViewChange } from "./agent-actions";
 import type {
   AskResult,
   Capabilities,
@@ -91,6 +93,7 @@ export type AskStreamEvent =
     }
   | { event: "answer_delta"; data: { delta: string } }
   | { event: "result"; data: AskResult }
+  | { event: "app_action"; data: ViewChange }
   | { event: "error"; data: { code: string; message: string } };
 
 export async function streamAsk(
@@ -100,6 +103,7 @@ export async function streamAsk(
   onEvent: (event: AskStreamEvent) => void,
   signal?: AbortSignal,
   conversation: ChatMessage[] = [],
+  appState?: AppState,
 ): Promise<AskResult> {
   signal?.throwIfAborted();
   if (message.trim().length > 2000)
@@ -121,6 +125,7 @@ export async function streamAsk(
         context,
         context_revision,
         conversation: conversation.slice(-6),
+        ...(appState ? { app_state: appState } : {}),
       }),
       signal,
     });
@@ -174,6 +179,7 @@ export async function streamAsk(
         "tool_start",
         "tool_result",
         "answer_delta",
+        "app_action",
         "result",
         "error",
       ].includes(name)
@@ -193,6 +199,8 @@ export async function streamAsk(
       typeof data !== "object" ||
       (name === "answer_delta" && typeof data.delta !== "string") ||
       (name === "status" && typeof data.message !== "string") ||
+      (name === "app_action" &&
+        (!data.action || typeof data.action !== "object" || !Array.isArray(data.omitted) || !Array.isArray(data.changes))) ||
       ((name === "tool_start" || name === "tool_result") &&
         (typeof data.call_id !== "string" || typeof data.name !== "string")) ||
       (name === "result" &&

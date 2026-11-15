@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, CircleHelp, Globe2, LoaderCircle, MessageCircle, Moon, Search, Sun } from "lucide-react";
 import Assistant from "./Assistant";
 import ExploreWorkspace from "./ExploreWorkspace";
+import { viewBounds, viewFromSelection, viewRange, type ChartType, type ExploreView } from "./explore-view";
+import { buildAppState } from "./app-state";
+import { applyExplore, type ActionOutcome, type ViewChange } from "./agent-actions";
 import OverviewDashboard from "./OverviewDashboard";
 import SourceInspector from "./SourceInspector";
 import { api } from "./api";
@@ -24,16 +27,27 @@ export default function App() {
   const [retry, setRetry] = useState(0);
   const [page, setPage] = useState<Page>(currentPage);
   const [workspaceOpened, setWorkspaceOpened] = useState(() => currentPage() === "Explore");
-  const [chartType, setChartType] = useState<"line" | "bar">("line");
   const [selection, setSelection] = useState<Selection>(initialSelection);
   const [revision, setRevision] = useState(0);
-  const [workspaceSeed, setWorkspaceSeed] = useState(0);
-  const [askAvailable, setAskAvailable] = useState(true);
+  const [exploreView, setExploreView] = useState<ExploreView | null>(null);
+  const [plotErrors, setPlotErrors] = useState<Record<string, string>>({});
+  const reportPlotError = useCallback((variable: string, error: string | null) => setPlotErrors(previous => {
+    if ((previous[variable] ?? null) === error) return previous;
+    const next = { ...previous };
+    if (error) next[variable] = error; else delete next[variable];
+    return next;
+  }), []);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [overviewError, setOverviewError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [inspector, setInspector] = useState<Evidence | null>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // Ask's view changes: the user's own changes bump viewVersion, which cancels a pending Ask change and its Undo.
+  const [viewVersion, setViewVersion] = useState(0);
+  const [undoSnapshot, setUndoSnapshot] = useState<{ page: Page; exploreView: ExploreView | null; darkMode: boolean; selection: Selection } | null>(null);
+  const [setByAsk, setSetByAsk] = useState<string | null>(null);
+  const [sourcesRequest, setSourcesRequest] = useState<string | null>(null);
+  const userChanged = useCallback(() => { setViewVersion(value => value + 1); setUndoSnapshot(null); setSetByAsk(null); }, []);
   const drawer = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
@@ -45,13 +59,16 @@ export default function App() {
     history.pushState(null, "", target === "Overview" ? "/" : `/${target.toLowerCase()}`);
   }, []);
   const focus = useCallback((context: Selection | null) => {
-    setAskAvailable(!!context);
     if (context) { setSelection(context); setRevision(value => value + 1); }
   }, []);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogError("");
-    api.catalog(controller.signal).then(setCatalog).catch(failure => {
+    api.catalog(controller.signal).then(result => {
+      setCatalog(result);
+      // Explore opened directly: create its view together with the catalog, so it mounts in the same render.
+      if (currentPage() === "Explore") setExploreView(previous => previous ?? viewFromSelection(result, initialSelection));
+    }).catch(failure => {
       if (!controller.signal.aborted) setCatalogError(messageOf(failure));
     });
     api.capabilities(controller.signal).then(setCapabilities).catch(() => {});
@@ -84,13 +101,17 @@ export default function App() {
     })();
     return () => controller.abort();
   }, [catalog, page, country, retry]);
+  // Pin Explore's view once, when it first opens, so later focus changes do not rebuild it.
+  useEffect(() => {
+    if (catalog && workspaceOpened && !exploreView) setExploreView(viewFromSelection(catalog, selection));
+  }, [catalog, workspaceOpened, exploreView, selection]);
   useEffect(() => {
     if (assistantOpen && !drawer.current?.open) drawer.current?.showModal();
     if (!assistantOpen && drawer.current?.open) drawer.current.close();
   }, [assistantOpen]);
-  function openExplore(context: Selection, type: "line" | "bar" = "line") {
-    setChartType(type);
-    focus(context); setWorkspaceSeed(value => value + 1); navigate("Explore");
+  function openExplore(context: Selection, type: ChartType = "line") {
+    if (catalog) setExploreView(viewFromSelection(catalog, context, type));
+    focus(context); navigate("Explore");
   }
   if (!catalog) return <main className="boot"><div className="brand"><Globe2 /> MacroLens</div>{catalogError ? <div role="alert"><h1>We couldn’t load the indicator catalog.</h1><p>{catalogError}</p><button className="primary-button" onClick={() => setRetry(value => value + 1)}>Retry connection</button></div> : <p role="status"><LoaderCircle className="spin" size={18} /> Opening your economic workspace…</p>}</main>;
   function chooseIndicator(id: string) {
@@ -109,14 +130,55 @@ export default function App() {
       }
     },
   };
-  const assistant = <Assistant {...assistantProps} available={askAvailable} />;
+  // Ask's app actions. Only validated changes arrive here (packages/agent/actions.py).
+  function applyAgentAction(change: ViewChange, sentVersion: number): ActionOutcome {
+    if (sentVersion !== viewVersion) return "stale";
+    const { action } = change;
+    if (action.undo) {
+      if (!undoSnapshot) return "nothing";
+      restore(undoSnapshot);
+      return "applied";
+    }
+    setUndoSnapshot({ page, exploreView, darkMode, selection });
+    if (action.theme) setDarkMode(action.theme === "dark");
+    if (action.explore) {
+      const base = exploreView ?? viewFromSelection(catalog!, selection);
+      const next = applyExplore(base, action.explore, viewBounds(catalog!, base));
+      setExploreView(next);
+      setSetByAsk(action.explore.focus ?? next.focus);
+    }
+    if (action.overview_country) setSelection({ ...initialSelection, countries: [action.overview_country] });
+    if (action.page) navigate(action.page === "overview" ? "Overview" : action.page === "explore" ? "Explore" : "About");
+    if (action.sources) {
+      if (!action.sources.open) setInspector(null);
+      else if (action.sources.variable) setSourcesRequest(action.sources.variable);
+    }
+    return "applied";
+  }
+  function restore(snapshot: NonNullable<typeof undoSnapshot>) {
+    setExploreView(snapshot.exploreView);
+    setDarkMode(snapshot.darkMode);
+    setSelection(snapshot.selection);
+    navigate(snapshot.page);
+    setUndoSnapshot(null);
+    setSetByAsk(null);
+  }
+  // Ask works on every page; what it can see is described by the app state.
+  const appState = buildAppState({
+    page, dark: darkMode, view: exploreView, plotErrors,
+    range: exploreView ? viewRange(exploreView, viewBounds(catalog, exploreView)) : null,
+    overviewCountry: page === "Overview" ? country : null,
+    overviewCards: overview?.cards.map(card => card.indicator.label) ?? [],
+    sourcesFor: inspector ? (inspector.data as { indicator?: { label?: string } } | undefined)?.indicator?.label ?? inspector.evidence_id : null,
+  });
+  const assistant = <Assistant {...assistantProps} appState={appState} viewVersion={viewVersion} onAppAction={applyAgentAction} canUndo={!!undoSnapshot} onUndo={() => { if (undoSnapshot) restore(undoSnapshot); }} />;
   return <>
     <a className="skip-link" href="#main">Skip to analysis</a>
-    <header className="topbar"><a className="brand" href="/" onClick={event => { event.preventDefault(); navigate("Overview"); }}><span className="brand-symbol"><Globe2 size={24} /></span>MacroLens</a><nav aria-label="Main navigation">{pages.map(target => <a key={target} href={target === "Overview" ? "/" : `/${target.toLowerCase()}`} className={page === target ? "active" : ""} aria-current={page === target ? "page" : undefined} onClick={event => { event.preventDefault(); navigate(target); }}>{target}</a>)}</nav><label className="toolbar-search"><Search size={14} /><select aria-label="Find indicator" value={selection.indicator_id} onChange={event => chooseIndicator(event.target.value)}>{catalog.indicators.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}</select></label><button className="icon-button theme-toggle" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setDarkMode(value => !value)}>{darkMode ? <Sun size={18} /> : <Moon size={18} />}</button><button className="icon-button" aria-label="About data and methodology" onClick={() => navigate("About")}><CircleHelp size={18} /></button></header>
+    <header className="topbar"><a className="brand" href="/" onClick={event => { event.preventDefault(); userChanged(); navigate("Overview"); }}><span className="brand-symbol"><Globe2 size={24} /></span>MacroLens</a><nav aria-label="Main navigation">{pages.map(target => <a key={target} href={target === "Overview" ? "/" : `/${target.toLowerCase()}`} className={page === target ? "active" : ""} aria-current={page === target ? "page" : undefined} onClick={event => { event.preventDefault(); userChanged(); navigate(target); }}>{target}</a>)}</nav><label className="toolbar-search"><Search size={14} /><select aria-label="Find indicator" value={selection.indicator_id} onChange={event => { userChanged(); chooseIndicator(event.target.value); }}>{catalog.indicators.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}</select></label><button className="icon-button theme-toggle" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} onClick={() => { userChanged(); setDarkMode(value => !value); }}>{darkMode ? <Sun size={18} /> : <Moon size={18} />}</button><button className="icon-button" aria-label="About data and methodology" onClick={() => { userChanged(); navigate("About"); }}><CircleHelp size={18} /></button></header>
     <div className={`workspace${page === "Overview" ? " overview-workspace" : " detail-workspace"}`}><main id="main" className="analysis"><div className={`page-heading${page === "Overview" ? " overview-heading" : ""}`}><div><h1>{page === "Overview" ? "Macroeconomics" : page === "Explore" ? "Explore & compare" : "About MacroLens"}</h1><p>{page === "Explore" ? "Choose your countries, variables, and years. Compare the economy one variable at a time." : page === "About" ? "Public data, visible provenance." : "Official observations in one place."}</p></div><button className="mobile-ask" onClick={() => setAssistantOpen(true)}><MessageCircle size={17} /> Ask</button></div>
-      {page === "Overview" ? <OverviewDashboard catalog={catalog} overview={overview} selection={selection} onIndicator={chooseIndicator} onCountry={code => focus({ ...initialSelection, countries: [code] })} onExplore={chooseIndicator} onInspect={data => setInspector({ evidence_id: "overview", data })} onRefresh={() => setRetry(value => value + 1)} refreshing={refreshing} error={overviewError} /> : page === "Explore" ? null : <section className="about-panel"><h2>Official data, inspectable answers.</h2><p>Explore six annual World Bank indicators across 217 countries and economies, and monthly ECB HICP annual inflation across 27 countries with current coverage. Each variable has its own plot, units, frequency and provider coverage.</p><h3>Reading the numbers</h3><p>“As published” preserves the source measurement. Percent change and base-100 apply only to suitable levels. Differences between published rates are percentage points. Missing observations remain gaps; no values are interpolated.</p><h3>Comparing countries</h3><p>Each plot includes country statistics for the selected years. Shared-period comparisons use observations available for all selected countries. Observations describe the economy; they do not establish causes or forecasts.</p><h3>Sources and refresh</h3><p>Verified snapshots load first. MacroLens attempts a provider refresh and identifies fallback when a source cannot be reached. Observation periods and retrieval times remain separate. Use each plot’s Sources & calculations control to inspect provenance and exact calculation inputs.</p><h3>Ask MacroLens</h3><p>Use a plot’s “Use in Ask” control to select the assistant’s variable and context. Tool activity and progressively received text remain visible. Guided fallback is labelled when live AI is unavailable. Conversation context stays in this browser session.</p><h3>Charting</h3><p>TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>.</p><h3>Indicator catalog</h3><div className="catalog-list">{catalog.indicators.map(item => <div key={item.id}><h4>{item.label}</h4><p>{item.definition}</p><span>{item.source} · {item.source_code} · {item.countries.length} countries</span><button className="text-button" onClick={() => chooseIndicator(item.id)}>Explore indicator <ArrowRight size={13} /></button></div>)}</div></section>}
-      {workspaceOpened && <div hidden={page !== "Explore"}><ExploreWorkspace key={workspaceSeed} catalog={catalog} initialSelection={selection} initialChartType={chartType} active={page === "Explore"} onFocus={focus} inspect={data => setInspector({ evidence_id: "plot", data })} /></div>}
-      <footer className="footer"><span>MacroLens</span><span>Built on public data. Grounded in sources.</span><button onClick={() => navigate("About")}>Sources & methodology <ArrowRight size={12} /></button></footer>
+      {page === "Overview" ? <OverviewDashboard catalog={catalog} overview={overview} selection={selection} onIndicator={chooseIndicator} onCountry={code => { userChanged(); focus({ ...initialSelection, countries: [code] }); }} onExplore={chooseIndicator} onInspect={data => setInspector({ evidence_id: "overview", data })} onRefresh={() => setRetry(value => value + 1)} refreshing={refreshing} error={overviewError} /> : page === "Explore" ? null : <section className="about-panel"><h2>Official data, inspectable answers.</h2><p>Explore six annual World Bank indicators across 217 countries and economies, and monthly ECB HICP annual inflation across 27 countries with current coverage. Each variable has its own plot, units, frequency and provider coverage.</p><h3>Reading the numbers</h3><p>“As published” preserves the source measurement. Percent change and base-100 apply only to suitable levels. Differences between published rates are percentage points. Missing observations remain gaps; no values are interpolated.</p><h3>Comparing countries</h3><p>Each plot includes country statistics for the selected years. Shared-period comparisons use observations available for all selected countries. Observations describe the economy; they do not establish causes or forecasts.</p><h3>Sources and refresh</h3><p>Verified snapshots load first. MacroLens attempts a provider refresh and identifies fallback when a source cannot be reached. Observation periods and retrieval times remain separate. Use each plot’s Sources & calculations control to inspect provenance and exact calculation inputs.</p><h3>Ask MacroLens</h3><p>Use a plot’s “Use in Ask” control to select the assistant’s variable and context. Tool activity and progressively received text remain visible. Guided fallback is labelled when live AI is unavailable. Conversation context stays in this browser session.</p><h3>Charting</h3><p>TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>.</p><h3>Indicator catalog</h3><div className="catalog-list">{catalog.indicators.map(item => <div key={item.id}><h4>{item.label}</h4><p>{item.definition}</p><span>{item.source} · {item.source_code} · {item.countries.length} countries</span><button className="text-button" onClick={() => chooseIndicator(item.id)}>Explore indicator <ArrowRight size={13} /></button></div>)}</div></section>}
+      {workspaceOpened && exploreView && <div hidden={page !== "Explore"}><ExploreWorkspace catalog={catalog} view={exploreView} onViewChange={view => { userChanged(); setExploreView(view); }} active={page === "Explore"} onFocus={focus} onPlotError={reportPlotError} inspect={data => setInspector({ evidence_id: "plot", data })} setByAsk={setByAsk} openSourcesFor={sourcesRequest} onSourcesOpened={() => setSourcesRequest(null)} /></div>}
+      <footer className="footer"><span>MacroLens</span><span>Built on public data. Grounded in sources.</span><button onClick={() => { userChanged(); navigate("About"); }}>Sources & methodology <ArrowRight size={12} /></button></footer>
     </main><div className="desktop-assistant">{assistant}</div></div>
     <dialog ref={drawer} className="assistant-drawer" aria-label="Ask MacroLens" onCancel={() => setAssistantOpen(false)} onClick={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>{assistantOpen && assistant}</dialog>
     {inspector && <SourceInspector series={null} evidence={inspector} close={() => setInspector(null)} />}

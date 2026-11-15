@@ -850,11 +850,22 @@ async def test_short_provider_busy_delay_is_retried_within_remaining_time_budget
 
     sleep = AsyncMock()
     monkeypatch.setattr(agent.asyncio, "sleep", sleep)
-    result, bodies, _ = await scripted(monkeypatch, [httpx.Response(503, headers={"retry-after": "5"}),
+    # Retry policy: a short rate limit is retried within the 20 s budget...
+    result, bodies, _ = await scripted(monkeypatch, [httpx.Response(429, headers={"retry-after": "5"}),
         response(content="The provider is available again.")])
     assert not result["fallback"]
     assert len(bodies) == 2
     sleep.assert_awaited_once_with(5)
+
+
+async def test_overload_and_long_rate_limits_fall_back_at_once(monkeypatch):
+    from unittest.mock import AsyncMock
+    sleep = AsyncMock()
+    monkeypatch.setattr(agent.asyncio, "sleep", sleep)
+    for reply in (httpx.Response(503, headers={"retry-after": "5"}), httpx.Response(429, headers={"retry-after": "30"})):
+        result, bodies, _ = await scripted(monkeypatch, [reply, response(content="Never reached.")])
+        assert result["fallback"] and len(bodies) == 1
+    sleep.assert_not_awaited()
 
 
 async def test_verified_inline_gdp_measurement_keeps_the_models_economic_takeaway(monkeypatch):
@@ -954,3 +965,35 @@ async def test_provider_output_parse_failure_gets_a_repair_round(monkeypatch):
     assert not result["fallback"]
     assert result["diagnostics"]["provider_stream_error"] == "output_parse_failed"
     assert "We have source info" not in agent._json(result)
+
+
+async def test_view_request_streams_a_validated_app_action_before_the_answer(monkeypatch):
+    events, _, _ = await scripted(monkeypatch, [
+        response([call("change_view", {"variables": ["gdp_growth"], "countries": ["FRA", "DEU"], "chart_type": "bar"})]),
+        response(content="The chart now shows both countries as bars. [E1]")],
+        message="Show GDP growth for France and Germany as bars", stream=True)
+    names = [event["event"] for event in events]
+    assert "app_action" in names and names.index("app_action") < names.index("result")
+    action = next(event for event in events if event["event"] == "app_action")["data"]
+    assert action["action"]["explore"]["chart_types"] == {"gdp_growth": "bar"}
+    result = next(event for event in events if event["event"] == "result")["data"]
+    assert result["app_actions"][0]["action"] == action["action"]
+
+
+async def test_view_tool_is_refused_when_the_user_did_not_ask(monkeypatch):
+    result, bodies, _ = await scripted(monkeypatch, [
+        response([call("change_view", {"theme": "dark"})]),
+        response(content="Growth slowed. [E1]")], message="Why did growth slow?")
+    assert all(tool["function"]["name"] != "change_view" for tool in bodies[0]["tools"])
+    assert not result["app_actions"]
+    assert {"name": "change_view", "ok": False} in result["tool_trace"]
+
+
+async def test_view_request_still_changes_the_view_when_the_model_is_unavailable(monkeypatch):
+    limited = httpx.Response(429, headers={"retry-after": "30"}, json={"error": {"message": "rate limited"}})
+    result, _, _ = await scripted(monkeypatch, [limited], message="Show GDP growth for France and Germany as bars")
+    assert result["fallback"]
+    action = result["app_actions"][0]
+    assert action["by_rule"] is True
+    assert action["action"]["explore"]["countries"] == ["FRA", "DEU"]
+    assert action["action"]["explore"]["chart_types"] == {"gdp_growth": "bar"}

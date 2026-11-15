@@ -101,7 +101,7 @@ def test_whitespace_only_questions_and_oversized_bodies_are_rejected():
 
 
 async def test_overlapping_questions_from_one_client_are_rejected(monkeypatch):
-    async def slow_answer(*args):
+    async def slow_answer(*args, **kwargs):
         await asyncio.sleep(0.04)
         return {"answer_markdown": "Executed"}
 

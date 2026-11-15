@@ -178,6 +178,28 @@ describe("streamed Ask transport", () => {
       message: "Please wait before trying again. Retry in 17 seconds.",
     });
   });
+  it("delivers app_action events and rejects malformed ones", async () => {
+    const change = { action: { page: "explore", explore: { countries: ["FRA", "DEU"] } }, omitted: [], changes: [{ label: "Countries", after: "France, Germany" }] };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(responseFor([
+      new TextEncoder().encode(`event: app_action
+data: ${JSON.stringify(change)}
+
+event: result
+data: ${JSON.stringify(answer)}
+
+`),
+    ])));
+    const events: AskStreamEvent[] = [];
+    await streamAsk("Show France and Germany", context, 0, (event) => events.push(event));
+    expect(events[0]).toEqual({ event: "app_action", data: change });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(responseFor([
+      new TextEncoder().encode(`event: app_action
+data: ${JSON.stringify({ action: "explore" })}
+
+`),
+    ])));
+    await expect(streamAsk("Show", context, 0, () => {})).rejects.toMatchObject({ message: expect.stringMatching(/invalid stream event/) });
+  });
   it("decodes split UTF-8 and SSE lines, delivering text before the final result", async () => {
     const encoded = new TextEncoder().encode(
       `: keepalive\r\nevent: status\r\ndata: {"message":"Checking sources"}\r\n\r\nevent: answer_delta\r\ndata: {"delta":"Économie"}\r\n\r\nevent: result\r\ndata: ${JSON.stringify(answer)}\r\n\r\n`,

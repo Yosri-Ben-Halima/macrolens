@@ -64,8 +64,14 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             key=lambda row: row["period"],
         )
 
-        def add(kind, text, quote=None):
-            facts.append({"kind": kind, "country": country, "text": text, "quote": quote or text})
+        def add(kind, text, quote=None, value=None, period=None, fact_unit=None, from_period=None):
+            fact = {"kind": kind, "country": country, "text": text, "quote": quote or text}
+            if _finite(value):
+                # Numeric fields let the narrator place the figure in a sentence and let comparisons be checked.
+                fact.update(value=value, period=period, unit=fact_unit or unit, display=_value(value, fact_unit or unit))
+                if from_period:
+                    fact["from_period"] = from_period
+            facts.append(fact)
 
         if not rows:
             add("missing", f"No observed values for {label} in the selected range.")
@@ -74,7 +80,7 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
         if len(rows) == 1:
             # One observation has no minimum, recovery or change to report.
             quote = f"{_value(latest['value'], unit)} in {_period(latest['period'])}"
-            add("latest", f"{label}: observed value was {quote}.", quote)
+            add("latest", f"{label}: observed value was {quote}.", quote, latest["value"], latest["period"])
             continue
         minimum = min(rows, key=lambda row: row["value"])
         maximum = max(rows, key=lambda row: row["value"])
@@ -88,22 +94,22 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             add("trajectory", f"{label}: {qualifier} — {points}.", points)
         for kind, row in (("first", first), ("latest", latest), ("minimum", minimum)):
             quote = f"{_value(row['value'], unit)} in {_period(row['period'])}"
-            add(kind, f"{label}: {kind} observed value was {quote}.", quote)
+            add(kind, f"{label}: {kind} observed value was {quote}.", quote, row["value"], row["period"])
         next_period = _next(minimum["period"])
         following = next((r for r in rows if r["period"] == next_period), None)
         if following:
-            add("next_after_minimum", f"{label}: the next calendar period after the minimum, {_period(next_period)}, recorded {_value(following['value'], unit)}.", f"{_value(following['value'], unit)} in {_period(next_period)}")
+            add("next_after_minimum", f"{label}: the next calendar period after the minimum, {_period(next_period)}, recorded {_value(following['value'], unit)}.", f"{_value(following['value'], unit)} in {_period(next_period)}", following["value"], next_period)
             change = following["value"] - minimum["value"]
             if _finite(change):
-                add("recovery", f"{label}: change from the minimum in {_period(minimum['period'])} to {_period(next_period)} was {_value(change, change_unit)}.", f"{_value(change, change_unit)} between {_period(minimum['period'])} and {_period(next_period)}")
+                add("recovery", f"{label}: change from the minimum in {_period(minimum['period'])} to {_period(next_period)} was {_value(change, change_unit)}.", f"{_value(change, change_unit)} between {_period(minimum['period'])} and {_period(next_period)}", change, next_period, change_unit, minimum["period"])
         elif minimum is not latest:
             # Only report a gap inside the observed range; after the last observation it is just outside the selection.
             add("next_after_minimum", f"{label}: no observed value in {_period(next_period)}, the next calendar period after the minimum in {_period(minimum['period'])}; recovery change is unavailable.")
-        add("maximum", f"{label}: maximum observed value was {_value(maximum['value'], unit)} in {_period(maximum['period'])}.", f"{_value(maximum['value'], unit)} in {_period(maximum['period'])}")
-        add("mean", f"{label}: mean of {summary['n']} observed values from {_period(first['period'])} to {_period(latest['period'])} was {_value(summary['mean'], unit)}.", f"{_value(summary['mean'], unit)} across {summary['n']} observed periods from {_period(first['period'])} to {_period(latest['period'])}")
+        add("maximum", f"{label}: maximum observed value was {_value(maximum['value'], unit)} in {_period(maximum['period'])}.", f"{_value(maximum['value'], unit)} in {_period(maximum['period'])}", maximum["value"], maximum["period"])
+        add("mean", f"{label}: mean of {summary['n']} observed values from {_period(first['period'])} to {_period(latest['period'])} was {_value(summary['mean'], unit)}.", f"{_value(summary['mean'], unit)} across {summary['n']} observed periods from {_period(first['period'])} to {_period(latest['period'])}", summary["mean"], latest["period"], None, first["period"])
         change = latest["value"] - first["value"]
         if _finite(change):
-            add("net_change", f"{label}: first-to-last change from {_period(first['period'])} to {_period(latest['period'])} was {_value(change, change_unit)}.", f"{_value(change, change_unit)} between {_period(first['period'])} and {_period(latest['period'])}")
+            add("net_change", f"{label}: first-to-last change from {_period(first['period'])} to {_period(latest['period'])} was {_value(change, change_unit)}.", f"{_value(change, change_unit)} between {_period(first['period'])} and {_period(latest['period'])}", change, latest["period"], change_unit, first["period"])
 
     comparison_facts = []
     if len(series["countries"]) >= 2:
@@ -118,7 +124,8 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             gap = values[high] - values[low]
             if _finite(gap):
                 quote = f"{_value(gap, comparison['unit'])} in {_period(comparison['period'])} ({labels.get(high, high)} minus {labels.get(low, low)})"
-                largest = {"kind": "largest_gap", "text": f"The largest gap across all selected countries was {quote}.", "quote": quote}
+                largest = {"kind": "largest_gap", "text": f"The largest gap across all selected countries was {quote}.", "quote": quote,
+                           "value": gap, "period": comparison["period"], "unit": comparison["unit"], "display": _value(gap, comparison["unit"])}
         for country in series["countries"][1:limit + (0 if largest else 1)]:
             second = labels.get(country, country)
             difference = comparison["values"][baseline] - comparison["values"][country] if comparison["period"] else None
@@ -128,7 +135,10 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
             else:
                 text = f"{first} and {second}: no finite difference is available at a shared observed period."
                 quote = text
-            comparison_facts.append({"kind": "comparison", "text": text, "quote": quote})
+            entry = {"kind": "comparison", "text": text, "quote": quote}
+            if comparison["period"] and _finite(difference):
+                entry.update(value=difference, period=comparison["period"], unit=comparison["unit"], display=_value(difference, comparison["unit"]))
+            comparison_facts.append(entry)
         if largest:
             comparison_facts.append(largest)
     if len(series["countries"]) > 2:
