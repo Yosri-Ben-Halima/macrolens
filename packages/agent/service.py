@@ -35,6 +35,8 @@ from packages.data.catalog import ALL_COUNTRIES
 MAX_ROUNDS = 4
 MAX_CALLS = 6
 TIMEOUT_SECONDS = 30
+# Decided in "Set the retry and fallback policy": waiting for a retry may not push the answer past 20 s.
+RETRY_BUDGET_SECONDS = 20
 MAX_INPUT_BYTES = 10000
 MAX_OUTPUT_TOKENS = 1000
 _MODEL_SLOTS = asyncio.Semaphore(2)
@@ -762,8 +764,9 @@ async def _model_turn(client, body, run):
                         delay = 1
                     if not isfinite(delay):
                         delay = 1
-                    remaining = TIMEOUT_SECONDS - (monotonic() - run.started)
-                    if attempt == 0 and delay <= 10 and remaining > delay + 2:
+                    # Retry policy: only a short rate limit is retried, and only while the whole answer stays within 20 s.
+                    elapsed = monotonic() - run.started
+                    if response.status_code == 429 and attempt == 0 and delay <= 10 and elapsed + delay + 2 <= RETRY_BUDGET_SECONDS:
                         await run.emit("status", phase="retrying_model", message="Waiting briefly for the AI provider.")
                         await asyncio.sleep(delay)
                         continue

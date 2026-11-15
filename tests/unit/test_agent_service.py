@@ -850,11 +850,22 @@ async def test_short_provider_busy_delay_is_retried_within_remaining_time_budget
 
     sleep = AsyncMock()
     monkeypatch.setattr(agent.asyncio, "sleep", sleep)
-    result, bodies, _ = await scripted(monkeypatch, [httpx.Response(503, headers={"retry-after": "5"}),
+    # Retry policy: a short rate limit is retried within the 20 s budget...
+    result, bodies, _ = await scripted(monkeypatch, [httpx.Response(429, headers={"retry-after": "5"}),
         response(content="The provider is available again.")])
     assert not result["fallback"]
     assert len(bodies) == 2
     sleep.assert_awaited_once_with(5)
+
+
+async def test_overload_and_long_rate_limits_fall_back_at_once(monkeypatch):
+    from unittest.mock import AsyncMock
+    sleep = AsyncMock()
+    monkeypatch.setattr(agent.asyncio, "sleep", sleep)
+    for reply in (httpx.Response(503, headers={"retry-after": "5"}), httpx.Response(429, headers={"retry-after": "30"})):
+        result, bodies, _ = await scripted(monkeypatch, [reply, response(content="Never reached.")])
+        assert result["fallback"] and len(bodies) == 1
+    sleep.assert_not_awaited()
 
 
 async def test_verified_inline_gdp_measurement_keeps_the_models_economic_takeaway(monkeypatch):
