@@ -1,0 +1,362 @@
+{
+  "started_at": "2026-11-15T07:05:01.015991+00:00",
+  "mode": "live",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "interval_seconds": 60.0,
+  "suite": "tests/fixtures/agent_acceptance_v2.json",
+  "suite_sha256": "02ce220acccf17c84432a777d8de3db5c9efdc8250ac7941781ccb3bac92a781",
+  "agent_source": {
+    "sha256": "249aefb32846418500db5cb81948020cfccf2370897aaa974f879cb342ebf1f0",
+    "files": {
+      "packages/agent/__init__.py": "21b1cca3628c158a66eeb7988df1249ece31f758cea0623e99971c509995bf95",
+      "packages/agent/actions.py": "81be742a47ab4982c837dc6288ad2c1adc74c12f99018411ab3ffdc171d3cdb5",
+      "packages/agent/claims.py": "71916e3793973ea843272589bef32c1412e348c16410c0fd909f3ddf97e35dbc",
+      "packages/agent/facts.py": "de53f60407435603a9a0d0833ce49feade1248e31632550e646bf560e10e61f4",
+      "packages/agent/narrative.py": "b315b0c92cc12829585cc46bb3c5730284afbcd8849c32d598189d5c67e5e562",
+      "packages/agent/next_steps.py": "19ba5bd24dbd41726ccc2e7251fa61d24fe55eacf9dadeb5051bdb7d47b9efbf",
+      "packages/agent/publications.py": "c80c1f74ca7c89ffb068fd59acd8ea41e22f8a9b24ff5bdb244551090a40416c",
+      "packages/agent/service.py": "00bdd5f342897f3f5d95ae7456b535cdadff6f30fa2e7c95f763f620d00195a3",
+      "packages/agent/prompts/skills/charts.md": "b77bb92e8cbce06d7821b2a7425a256dff72a03bb11ae8b550689147daaa6fac",
+      "packages/agent/prompts/skills/comparisons.md": "3654ca944ce4c6c1ac7bdb13082882f8fc2c6754045def365f033e345bdd20f9",
+      "packages/agent/prompts/skills/discovery.md": "8a6ee62895a757c753dd924167770de5aaa272d1ce3afd409d41c278c749e913",
+      "packages/agent/prompts/skills/economy.md": "0a6d93ce548c5cb381518ff0c072cbed0d838b4d4e94afeb40d0d44eba365dd0",
+      "packages/agent/prompts/skills/explanations.md": "92dcf27ea694bb3f076a15673c0720ea8cebb48639c4bbab163d72fc08e8f95c",
+      "packages/agent/prompts/skills/interpretation.md": "c3130a5714564cb8943bfe73f4489eeaf36f14627408f4c7bbc3e84c6b89da5a",
+      "packages/agent/prompts/skills/trends.md": "d3cf64a6475f5274176a8afda51428150cfd85888594801a566d78c572f6d1be",
+      "packages/agent/prompts/system.md": "5004132989552d3c49509018cb6688c4a71a0c15073a7983a96884c0048e615d"
+    }
+  },
+  "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
+  "requested_cases": [
+    "chart_interpret",
+    "economy_overview",
+    "historical_year_followup",
+    "summary_france",
+    "three_country_comparison",
+    "trap_near_tie",
+    "trap_rebound",
+    "tunisia_explanation",
+    "view_overview",
+    "view_partly_invalid",
+    "view_show_bars",
+    "view_undo"
+  ],
+  "cases": [
+    {
+      "id": "summary_france",
+      "question": "Summarize GDP for France.",
+      "status": "PASS",
+      "reasons": [],
+      "answer": "France's GDP growth was modest at 0.84% in 2025, after a sharp contraction to -7.44% in 2020. The economy rebounded strongly, with growth rising to 6.88% in 2021. [E1]\n\n",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "gdp_growth",
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": false,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 7932,
+        "failure": null,
+        "provider_limit": null,
+        "usage": {
+          "prompt_tokens": 3310,
+          "completion_tokens": 670,
+          "total_tokens": 3980
+        },
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 67,
+          "content_chunks": 0,
+          "tool_chunks": 1,
+          "finish_reasons": [
+            "tool_calls"
+          ]
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": null,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [
+        {
+          "kind": "question",
+          "label": "Would you like to see how France's inflation compared over the same period?"
+        },
+        {
+          "kind": "view",
+          "label": "Show France's GDP growth as a bar chart for the last decade",
+          "action": {
+            "page": "explore",
+            "explore": {
+              "years": [
+                2015,
+                2025
+              ],
+              "chart_types": {
+                "gdp_growth": "bar"
+              }
+            }
+          },
+          "changes": [
+            {
+              "label": "Years",
+              "after": "2015–2025"
+            },
+            {
+              "label": "Chart",
+              "after": "Bars"
+            }
+          ]
+        },
+        {
+          "kind": "sources",
+          "label": "View the World Bank data source details",
+          "evidence_id": "E1"
+        }
+      ],
+      "warnings": [
+        "Missing observations remain gaps; no values are forward-filled."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 66,
+          "finite_observations": 65,
+          "coverage": {
+            "FRA": {
+              "start": "1960",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 1.52
+    },
+    {
+      "id": "economy_overview",
+      "question": "Analyse France's economy: what looks strong and what looks weak? Give a recent, balanced assessment across growth, inflation and unemployment, identify the years your assessment covers, and cite the data.",
+      "status": "FAIL",
+      "reasons": [
+        "answer used fallback rather than live model completion",
+        "overview lacks prose connecting economic signals into an assessment"
+      ],
+      "answer": "The AI provider is rate-limiting this analysis. Please retry in 638 seconds.\n\nVerified data only; AI interpretation is unavailable:\n\nFrance's GDP growth was 0.84% in 2025. [E1]\n\nFrance's consumer price inflation was 0.94% in 2025. [E2]\n\nFrance's unemployment was 7.54% in 2025. [E3]",
+      "request_context": {
+        "indicator_id": "gdp_growth",
+        "countries": [
+          "FRA"
+        ],
+        "start_period": "1960",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null
+      },
+      "resolved_context": {
+        "indicator_id": "unemployment",
+        "start_period": "2021",
+        "end_period": "2025",
+        "transform": "level",
+        "base_period": null,
+        "countries": [
+          "FRA"
+        ]
+      },
+      "fallback": true,
+      "tool_trace": [
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        },
+        {
+          "name": "analyze_series",
+          "ok": true
+        }
+      ],
+      "diagnostics": {
+        "max_request_bytes": 8619,
+        "failure": "ProviderFailure",
+        "provider_limit": {
+          "kind": "tokens_per_day",
+          "limit": 200000,
+          "used": 199145,
+          "requested": 2330
+        },
+        "usage": null,
+        "model_requests": 1,
+        "rejections": [],
+        "provider_stream_error": null,
+        "stream_shape": {
+          "events": 0,
+          "content_chunks": 0,
+          "tool_chunks": 0,
+          "finish_reasons": []
+        },
+        "canonicalized_sentences": 0,
+        "tool_errors": []
+      },
+      "chart_spec": null,
+      "retry_after_seconds": 638,
+      "rejected_not_published": [],
+      "run": 1,
+      "app_actions": [],
+      "next_steps": [],
+      "warnings": [
+        "The AI provider is rate-limiting this analysis. Please retry in 638 seconds."
+      ],
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "gdp_growth",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "NY.GDP.MKTP.KD.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:35.990228+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E2",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "inflation_cpi",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "FP.CPI.TOTL.ZG",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:55:51.876318+00:00"
+            }
+          ]
+        },
+        {
+          "evidence_id": "E3",
+          "purpose": "requested_analysis",
+          "kind": "series",
+          "indicator": "unemployment",
+          "frequency": "A",
+          "countries": [
+            "FRA"
+          ],
+          "observations": 5,
+          "finite_observations": 5,
+          "coverage": {
+            "FRA": {
+              "start": "2021",
+              "end": "2025",
+              "last_observed_period": "2025"
+            }
+          },
+          "sources": [
+            {
+              "source": "world_bank",
+              "source_code": "SL.UEM.TOTL.ZS",
+              "data_mode": "snapshot",
+              "retrieved_at": "2026-11-05T13:56:00.061448+00:00"
+            }
+          ]
+        }
+      ],
+      "duration_seconds": 0.34
+    }
+  ],
+  "runs": 1,
+  "timeout_seconds": 30,
+  "summary": {
+    "pass_rate": 0.5,
+    "per_case": {
+      "summary_france": {
+        "passed": 1,
+        "runs": 1
+      },
+      "economy_overview": {
+        "passed": 0,
+        "runs": 1
+      }
+    },
+    "fallbacks": 1,
+    "wrong_comparisons_shown": 0,
+    "number_check_failures": 0
+  },
+  "complete": false,
+  "stopped_reason": "provider_rate_limit",
+  "passed": 1,
+  "failed": 1,
+  "duration_seconds": 61.89
+}
