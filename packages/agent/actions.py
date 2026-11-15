@@ -61,7 +61,12 @@ def plan(args: ChangeView, catalog, app_state, message):
 
     explore = {}
     variables = []
-    for vid in args.variables or []:
+    shown_now = [plot.get("variable") for plot in (((app_state or {}).get("explore") or {}).get("plots") or [])]
+    requested = list(args.variables or [])
+    if not requested and args.focus in indicators and args.focus not in shown_now:
+        # Focusing a variable that is not on screen means showing it.
+        requested = [args.focus]
+    for vid in requested:
         if vid in indicators:
             variables.append(vid)
         else:

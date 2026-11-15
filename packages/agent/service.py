@@ -39,7 +39,8 @@ TIMEOUT_SECONDS = 30
 RETRY_BUDGET_SECONDS = 20
 # About 3.5K tokens: well inside Groq's 8K tokens-per-minute cap, with room for app state and the answer schema.
 MAX_INPUT_BYTES = 13000
-MAX_OUTPUT_TOKENS = 1000
+# Reasoning models spend part of this on reasoning; 2K still fits Groq's 8K tokens-per-minute cap with the request.
+MAX_OUTPUT_TOKENS = 2000
 _MODEL_SLOTS = asyncio.Semaphore(2)
 # OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
 _PROVIDERS = {
@@ -313,6 +314,8 @@ class _Run:
         self.on_rejected = None
         self.provider_stream_error = None
         self.app_state = None
+        self.describing_pending = False
+        self.figures_shown = False
         self.proposed_steps = []
         self.wants_action = app_actions.wants_view_change(message)
         self.actions = []
@@ -879,6 +882,8 @@ async def _model_turn(client, body, run):
                 if len(sections) < section_count:
                     raise ValueError("Invalid structured answer.")
                 rest = "".join(render_section(section, run) for section in sections[section_count:])
+                if run.describing_pending and not run.figures_shown and not run.repaired:
+                    raise ValueError("Describing words such as 'sharp' or 'modest' need the figure they describe in the answer.")
             except ValueError as error:
                 raise NarrativeFailure(emitted, arguments, str(error)) from error
             if rest:

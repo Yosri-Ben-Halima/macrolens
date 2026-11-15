@@ -72,7 +72,7 @@ def check(claim, facts, sentence, evidence):
     if relation in ("greater", "less"):
         b = others[0]["value"]
         if near_tie(a, b, unit):
-            return "The figures are about the same; do not call one higher or lower."
+            return "The figures are about the same; do not call one higher or lower. Say they were about the same and declare about_same."
         holds = a > b if relation == "greater" else a < b
         return None if holds else f"{first.get('display')} is not {'greater' if relation == 'greater' else 'less'} than {others[0].get('display')}."
     if relation in ("max_of", "min_of"):
@@ -95,7 +95,7 @@ def check(claim, facts, sentence, evidence):
         a = first["value"]
     b = later["value"]
     if near_tie(a, b, unit):
-        return "The change is too small to call a rise or a fall."
+        return "The change is too small to call a rise or a fall. Say the value was about the same and declare about_same."
     if (b > a) != (relation == "rose"):
         return f"The series did not {relation} between {first['period']} and {later['period']}."
     if _STEADY.search(sentence):
