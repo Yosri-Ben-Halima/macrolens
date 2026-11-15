@@ -19,10 +19,11 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 
 from packages.agent import answer  # noqa: E402
+from packages.agent import service as agent_service  # noqa: E402
 from packages.agent.service import MAX_CALLS, MAX_INPUT_BYTES, provider  # noqa: E402
 from packages.data.service import DataService  # noqa: E402
 
-ALLOWED_TOOLS = {"find_indicators", "resolve_countries", "analyze_series", "find_publications"}
+ALLOWED_TOOLS = {"find_indicators", "resolve_countries", "analyze_series", "find_publications", "change_view"}
 LABELS = {"FRA": "France", "DEU": "Germany", "TUN": "Tunisia"}
 
 
@@ -221,6 +222,52 @@ def select_cases(cases, requested):
     return selected
 
 
+def summarize(records):
+    """Pass rate overall and per case, plus the reasons that matter for the acceptance bar."""
+    per_case = {}
+    for record in records:
+        entry = per_case.setdefault(record["id"], {"passed": 0, "runs": 0})
+        entry["runs"] += 1
+        entry["passed"] += record["status"] == "PASS"
+    reasons = [reason for record in records for reason in record.get("reasons", [])]
+    return {"pass_rate": round(sum(r["status"] == "PASS" for r in records) / len(records), 3) if records else None,
+            "per_case": per_case,
+            "fallbacks": sum(bool(r.get("fallback")) for r in records),
+            "wrong_comparisons_shown": sum(reason.startswith("wrong comparison shown") for reason in reasons),
+            "number_check_failures": sum("value" in reason and ("missing" in reason or "unsupported" in reason or "match" in reason) for reason in reasons)}
+
+
+def view_failures(case, result):
+    """Check the validated app action against what the user asked to see."""
+    failures = []
+    expect = case.get("expect_action", {})
+    actions = [item.get("action", {}) for item in result.get("app_actions") or []]
+    omitted = " ".join(note for item in result.get("app_actions") or [] for note in item.get("omitted", []))
+    if not actions:
+        return ["no app action for a view request"]
+    action = actions[-1]
+    explore = action.get("explore") or {}
+    if expect.get("undo"):
+        return [] if action.get("undo") else ["undo request did not undo"]
+    if "page" in expect and action.get("page") != expect["page"]:
+        failures.append(f"page is {action.get('page')!r}, expected {expect['page']!r}")
+    if "overview_country" in expect and action.get("overview_country") != expect["overview_country"]:
+        failures.append("overview country differs from the request")
+    if not set(expect.get("variables_include", [])) <= set(explore.get("variables") or []):
+        failures.append("view lacks the requested variable")
+    if "countries" in expect and explore.get("countries") != expect["countries"]:
+        failures.append("view countries differ from the request")
+    if not set(expect.get("countries_include", [])) <= set(explore.get("countries") or []):
+        failures.append("view lacks a requested country")
+    if "chart" in expect and expect["chart"] not in (explore.get("chart_types") or {}).values():
+        failures.append("requested chart type not applied")
+    if "start_year" in expect and (explore.get("years") or [None])[0] != expect["start_year"]:
+        failures.append("requested start year not applied")
+    if "omitted_mentions" in expect and expect["omitted_mentions"].casefold() not in (omitted + " " + result.get("answer_markdown", "")).casefold():
+        failures.append(f"does not say that {expect['omitted_mentions']} was left out")
+    return failures
+
+
 async def evaluate(case, result, service):
     failures = editorial_failures(result.get("answer_markdown", ""), result.get("evidence", []))
 
@@ -244,7 +291,18 @@ async def evaluate(case, result, service):
     require(not re.search(r"\bin\s+(\d{4})\s*\[E\d+\]\s+in\s+\1\b", re.sub(r"[*`]", "", text)), "answer repeats a year around its citation")
     require(redact(text) == text, "answer exposed a credential")
     series_evidence = [e["data"] for e in evidence if "observations" in e.get("data", {})]
+    for pattern in case.get("require", []):
+        require(bool(re.search(pattern, lower)), f"answer lacks /{pattern}/")
+    for pattern in case.get("forbid", []):
+        # Forbidden patterns describe wrong comparisons; a hit means one reached the reader.
+        require(not re.search(pattern, lower), f"wrong comparison shown: /{pattern}/")
     kind = case["kind"]
+    if kind == "view":
+        return failures + view_failures(case, result)
+    if kind == "comparison_trap":
+        require(bool(series_evidence), "no numerical evidence")
+        require(bool(refs), "comparison has no evidence citation")
+        return failures
     if kind == "explanation":
         contexts = [e for e in evidence if e.get("purpose") == "context"]
         require(any(t.get("name") == "find_publications" for t in trace), "explanation did not attempt official context retrieval")
@@ -344,9 +402,11 @@ async def run(args):
     service = DataService()
     started = time.monotonic()
     started_at = datetime.now(UTC).isoformat()
-    for case_id, case in cases.items():
-        if case_id not in selected:
-            continue
+    if args.timeout:
+        agent_service.TIMEOUT_SECONDS = args.timeout
+    order = [(run_number, case_id, case) for run_number in range(1, args.runs + 1) for case_id, case in cases.items() if case_id in selected]
+    record = {}
+    for run_number, case_id, case in order:
         if records:
             await asyncio.sleep(args.interval)
         context = {**fixture["context"], **case.get("context", {})}
@@ -357,7 +417,8 @@ async def run(args):
         try:
             if dependency:
                 history = histories[dependency]
-            result = await answer(case["message"], context, history[-6:], len(records), service, _on_rejected=rejected.append)
+            result = await answer(case["message"], context, history[-6:], len(records), service, _on_rejected=rejected.append,
+                                  app_state=case.get("app_state", fixture.get("app_state")))
             histories[case_id] = [*history, {"role": "user", "content": case["message"], "context": result["request_context"]},
                                  {"role": "assistant", "content": result["answer_markdown"], "context": result["resolved_context"]}]
             failures = await evaluate(case, result, service)
@@ -367,20 +428,23 @@ async def run(args):
                       "fallback": result["fallback"], "tool_trace": result["tool_trace"],
                       "diagnostics": result["diagnostics"], "chart_spec": result["chart_spec"],
                       "retry_after_seconds": result.get("retry_after_seconds"),
-                      "rejected_not_published": rejected,
+                      "rejected_not_published": rejected, "run": run_number,
+                      "app_actions": result.get("app_actions"), "next_steps": result.get("next_steps"),
                       "warnings": result["warnings"], "evidence": evidence_brief(result["evidence"])}
         except Exception as error:
             # Exception messages can include network headers or credentials; save only the class.
             record = {"id": case_id, "status": "FAIL", "reasons": [f"evaluation raised {type(error).__name__}"]}
         record["duration_seconds"] = round(time.monotonic() - tick, 2)
         records.append(redact(record))
-        print(f"{case_id}: {record['status']}" + (" — " + "; ".join(record["reasons"]) if record["reasons"] else ""), flush=True)
+        print(f"[run {run_number}] {case_id}: {record['status']}" + (" — " + "; ".join(record["reasons"]) if record["reasons"] else ""), flush=True)
         output = {"started_at": started_at, "mode": "live", "provider": provider()[0], "model": provider()[3], "interval_seconds": args.interval,
                   "suite": suite_path.relative_to(ROOT).as_posix() if suite_path.is_relative_to(ROOT) else suite_path.name,
                   "suite_sha256": hashlib.sha256(suite_path.read_bytes()).hexdigest(), "agent_source": version,
                   "assessment_limits": "Semantic checks validate executed evidence, selected numerical claims, and basic synthesis signals. They do not prove completeness, causal explanations, or qualitative economic judgment; these still require human review.",
                   "requested_cases": sorted(requested), "cases": records,
-                  "complete": len(records) == len(selected),
+                  "runs": args.runs, "timeout_seconds": agent_service.TIMEOUT_SECONDS,
+                  "summary": summarize(records),
+                  "complete": len(records) == len(order),
                   "stopped_reason": "provider_rate_limit" if record.get("retry_after_seconds") else None,
                   "passed": sum(r["status"] == "PASS" for r in records), "failed": sum(r["status"] == "FAIL" for r in records),
                   "duration_seconds": round(time.monotonic() - started, 2)}
@@ -390,7 +454,7 @@ async def run(args):
         if record.get("retry_after_seconds"):
             print("Stopped after a provider rate limit; remaining cases were not executed.", flush=True)
             break
-    print(f"Acceptance: {output['passed']}/{len(records)} PASS; {output['failed']} FAIL.", flush=True)
+    print(f"Acceptance: {output['passed']}/{len(records)} PASS; {output['failed']} FAIL; pass rate {output['summary']['pass_rate']}.", flush=True)
     return int(bool(output["failed"]))
 
 
@@ -400,6 +464,8 @@ def main():
     parser.add_argument("--interval", type=float, default=40, help="Seconds between real queries")
     parser.add_argument("--output", default="docs/evidence/agent-acceptance-live.json")
     parser.add_argument("--suite", default="tests/fixtures/agent_acceptance.json", help="Acceptance fixture JSON path")
+    parser.add_argument("--runs", type=int, default=1, help="Repeat the selected cases this many times (the acceptance bar uses 3)")
+    parser.add_argument("--timeout", type=float, default=None, help="Override the agent's per-answer time budget for this evaluation (recorded in the output)")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--only", help="Comma-separated case IDs; follow-up prerequisites run automatically")
     selection.add_argument("--golden", action="store_true", help="Run the suite's six golden cases, including prerequisites")
