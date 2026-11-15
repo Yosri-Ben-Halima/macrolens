@@ -220,6 +220,21 @@ def _covering(sentence, claims, run, labels):
     return covering
 
 
+_DIRECTION_BEFORE = re.compile(r"\b(?:fell|fall|falls|dropped|drop|declined|decline|decreased|decrease|contracted|shrank|lost|down)\s+(?:by\s+)?$", re.I)
+
+
+def _fill(sentence, run):
+    """Fill each slot with its verified value; after a falling verb, show the size of the change without a minus sign."""
+    def value(match):
+        fact = run.facts[match[1]]
+        display = fact["display"]
+        before = sentence[:match.start()]
+        if display.startswith("-") and _DIRECTION_BEFORE.search(before) and fact.get("kind") in ("net_change", "recovery", "comparison", "largest_gap"):
+            return display[1:]
+        return display
+    return _SLOT.sub(value, sentence)
+
+
 def _check_slotted(sentence, slots, relevant, run, years, labels):
     """Return (reason, text without slots); reason is None when every slot and comparison checks out."""
     stripped = _SLOT.sub(" ", sentence)
@@ -277,13 +292,14 @@ def render(section, run):
             attached.update(id(claim) for claim in relevant)
             reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels)
             if reason is None:
-                retained.append(_SLOT.sub(lambda match: run.facts[match[1]]["display"], normalized))
+                retained.append(_fill(normalized, run))
                 validation_parts.append(stripped)
                 inline_ids.update(slots)
             else:
                 fallback = [fid for fid in dict.fromkeys([*slots, *(fid for claim in relevant for fid in (claim.left, *claim.right))]) if fid in run.facts]
                 _fail(run, reason)
-                retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fallback)
+                fresh = [fid for fid in fallback if _claim_key(run.facts[fid]) not in run.rendered_claims and fid not in inline_ids]
+                retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fresh)
                 inline_ids.update(fallback)
             continue
         if comparisons.undeclared(normalized, [], run.facts, labels):
@@ -326,7 +342,7 @@ def render(section, run):
     if text:
         refs = list(dict.fromkeys([*section.evidence_ids, *(run.facts[fid]["evidence_id"] for fid in inline_ids)]))
         if refs:
-            text += " " + " ".join(f"[{eid}]" for eid in refs)
+            text += "".join(f" [{eid}]" for eid in refs if not text.rstrip().endswith(f"[{eid}]") and f"[{eid}]" not in text[-40:])
     parts = [text] if text else []
     new_claims = {_claim_key(run.facts[fid]) for fid in inline_ids}
     for fid in section.fact_ids:
