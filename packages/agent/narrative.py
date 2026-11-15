@@ -108,18 +108,48 @@ def complete_sections(raw):
             raise ValueError("Answer section budget exceeded.")
 
 
+def _unwrap_list(value):
+    """Some providers do not enforce the schema and send an array as JSON text; a string that decodes to a list is accepted."""
+    if isinstance(value, str):
+        try:
+            decoded = _DECODER.decode(value)
+        except ValueError:
+            return value
+        return decoded if isinstance(decoded, list) else value
+    return value
+
+
+def _payload(raw):
+    """Decode a compose_answer call. Some providers do not enforce the schema and send `sections` as JSON text,
+    sometimes with the rest of the answer (next_steps) inside that text; both shapes are restored."""
+    payload = _DECODER.decode(raw)
+    if isinstance(payload, dict) and isinstance(payload.get("sections"), str):
+        text = payload["sections"]
+        unwrapped = _unwrap_list(text)
+        if isinstance(unwrapped, list):
+            payload["sections"] = unwrapped
+        else:
+            try:
+                inner = _DECODER.decode('{"sections": ' + text + "}")
+            except ValueError:
+                inner = None
+            if isinstance(inner, dict) and isinstance(inner.get("sections"), list) and set(inner) <= {"sections", "next_steps"}:
+                payload.update(inner)
+    return payload
+
+
 def proposed_next_steps(raw):
     """The model's suggested next steps, unvalidated; the server checks them before showing any."""
     try:
-        payload = _DECODER.decode(raw) if isinstance(raw, str) else None
+        payload = _payload(raw) if isinstance(raw, str) else None
     except ValueError:
         return []
-    steps = payload.get("next_steps") if isinstance(payload, dict) else None
+    steps = _unwrap_list(payload.get("next_steps")) if isinstance(payload, dict) else None
     return steps[:6] if isinstance(steps, list) else []
 
 
 def validate_complete(raw):
-    payload = _DECODER.decode(raw)
+    payload = _payload(raw)
     if not isinstance(payload, dict) or "sections" not in payload or not set(payload) <= {"sections", "next_steps"} or not isinstance(payload["sections"], list) or not 1 <= len(payload["sections"]) <= 6:
         raise ValueError("Invalid structured answer.")
     return payload["sections"]
@@ -235,7 +265,7 @@ def _fill(sentence, run):
     return _SLOT.sub(value, sentence)
 
 
-def _check_slotted(sentence, slots, relevant, run, years, labels):
+def _check_slotted(sentence, slots, relevant, run, years, labels, references=()):
     """Return (reason, text without slots); reason is None when every slot and comparison checks out."""
     stripped = _SLOT.sub(" ", sentence)
     if any(fid not in run.facts or "display" not in run.facts[fid] for fid in slots):
@@ -251,7 +281,14 @@ def _check_slotted(sentence, slots, relevant, run, years, labels):
             return reason, stripped
     if not relevant and comparisons.undeclared(stripped, slots, run.facts, labels):
         return "A sentence ranks or orders figures without declaring the comparison in claims.", stripped
+    reason = comparisons.persistent_order(stripped, run.evidence, set(references) | {run.facts[fid]["evidence_id"] for fid in slots}, _country_codes(run))
+    if reason:
+        return reason, stripped
     return None, stripped
+
+
+def _country_codes(run):
+    return {item["label"]: item["code"] for item in run.catalog["countries"]} if getattr(run, "catalog", None) else {}
 
 
 def render(section, run):
@@ -290,7 +327,7 @@ def render(section, run):
         if slots:
             relevant = [claim for claim in section.claims if claim.left in slots or set(claim.right) & set(slots)]
             attached.update(id(claim) for claim in relevant)
-            reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels)
+            reason, stripped = _check_slotted(normalized, slots, relevant, run, years, labels, references)
             if reason is None:
                 retained.append(_fill(normalized, run))
                 validation_parts.append(stripped)
@@ -301,6 +338,10 @@ def render(section, run):
                 fresh = [fid for fid in fallback if _claim_key(run.facts[fid]) not in run.rendered_claims and fid not in inline_ids]
                 retained.extend(run.facts[fid]["statement"] + f" [{run.facts[fid]['evidence_id']}]" for fid in fresh)
                 inline_ids.update(fallback)
+            continue
+        persistent = comparisons.persistent_order(normalized, run.evidence, references, _country_codes(run))
+        if persistent:
+            _fail(run, persistent)
             continue
         if comparisons.undeclared(normalized, [], run.facts, labels):
             covering = _covering(normalized, section.claims, run, labels)

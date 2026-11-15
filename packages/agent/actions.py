@@ -56,6 +56,18 @@ def plan(args: ChangeView, catalog, app_state, message):
     countries = {item["code"]: item["label"] for item in catalog["countries"]}
     omitted, changes = [], []
     action = {}
+    # Models sometimes pass a country's name ("Tunisia") where a code is expected; names and common short forms are accepted.
+    by_name = {label.casefold(): code for code, label in countries.items()} | {word: code for word, code in _COUNTRY_ALIASES.items() if code in countries}
+
+    def code_of(value):
+        if value in countries:
+            return value
+        return by_name.get(value.strip().casefold(), value.strip().upper() if value.strip().upper() in countries else value)
+
+    if args.countries is not None:
+        args = args.model_copy(update={"countries": [code_of(value) for value in args.countries]})
+    if args.overview_country is not None:
+        args = args.model_copy(update={"overview_country": code_of(args.overview_country)})
     if args.undo or (_UNDO.search(message or "") and not any(value is not None for key, value in args.model_dump().items() if key != "undo")):
         return {"undo": True}, [], [{"label": "Undo", "after": "Restore the view from before Ask's last change"}]
 

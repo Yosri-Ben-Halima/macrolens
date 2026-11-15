@@ -44,6 +44,15 @@ def test_near_ties_cannot_be_called_higher():
     assert "differ too much" in check("about_same", "F4", "F5")
 
 
+def test_a_hedged_direction_is_accepted_for_a_near_tie_only_when_it_is_right():
+    # F7 (1.19% in 2024) and F8 (1.14% in 2019) differ by 0.05 points.
+    assert check("greater", "F7", "F8", sentence="Growth in 2024 was slightly higher than in 2019.") is None
+    assert check("rose", "F8", "F7", sentence="Growth edged up from 2019 to 2024.") is None
+    assert "about the same" in check("less", "F7", "F8", sentence="Growth in 2024 was slightly lower than in 2019.")
+    assert "too small" in check("fell", "F8", "F7", sentence="Growth edged down from 2019 to 2024.")
+    assert "too small" in check("rose", "F8", "F7", sentence="Growth rose from 2019 to 2024.")
+
+
 def test_different_indicators_only_by_direction():
     assert "only be compared by direction" in check("greater", "F9", "F4")
 
@@ -57,7 +66,7 @@ def test_rise_and_fall_need_one_series_in_time_order():
     assert "same series" in check("rose", "F1", "F5")
     assert check("fell", "F7", "F4") is None                  # listed later-first; still 2021 to 2024
     assert check("fell", "F4", "F4") is None                  # a figure compared with itself is ignored
-    assert "did not rose" in check("rose", "F4", "F7")
+    assert "did not rise" in check("rose", "F4", "F7")
 
 
 def test_steadily_needs_every_step():
@@ -152,3 +161,24 @@ def test_fallback_statements_are_not_repeated():
                "claims": [{"relation": "max_of", "left": "F6", "right": ["F4", "F5"]}], "evidence_ids": ["E1"]}
     out = render(section, run_)
     assert out.count("TUN gdp_growth was 4.74 in 2021.") == 1
+
+
+GROWTH = [{"evidence_id": "E1", "data": {"observations": [
+    {"country": country, "period": period, "value": value}
+    for country, rows in (("FRA", (("2019", 2.03), ("2020", -7.44), ("2021", 6.88), ("2024", 1.19))),
+                          ("DEU", (("2019", 0.98), ("2020", -4.13), ("2021", 3.91), ("2024", -0.5))))
+    for period, value in rows]}}]
+CODES = {"France": "FRA", "Germany": "DEU", "Tunisia": "TUN"}
+
+
+def test_above_throughout_must_hold_in_every_shared_period():
+    # The live gpt-oss sentence: France was below Germany in 2020.
+    reason = claims.persistent_order("France rebounded strongly, keeping it above Germany throughout the period.", GROWTH, {"E1"}, CODES)
+    assert "2020" in reason
+    # The country named first is the subject: Germany was below France except in 2020.
+    assert "2020" in claims.persistent_order("Germany was consistently below France.", GROWTH, {"E1"}, CODES)
+    # Named years limit the periods checked.
+    assert claims.persistent_order("Since 2021 France has consistently grown faster than Germany.", GROWTH, {"E1"}, CODES) is None
+    # No persistence word, or evidence not cited: nothing to check here.
+    assert claims.persistent_order("France grew faster than Germany in 2024.", GROWTH, {"E1"}, CODES) is None
+    assert claims.persistent_order("France stayed above Germany throughout.", GROWTH, {"E2"}, CODES) is None
