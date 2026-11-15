@@ -135,6 +135,22 @@ def _payload(raw):
                 inner = None
             if isinstance(inner, dict) and isinstance(inner.get("sections"), list) and set(inner) <= {"sections", "next_steps"}:
                 payload.update(inner)
+    if isinstance(payload, dict) and isinstance(payload.get("sections"), list):
+        sections = [section for section in payload["sections"] if isinstance(section, dict)]
+        for section in sections:
+            if isinstance(section.get("claims"), str):
+                section["claims"] = _unwrap_list(section["claims"])
+        # Claims sent beside the sections instead of inside them go to the section that shows their figures.
+        if "claims" in payload:
+            loose = _unwrap_list(payload.pop("claims"))
+            if not isinstance(loose, list) or not sections:
+                raise ValueError("Invalid structured answer.")
+            for claim in loose:
+                ids = [claim.get("left"), *(claim.get("right") or [])] if isinstance(claim, dict) else []
+                home = next((section for section in sections if any("{{" + str(fid) + "}}" in str(section.get("text", "")) for fid in ids)), sections[0])
+                home.setdefault("claims", [])
+                if isinstance(home["claims"], list):
+                    home["claims"].append(claim)
     return payload
 
 
