@@ -15,7 +15,7 @@
 
 ### Frontend tests
 - Selector changes network call and chart input.
-- Chart displays units, periods, missing values, source attribution.
+- Chart displays units, periods, filled-value markers, source attribution.
 - Disabled AI leaves rest of app functional.
 - Responsive viewport smoke and accessibility checks.
 

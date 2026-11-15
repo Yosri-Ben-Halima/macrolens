@@ -43,7 +43,7 @@ Response fields: `request_id`, `context_revision`, `answer_markdown`, `evidence`
 
 Example chart artifact (shape only; no economic values):
 ```json
-{"type":"line","indicator_id":"inflation_cpi","countries":["FRA","DEU"],"start_period":"2015","end_period":"2023","transform":"level","base_period":null,"evidence_ids":["E1"],"missing_value_policy":"gap"}
+{"type":"line","indicator_id":"inflation_cpi","countries":["FRA","DEU"],"start_period":"2015","end_period":"2023","transform":"level","base_period":null,"evidence_ids":["E1"],"missing_value_policy":"complete"}
 ```
 Every evidence reference must resolve within the response. Validate chart identifiers, range, unit and transform against the retrieved evidence; chart periods do not imply that every requested period has observations. The explicit “Open in Explore” action applies a valid artifact. A context change must not silently replace the user's active view.
 Never permit the agent to write arbitrary Plotly code; chart spec is a constrained discriminated union interpreted by frontend rendering components.

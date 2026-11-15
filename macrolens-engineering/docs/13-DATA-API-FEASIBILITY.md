@@ -6,7 +6,7 @@ Checked **5 November 2026** through bounded, credential-free HTTPS requests. Bot
 
 | Source | MacroLens use | Verified scope | Limitation |
 |---|---|---|---|
-| World Bank Indicators v2 | P0 baseline | All six catalog indicators × FRA/DEU/USA/GBR/TUN, 2015–2025 | Annual observations; recent missing values and revisions must remain visible |
+| World Bank Indicators v2 | P0 baseline | All six catalog indicators × FRA/DEU/USA/GBR/TUN, 2015–2025 | Annual observations; recent missing values are filled from verified official estimates and flagged; revisions must remain visible |
 | ECB HICP | Focused P1 inflation extension | Monthly annual-rate HICP for France/Germany | Separate definition from World Bank CPI; current `HICP` flow replaces legacy `ICP` |
 | ECB EXR | Optional P1 FX view | Daily USD per EUR | Currency-pair data requires a domain extension; not a five-country macro series |
 

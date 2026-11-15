@@ -1,37 +1,74 @@
 {
   "version": "v1",
+  "panel": {
+    "start_year": 1991,
+    "end": "last_closed_year",
+    "note": "Latest first observation among the 30 verified series is unemployment (1991). Every series is trimmed to this window and completed; fills are flagged."
+  },
   "world_bank": {
     "gdp_growth": {
       "code": "NY.GDP.MKTP.KD.ZG",
       "frequency": "A",
-      "unit": "percent"
+      "unit": "percent",
+      "kind": "rate"
     },
     "inflation_cpi": {
       "code": "FP.CPI.TOTL.ZG",
       "frequency": "A",
-      "unit": "percent"
+      "unit": "percent",
+      "kind": "rate",
+      "estimate_sources": [
+        {
+          "provider": "imf_weo",
+          "code": "PCPIPCH",
+          "url_template": "https://www.imf.org/external/datamapper/api/v1/PCPIPCH/{country}",
+          "countries": [
+            "FRA",
+            "DEU",
+            "USA",
+            "GBR",
+            "TUN"
+          ],
+          "consistency_tolerance": 0.1,
+          "verified": "2026-11-15: USA 1991-2024 max abs diff 0.066 pp vs World Bank"
+        }
+      ]
     },
     "unemployment": {
       "code": "SL.UEM.TOTL.ZS",
       "frequency": "A",
-      "unit": "percent"
+      "unit": "percent",
+      "kind": "rate"
     },
     "gdp_per_capita": {
       "code": "NY.GDP.PCAP.CD",
       "frequency": "A",
       "unit": "current USD",
-      "fill_methods": ["log_linear"]
+      "kind": "level"
     },
     "population": {
       "code": "SP.POP.TOTL",
       "frequency": "A",
       "unit": "persons",
-      "fill_methods": ["linear", "log_linear"]
+      "kind": "level"
     },
     "exports_pct_gdp": {
       "code": "NE.EXP.GNFS.ZS",
       "frequency": "A",
-      "unit": "percent of GDP"
+      "unit": "percent of GDP",
+      "kind": "rate",
+      "estimate_sources": [
+        {
+          "provider": "bea_via_fred",
+          "code": "B020RE1A156NBEA",
+          "url_template": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=B020RE1A156NBEA",
+          "countries": [
+            "USA"
+          ],
+          "consistency_tolerance": 0.1,
+          "verified": "2026-11-15: USA 1991-2024 max abs diff 0.049 pp vs World Bank"
+        }
+      ]
     }
   },
   "supported_countries": [
@@ -54,7 +91,9 @@
       "frequency": "M",
       "unit": "percent change from same month previous year",
       "provider_unit": "PCCH",
-      "allowed_transforms": ["level"],
+      "allowed_transforms": [
+        "level"
+      ],
       "note": "Distinct from World Bank annual CPI inflation. Legacy ICP is discontinued; preserve estimated observation flags. Other countries unverified."
     },
     "eur_usd_reference": {
@@ -62,7 +101,10 @@
       "key": "D.USD.EUR.SP00.A",
       "frequency": "D",
       "unit": "USD per EUR",
-      "dimensions": {"base_currency": "EUR", "quote_currency": "USD"},
+      "dimensions": {
+        "base_currency": "EUR",
+        "quote_currency": "USD"
+      },
       "note": "Verified sample only; currency-pair domain extension required before enabling in country-based tools."
     }
   }

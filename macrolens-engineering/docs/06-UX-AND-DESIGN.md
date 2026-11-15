@@ -25,7 +25,7 @@ Stack header, KPI grid (2 columns), chart, analytics controls, assistant as sepa
 | Country selector | typed ISO country filters; searchable | unsupported country explains supported set |
 | Indicator selector | searchable catalog + definition tooltip | no mapped series shown explicitly |
 | Transform selector | only legal transforms enabled | disabled reason shown |
-| Time range | constrained to available periods, no silent interpolation | no overlap annotation |
+| Time range | fixed 1991–last closed year; filled values drawn as hollow markers with source in tooltip | no overlap annotation |
 | Interactive chart | hover with unit/date/source, zoom/pan/export PNG | clear message for no observations |
 | Source inspector | source URL, fetch timestamp, actual last observation | snapshot fallback badge |
 | Ask panel | streaming optional P1; predefined questions | no key/quota shows deterministic tips |
