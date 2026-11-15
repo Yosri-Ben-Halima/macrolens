@@ -41,6 +41,8 @@ RETRY_BUDGET_SECONDS = 20
 MAX_INPUT_BYTES = 13000
 # Reasoning models spend part of this on reasoning; 2K still fits Groq's 8K tokens-per-minute cap with the request.
 MAX_OUTPUT_TOKENS = 2000
+# Providers without Groq's per-minute cap get more room: some reasoning models spend over 2K tokens before answering.
+WIDE_OUTPUT_TOKENS = 8000
 _MODEL_SLOTS = asyncio.Semaphore(2)
 # OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
 # The default is Nemotron 3 Ultra on OpenRouter's paid endpoint, chosen in the v2 model race
@@ -649,7 +651,7 @@ def _condense_analyses(messages, allow_single=False):
 def _body(messages, tools, require_tool=False, *, compose=None):
     body = {"model": provider()[3], "messages": copy.deepcopy(messages),
             "tools": tools, "tool_choice": "required" if require_tool else "auto", "stream": True, "stream_options": {"include_usage": True},
-            "temperature": 0.1, "max_completion_tokens": MAX_OUTPUT_TOKENS}
+            "temperature": 0.1, "max_completion_tokens": MAX_OUTPUT_TOKENS if provider()[0] == "groq" else WIDE_OUTPUT_TOKENS}
     if not tools:
         body.pop("tools")
         body.pop("tool_choice")
@@ -790,6 +792,13 @@ async def _model_turn(client, body, run):
                     raise ProviderFailure("The AI provider rejected the request size. Narrow the analysis before retrying.")
                 if response.status_code in (401, 403):
                     raise ProviderFailure("The AI provider rejected the server credentials. Configuration needs attention.")
+                if response.status_code == 400 and attempt == 0 and body.get("tool_choice") not in (None, "auto"):
+                    # Some models (for example Claude with reasoning) refuse a forced tool choice; ask again with "auto".
+                    # Whatever the model sends back is validated exactly as before.
+                    detail = (await response.aread()).decode("utf-8", "replace")
+                    if "tool_choice" in detail:
+                        body["tool_choice"] = "auto"
+                        continue
                 if response.status_code != 200:
                     raise ProviderFailure("The AI provider could not complete this analysis. Retry shortly.")
                 async for line in response.aiter_lines():
