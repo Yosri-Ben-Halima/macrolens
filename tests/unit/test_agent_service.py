@@ -1014,6 +1014,9 @@ async def test_a_refused_forced_tool_choice_is_asked_again_with_auto(monkeypatch
     result, bodies, _ = await scripted(monkeypatch, [response([call()]), refusal, response([call("compose_answer", payload)])])
     assert not result["fallback"]
     assert bodies[1]["tool_choice"] != "auto" and bodies[2]["tool_choice"] == "auto"
+    # The refusal is remembered: the next forced turn for this model asks with "auto" straight away.
+    assert agent._body([], [], True, compose={"type": "function", "function": {"name": "compose_answer"}})["tool_choice"] == "auto"
+    agent._NO_FORCED_TOOL.clear()
 
 
 async def test_other_bad_requests_still_fall_back(monkeypatch):
@@ -1048,3 +1051,13 @@ def test_only_groq_keeps_the_small_input_cap(monkeypatch):
     except ValueError:
         return
     assert len(agent._json(trimmed).encode()) <= agent.MAX_INPUT_BYTES
+
+
+async def test_diagnostics_show_where_the_time_went(monkeypatch):
+    payload = {"sections": [{"text": "France's GDP growth was {{F2}}.", "evidence_ids": ["E1"]}]}
+    result, _, _ = await scripted(monkeypatch, [response([call()]), response([call("compose_answer", payload)])])
+    timings = result["diagnostics"]["timings"]
+    models = [item for item in timings if item["step"] == "model"]
+    assert [item["step"] for item in timings] == ["model", "tool", "model"]
+    assert all(item["status"] == 200 and item["seconds"] is not None and item["first_byte_seconds"] is not None for item in models)
+    assert models[1]["forced_tool"] is True

@@ -5,6 +5,7 @@ import copy
 import json
 import os
 import re
+import time
 import uuid
 from contextlib import suppress
 from datetime import date
@@ -315,6 +316,8 @@ class _Run:
         self.provider_limit = None
         self.usage = {}
         self.model_requests = 0
+        # Where an answer's time goes: one entry per model request and tool call, in order.
+        self.timings = []
         self.rejections = []
         self.tool_errors = []
         self.canonicalized_sentences = 0
@@ -387,6 +390,14 @@ class _Run:
         return selection, args.chart_type
 
     async def execute(self, name, raw):
+        started = time.monotonic()
+        try:
+            return await self._execute(name, raw)
+        finally:
+            self.timings.append({"step": "tool", "name": name if name in _TOOLS else "unregistered_tool",
+                                 "seconds": round(time.monotonic() - started, 3)})
+
+    async def _execute(self, name, raw):
         if self.calls >= MAX_CALLS:
             return {"error": "Tool budget reached. Answer from the verified facts already available."}
         self.calls += 1
@@ -652,6 +663,10 @@ def _condense_analyses(messages, allow_single=False):
         {"role": "user", "content": _json({"verified_evidence": compact})}]
 
 
+# Models that refused a forced tool choice in this process; later requests to them use "auto" from the start.
+_NO_FORCED_TOOL = set()
+
+
 def _body(messages, tools, require_tool=False, *, compose=None):
     body = {"model": provider()[3], "messages": copy.deepcopy(messages),
             "tools": tools, "tool_choice": "required" if require_tool else "auto", "stream": True, "stream_options": {"include_usage": True},
@@ -676,6 +691,8 @@ def _body(messages, tools, require_tool=False, *, compose=None):
         body["tools"] = [*body.get("tools", []), compose]
         body["parallel_tool_calls"] = False
         body["tool_choice"] = {"type": "function", "function": {"name": "compose_answer"}} if not tools else "required"
+    if body.get("tool_choice") not in (None, "auto") and body["model"] in _NO_FORCED_TOOL:
+        body["tool_choice"] = "auto"
     if body["model"].startswith("openai/gpt-oss"):
         body["reasoning_effort"] = "low"
     elif body["model"].startswith("qwen/qwen3.8"):
@@ -754,14 +771,37 @@ class NarrativeFailure(ValueError):
         self.reason = reason
 
 
+class _Clock:
+    """Records how long a model request took, however the request ends."""
+    def __init__(self, timing, started):
+        self.timing, self.started = timing, started
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        self.timing["seconds"] = round(time.monotonic() - self.started, 3)
+        return False
+
+
 async def _model_turn(client, body, run):
     tools, draft, pending = {}, "", ""
     emitted = ""
     section_count = 0
+    queued = time.monotonic()
     async with _MODEL_SLOTS:
+        queue_seconds = time.monotonic() - queued
         for attempt in range(2):
             _, endpoint, key_env, _ = provider()
-            async with client.stream("POST", endpoint, headers={"Authorization": f"Bearer {os.environ[key_env]}"}, json=body) as response:
+            timing = {"step": "model", "round": run.model_requests + 1, "queue_seconds": round(queue_seconds, 3),
+                      "forced_tool": body.get("tool_choice") not in (None, "auto"), "status": None,
+                      "first_byte_seconds": None, "first_output_seconds": None, "seconds": None}
+            run.timings.append(timing)
+            queue_seconds = 0.0
+            sent = time.monotonic()
+            async with client.stream("POST", endpoint, headers={"Authorization": f"Bearer {os.environ[key_env]}"}, json=body) as response, _Clock(timing, sent):
+                timing["status"] = response.status_code
+                timing["first_byte_seconds"] = round(time.monotonic() - sent, 3)
                 run.model_requests += 1
                 if response.status_code in (429, 503):
                     if response.status_code == 429:
@@ -802,6 +842,7 @@ async def _model_turn(client, body, run):
                     # Whatever the model sends back is validated exactly as before.
                     detail = (await response.aread()).decode("utf-8", "replace")
                     if "tool_choice" in detail:
+                        _NO_FORCED_TOOL.add(body["model"])
                         body["tool_choice"] = "auto"
                         continue
                 if response.status_code != 200:
@@ -816,6 +857,8 @@ async def _model_turn(client, body, run):
                     if not isinstance(event, dict):
                         raise ValueError("Invalid provider stream event.")
                     run.stream_shape["events"] += 1
+                    if timing["first_output_seconds"] is None:
+                        timing["first_output_seconds"] = round(time.monotonic() - sent, 3)
                     if event.get("error"):
                         error = event["error"]
                         code = error.get("code") if isinstance(error, dict) else None
@@ -1110,7 +1153,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,
-                            "model_requests": run.model_requests, "rejections": run.rejections,
+                            "model_requests": run.model_requests, "rejections": run.rejections, "timings": run.timings,
                             "provider_stream_error": run.provider_stream_error, "stream_shape": run.stream_shape,
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
 
