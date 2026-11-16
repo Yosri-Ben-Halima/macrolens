@@ -39,14 +39,8 @@ def test_invalid_selection_returns_public_error_envelope():
             assert response.json()["error"]["request_id"]
 
 
-def test_compare_and_context_validation():
+def test_context_validation():
     with client() as api:
-        result = api.post("/api/v1/analytics/compare", json={
-            "indicator_id": "inflation_cpi", "countries": ["FRA", "DEU"],
-            "start_period": "2020", "end_period": "2024", "transform": "level",
-        })
-        assert result.status_code == 200
-        assert len(result.json()["summary"]) == 2
         bad = api.post("/api/v1/ask", json={"message": "", "context": {"indicator_id": "population", "countries": []}})
         assert bad.status_code == 422
         assert bad.json()["error"]["code"] == "INVALID_REQUEST"
@@ -96,3 +90,24 @@ async def test_overlapping_questions_from_one_client_are_rejected(monkeypatch):
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test") as api:
         responses = await asyncio.gather(*(api.post("/api/v1/ask", json=payload) for _ in range(3)))
     assert sorted(response.status_code for response in responses) == [200, 429, 429]
+
+
+async def test_render_visitors_behind_one_proxy_are_told_apart(monkeypatch):
+    async def slow_answer(*args, **kwargs):
+        await asyncio.sleep(0.04)
+        return {"answer_markdown": "Executed"}
+
+    monkeypatch.setattr("packages.agent.service.answer", slow_answer)
+    payload = {"message": "Compare population", "context": {"indicator_id": "population", "countries": ["FRA"]}}
+
+    async def ask_as(visitors):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test") as api:
+            responses = await asyncio.gather(*(api.post("/api/v1/ask", json=payload, headers={"True-Client-IP": ip})
+                                               for ip in visitors))
+        return sorted(response.status_code for response in responses)
+
+    monkeypatch.setenv("RENDER", "true")
+    assert await ask_as(["1.1.1.1", "2.2.2.2"]) == [200, 200]
+    # Off Render the header is client-controlled, so it must not split one client into many.
+    monkeypatch.delenv("RENDER")
+    assert await ask_as(["1.1.1.1", "2.2.2.2"]) == [200, 429]

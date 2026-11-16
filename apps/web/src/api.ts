@@ -63,7 +63,10 @@ export async function request<T>(
       "Cannot reach MacroLens. Check the API connection and retry.",
     );
   }
-  const data = await response.json();
+  // A proxy error page (HTML) during a deploy or wake-up is a connection problem, not a parse error.
+  const data = await response.json().catch(() => undefined);
+  if (data === undefined)
+    throw new ApiError("Cannot reach MacroLens. Check the API connection and retry.");
   if (!response.ok)
     throw responseError(response, data.error, "The request could not be completed.");
   return data as T;
@@ -289,17 +292,4 @@ export const api = {
       `/api/v1/series/${encodeURIComponent(selection.indicator_id)}?${selectionQuery(selection, refresh)}`,
       signal,
     ),
-  ask: (
-    message: string,
-    context: Selection,
-    context_revision: number,
-    signal?: AbortSignal,
-    conversation: ChatMessage[] = [],
-  ) =>
-    request<AskResult>("/api/v1/ask", signal, {
-      message,
-      context,
-      context_revision,
-      conversation,
-    }),
 };

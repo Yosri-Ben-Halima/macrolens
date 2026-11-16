@@ -17,8 +17,6 @@ vi.mock("./api", async (importOriginal) => ({
     capabilities: vi.fn(),
     overview: vi.fn(),
     series: vi.fn(),
-    compare: vi.fn(),
-    ask: vi.fn(),
     streamAsk: vi.fn(),
   },
 }));
@@ -32,7 +30,9 @@ vi.mock("./Chart", () => ({
   ),
 }));
 import App from "./App";
+let nextAnswer = answer;
 beforeEach(() => {
+  nextAnswer = answer;
   history.replaceState({}, "", "/explore");
   vi.clearAllMocks();
   vi.mocked(api.catalog).mockResolvedValue(catalog);
@@ -44,9 +44,8 @@ beforeEach(() => {
   vi.mocked(api.series).mockImplementation(async (selection: Selection) =>
     series(selection.indicator_id, selection.countries),
   );
-  vi.mocked(api.ask).mockResolvedValue(answer);
-  vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent, signal, conversation) => {
-    const result = { ...await api.ask(message, context, revision, signal, conversation), context_revision: revision };
+  vi.mocked(api.streamAsk).mockImplementation(async (_message, _context, revision, onEvent) => {
+    const result = { ...nextAnswer, context_revision: revision };
     onEvent({ event: "result", data: result });
     return result;
   });
@@ -127,18 +126,20 @@ describe("merged exploration workspace", () => {
     await user.selectOptions(within(population).getByLabelText("Population transformation"), "index_100");
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
-    expect(vi.mocked(api.ask).mock.calls[0][1]).toMatchObject({ indicator_id: "population", countries: ["FRA", "DEU"], start_period: "2020", end_period: "2023", transform: "index_100" });
+    expect(vi.mocked(api.streamAsk).mock.calls[0][1]).toMatchObject({ indicator_id: "population", countries: ["FRA", "DEU"], start_period: "2020", end_period: "2023", transform: "index_100" });
   });
   it("keeps an answer when the chart's visible window moves while Ask is answering", async () => {
     const user = userEvent.setup(); render(<App />);
     const population = await screen.findByRole("region", { name: "Population plot" });
     await user.click(within(population).getByRole("button", { name: /Use in Ask/ }));
-    let reply: (value: typeof answer) => void = () => {};
-    vi.mocked(api.ask).mockImplementationOnce(() => new Promise(resolve => { reply = resolve; }));
+    let reply = () => {};
+    vi.mocked(api.streamAsk).mockImplementationOnce((_message, _context, revision, onEvent) => new Promise(resolve => {
+      reply = () => { const result = { ...answer, context_revision: revision }; onEvent({ event: "result", data: result }); resolve(result); };
+    }));
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
     await user.click(await within(population).findByRole("button", { name: "Pan Population to 2020–2023" }));
-    reply(answer);
+    reply();
     expect(await screen.findByText(/The latest value is 110/)).toBeInTheDocument();
   });
   it("opens source inspection from the variable plot's header", async () => {
@@ -158,7 +159,7 @@ describe("merged exploration workspace", () => {
   });
   it("previews only chart-referenced evidence and adds generated variables to Explore", async () => {
     const user = userEvent.setup();
-    vi.mocked(api.ask).mockResolvedValue({ ...answer, evidence: [{ evidence_id: "E1", data: series("gdp_growth", ["FRA"]) }, { evidence_id: "E2", data: series("population", ["DEU"]) }], chart_spec: { ...answer.chart_spec!, indicator_id: "population", countries: ["DEU"], evidence_ids: ["E2"] } });
+    nextAnswer = ({ ...answer, evidence: [{ evidence_id: "E1", data: series("gdp_growth", ["FRA"]) }, { evidence_id: "E2", data: series("population", ["DEU"]) }], chart_spec: { ...answer.chart_spec!, indicator_id: "population", countries: ["DEU"], evidence_ids: ["E2"] } });
     render(<App />);
     await screen.findByRole("button", { name: "Summarize this trend" });
     await user.click(screen.getByRole("button", { name: "Summarize this trend" }));

@@ -1,4 +1,22 @@
-@import "tailwindcss";
+/* Browser reset (the parts of Tailwind's preflight this app relied on), layered so every rule below wins. */
+@layer base {
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+  a { color: inherit; text-decoration: inherit; }
+  b, strong { font-weight: bolder; }
+  code, kbd, samp, pre { font-family: ui-monospace, monospace; font-size: 1em; }
+  small { font-size: 80%; }
+  table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+  button, input, select, optgroup, textarea { font: inherit; color: inherit; letter-spacing: inherit; background-color: transparent; border-radius: 0; opacity: 1; }
+  ol, ul, menu { list-style: none; }
+  img, svg, video, canvas, audio, iframe, embed, object { display: block; vertical-align: middle; }
+  img, video { max-width: 100%; height: auto; }
+  textarea { resize: vertical; }
+  ::placeholder { opacity: 1; }
+  summary { display: list-item; }
+  [hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+}
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
