@@ -34,7 +34,8 @@ export function applyExplore(view: ExploreView, change: NonNullable<AppAction["e
     variables = change.replace_variables ? [...change.variables] : [...view.variables, ...change.variables.filter(id => !view.variables.includes(id))];
   }
   let range = view.range;
-  if (change.years === null) range = null;
+  // "All years" is a window over the whole history, so every chart zooms out rather than keeping its own view.
+  if (change.years === null) range = bounds ?? [1900, 9999];
   else if (change.years) {
     const [start, end] = change.years;
     const current = view.range ?? bounds ?? [start ?? 0, end ?? 9999];

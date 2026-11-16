@@ -1,6 +1,5 @@
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
   waitFor,
@@ -24,9 +23,11 @@ vi.mock("./api", async (importOriginal) => ({
   },
 }));
 vi.mock("./Chart", () => ({
-  default: ({ series: data, type }: { series: Series; type?: string }) => (
+  default: ({ series: data, type, onVisibleChange }: { series: Series; type?: string; onVisibleChange?: (start: string, end: string) => void }) => (
     <div data-testid="chart" data-type={type ?? "line"}>
       {data.indicator.label} · {data.countries.join(",")}
+      {/* Stands in for panning the real chart to 2020–2023. */}
+      <button type="button" onClick={() => onVisibleChange?.("2020", "2023")}>Pan {data.indicator.label} to 2020–2023</button>
     </div>
   ),
 }));
@@ -58,17 +59,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("merged exploration workspace", () => {
-  it("defaults to observed history and restores all available years after narrowing", async () => {
-    const user = userEvent.setup(); render(<App />);
-    const minimum = await screen.findByRole("slider", { name: "Minimum year" });
-    const maximum = screen.getByRole("slider", { name: "Maximum year" });
-    expect(minimum).toHaveAttribute("min", "1960");
-    expect(minimum).toHaveValue("1960");
-    expect(maximum).toHaveValue("2025");
-    fireEvent.change(minimum, { target: { value: "2020" } });
-    await user.click(screen.getByRole("button", { name: "All available years" }));
-    expect(minimum).toHaveValue("1960");
-    expect(maximum).toHaveValue("2025");
+  it("loads each plot's full observed history instead of offering a year slider", async () => {
+    render(<App />);
+    await screen.findByRole("region", { name: "GDP growth plot" });
+    expect(screen.queryByRole("slider", { name: "Minimum year" })).not.toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "gdp_growth" && context.start_period === "1960" && context.end_period === "2025")).toBe(true));
   });
   it("uses the selected monthly indicator's observed history rather than a global cutoff", async () => {
     const user = userEvent.setup(); render(<App />);
@@ -77,9 +72,6 @@ describe("merged exploration workspace", () => {
     await user.click(screen.getByRole("checkbox", { name: "GDP growth" }));
     await user.click(screen.getByRole("checkbox", { name: "Population" }));
     await user.keyboard("{Escape}");
-    expect(screen.getByRole("slider", { name: "Minimum year" })).toHaveAttribute("min", "1997");
-    expect(screen.getByRole("slider", { name: "Minimum year" })).toHaveValue("1997");
-    expect(screen.getByRole("slider", { name: "Maximum year" })).toHaveValue("2026");
     await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "hicp_annual_rate" && context.start_period === "1997-01" && context.end_period === "2026-12")).toBe(true));
   });
   it("retains variables and shared countries when navigating away and back", async () => {
@@ -112,8 +104,6 @@ describe("merged exploration workspace", () => {
     await waitFor(() => expect(screen.getAllByTestId("chart")).toHaveLength(2));
     expect(screen.getByRole("heading", { name: "Explore & compare" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Compare$/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: "Minimum year" })).toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: "Maximum year" })).toBeInTheDocument();
   });
   it("adds variables through the dropdown without overlaying different units", async () => {
     const user = userEvent.setup(); render(<App />);
@@ -123,22 +113,33 @@ describe("merged exploration workspace", () => {
     await waitFor(() => expect(screen.getAllByTestId("chart")).toHaveLength(3));
     expect(screen.getByRole("region", { name: "Population plot" })).toBeInTheDocument();
   });
-  it("shares countries and slider years across plots and sends the focused variable to Ask", async () => {
+  it("shares countries across plots and sends the focused chart's visible window to Ask", async () => {
     const user = userEvent.setup(); render(<App />);
     await screen.findByRole("region", { name: "Population plot" });
     await user.click(screen.getByRole("button", { name: /^Countries/ }));
     await user.click(screen.getByRole("checkbox", { name: "Germany" }));
     await user.keyboard("{Escape}");
-    fireEvent.change(screen.getByRole("slider", { name: "Minimum year" }), { target: { value: "2020" } });
-    fireEvent.change(screen.getByRole("slider", { name: "Maximum year" }), { target: { value: "2023" } });
-    await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "population" && context.start_period === "2020" && context.end_period === "2023" && context.countries.includes("DEU"))).toBe(true));
+    await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "population" && context.start_period === "1960" && context.countries.includes("DEU"))).toBe(true));
     const population = screen.getByRole("region", { name: "Population plot" });
+    await user.click(await within(population).findByRole("button", { name: "Pan Population to 2020–2023" }));
     // A variable published in one form only offers no transformation choice.
     expect(within(screen.getByRole("region", { name: "GDP growth plot" })).queryByLabelText("GDP growth transformation")).not.toBeInTheDocument();
     await user.selectOptions(within(population).getByLabelText("Population transformation"), "index_100");
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
     expect(vi.mocked(api.ask).mock.calls[0][1]).toMatchObject({ indicator_id: "population", countries: ["FRA", "DEU"], start_period: "2020", end_period: "2023", transform: "index_100" });
+  });
+  it("keeps an answer when the chart's visible window moves while Ask is answering", async () => {
+    const user = userEvent.setup(); render(<App />);
+    const population = await screen.findByRole("region", { name: "Population plot" });
+    await user.click(within(population).getByRole("button", { name: /Use in Ask/ }));
+    let reply: (value: typeof answer) => void = () => {};
+    vi.mocked(api.ask).mockImplementationOnce(() => new Promise(resolve => { reply = resolve; }));
+    await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
+    await user.click(screen.getByRole("button", { name: "Send question" }));
+    await user.click(await within(population).findByRole("button", { name: "Pan Population to 2020–2023" }));
+    reply(answer);
+    expect(await screen.findByText(/The latest value is 110/)).toBeInTheDocument();
   });
   it("opens source inspection from the variable plot's header", async () => {
     const user = userEvent.setup(); render(<App />);

@@ -17,6 +17,7 @@ import {
   Info,
   LoaderCircle,
   MessageCircle,
+  PanelRightClose,
   Plus,
   RotateCcw,
   Send,
@@ -58,6 +59,8 @@ export interface AssistantProps {
   onAppAction?: (change: ViewChange, sentVersion: number) => ActionOutcome;
   canUndo?: boolean;
   onUndo?: () => void;
+  /** Collapses the desktop panel; the drawer on small screens keeps its own close button. */
+  onHide?: () => void;
 }
 interface Activity {
   id: string;
@@ -127,6 +130,7 @@ export default function Assistant({
   onAppAction,
   canUndo = false,
   onUndo,
+  onHide,
 }: AssistantProps) {
   const messageId = useId();
   const [message, setMessage] = useState("");
@@ -154,10 +158,9 @@ export default function Assistant({
   // Events arrive in a closure created when the question was sent; always call App's latest handler.
   const appAction = useRef(onAppAction);
   appAction.current = onAppAction;
-  // Revisions can change when Explore refocuses the same selection.
+  // Revisions can change when Explore refocuses the same selection. Panning a chart only moves the visible period, so it never stops an answer.
   const contextKey = JSON.stringify([
-    selection.indicator_id, selection.countries, selection.transform,
-    selection.start_period, selection.end_period, selection.base_period,
+    selection.indicator_id, selection.countries, selection.transform, selection.base_period,
   ]);
   const activeContext = useRef(contextKey);
   useLayoutEffect(() => {
@@ -403,6 +406,7 @@ export default function Assistant({
           <h2>Ask MacroLens</h2>
           <span>Reason from the data.</span>
         </div>
+        {onHide && <button className="icon-button assistant-hide" onClick={onHide} aria-label="Hide Ask" data-tip="Hide Ask"><PanelRightClose size={18} /></button>}
         <button
           className="icon-button mobile-close"
           onClick={close}

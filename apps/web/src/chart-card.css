@@ -45,7 +45,6 @@
 
 /* Dark theme: Explore filter controls above the cards. */
 :root[data-theme="dark"] .explore-control-label,
-:root[data-theme="dark"] .explore-range-bounds,
 :root[data-theme="dark"] .explore-select-hint,
 :root[data-theme="dark"] .explore-select-empty,
 :root[data-theme="dark"] .explore-select-search,
@@ -53,16 +52,11 @@
 :root[data-theme="dark"] .explore-select-trigger,
 :root[data-theme="dark"] .explore-select-panel { background: #1b2d40; border-color: #355169; color: #e4edf7; }
 :root[data-theme="dark"] .explore-select-search { border-color: #355169; }
-:root[data-theme="dark"] .explore-select-search input,
-:root[data-theme="dark"] .explore-year-range { color: #e4edf7; }
+:root[data-theme="dark"] .explore-select-search input { color: #e4edf7; }
 :root[data-theme="dark"] .explore-select-option:hover { background: #18364c; }
 :root[data-theme="dark"] .explore-select-count,
 :root[data-theme="dark"] .explore-selection-count { background: #18364c; color: #9fe6f5; }
 :root[data-theme="dark"] .explore-select-options { scrollbar-color: #46637b #1b2d40; }
-:root[data-theme="dark"] .explore-range-track { background: #294156; }
-:root[data-theme="dark"] .explore-range-track span { background: #55cbe2; }
-:root[data-theme="dark"] .explore-range-sliders input::-webkit-slider-thumb { border-color: #142332; background: #55cbe2; }
-:root[data-theme="dark"] .explore-range-sliders input::-moz-range-thumb { border-color: #142332; background: #55cbe2; }
 :root[data-theme="dark"] .dashboard-chart-footer a,
 :root[data-theme="dark"] .dashboard-chart-footer button { color: #9fdcec; }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Download, RotateCcw } from "lucide-react";
+import { Download } from "lucide-react";
 import {
   ColorType,
   CrosshairMode,
@@ -8,10 +8,10 @@ import {
   LineType,
   createChart,
 } from "lightweight-charts";
-import type { IChartApi, Time } from "lightweight-charts";
+import type { IChartApi, Time, UTCTimestamp } from "lightweight-charts";
 import type { Catalog, Series } from "./types";
 import { formatValue, sourceName, unitFor } from "./types";
-import { exportSourceLines, prepareChartData } from "./chart-data";
+import { exportSourceLines, latestWindow, prepareChartData, presetWindow, rangePresets, timeWindow } from "./chart-data";
 import { chartPalettes, useTheme } from "./theme";
 
 function timestamp(time: Time): number {
@@ -19,6 +19,23 @@ function timestamp(time: Time): number {
   if (typeof time === "string") return Date.parse(time) / 1000;
   return Date.UTC(time.year, time.month - 1, time.day) / 1000;
 }
+/** Shows the observations at timeline indexes first..last, by date, so the chart keeps its own margins. */
+function show(chart: IChartApi, times: number[], [first, last]: [number, number]) {
+  if (times.length) chart.timeScale().setVisibleRange({ from: times[first] as UTCTimestamp, to: times[last] as UTCTimestamp });
+}
+
+/** Puts the chart on a newly requested span of years, else where the user left it, else the latest observations. */
+function place(chart: IChartApi, times: number[], visible: { from: number; to: number } | null,
+  wanted: [number, number] | null | undefined, applied: { current: string }) {
+  const key = wanted ? wanted.join("-") : "";
+  let span = latestWindow(times.length);
+  if (wanted && key !== applied.current) {
+    span = timeWindow(times, Date.UTC(wanted[0], 0, 1) / 1000, Date.UTC(wanted[1], 11, 31) / 1000);
+    applied.current = key;
+  } else if (visible) span = timeWindow(times, visible.from, visible.to);
+  show(chart, times, span);
+}
+
 export default function Chart({
   series,
   catalog,
@@ -26,6 +43,8 @@ export default function Chart({
   compact = false,
   height,
   exportRef,
+  window: requested = null,
+  onVisibleChange,
 }: {
   series: Series;
   catalog: Catalog;
@@ -34,6 +53,10 @@ export default function Chart({
   height?: number;
   /** When given, the card header owns PNG export and the chart's own Download button is hidden. */
   exportRef?: RefObject<(() => void) | null>;
+  /** A span of years to show (set by Ask); the chart jumps to it when it changes. */
+  window?: [number, number] | null;
+  /** Reports the first and last visible period after the user pans, zooms or picks a range. */
+  onVisibleChange?: (start: string, end: string) => void;
 }) {
   const theme = useTheme();
   const palette = chartPalettes[theme];
@@ -42,6 +65,15 @@ export default function Chart({
   const chartRef = useRef<IChartApi | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [preset, setPreset] = useState<string | null>(null);
+  const times = useRef<number[]>([]);
+  // The visible span survives rebuilds (expand, theme, chart type), so the user keeps their place.
+  const visible = useRef<{ from: number; to: number } | null>(null);
+  const appliedWindow = useRef("");
+  const windowKey = requested ? requested.join("-") : "";
+  const wanted = useRef(requested);
+  const reportVisible = useRef(onVisibleChange);
+  useEffect(() => { wanted.current = requested; reportVisible.current = onVisibleChange; });
   const [hover, setHover] = useState<{
     period: string;
     rows: {
@@ -61,6 +93,7 @@ export default function Chart({
     setHover(null);
     let chart: IChartApi | null = null;
     let observer: ResizeObserver | null = null;
+    let reportTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const data = prepareChartData(series);
       const periods = new Map(
@@ -161,7 +194,16 @@ export default function Chart({
           }
         }
       }
-      chart.timeScale().fitContent();
+      times.current = data.timeline.map(point => Number(point.time));
+      place(chart, times.current, visible.current, wanted.current, appliedWindow);
+      chart.timeScale().subscribeVisibleTimeRangeChange(range => {
+        const all = times.current;
+        if (!range || !all.length) return;
+        const [first, last] = timeWindow(all, timestamp(range.from), timestamp(range.to));
+        visible.current = { from: all[first], to: all[last] };
+        clearTimeout(reportTimer);
+        reportTimer = setTimeout(() => reportVisible.current?.(data.timeline[first].period, data.timeline[last].period), 300);
+      });
       chart.subscribeCrosshairMove((param) => {
         const pointTime =
           param.time === undefined ? undefined : timestamp(param.time);
@@ -204,14 +246,28 @@ export default function Chart({
       observer.observe(element);
       setReady(true);
     } catch {
-      setError("Chart unavailable. Use the underlying data table.");
+      setError("Chart unavailable. Please retry.");
     }
     return () => {
+      clearTimeout(reportTimer);
       observer?.disconnect();
       if (chartRef.current === chart) chartRef.current = null;
       chart?.remove();
     };
   }, [series, catalog, type, compact, chartHeight, unit, palette, colors]);
+
+  // Ask can request a span of years; the chart moves there once, then the user is free to pan away.
+  useEffect(() => {
+    if (!ready || !chartRef.current || !windowKey || windowKey === appliedWindow.current) return;
+    place(chartRef.current, times.current, visible.current, wanted.current, appliedWindow);
+    setPreset(null);
+  }, [ready, windowKey]);
+
+  function choose(label: string, span: [number, number]) {
+    if (!chartRef.current) return;
+    show(chartRef.current, times.current, span);
+    setPreset(label);
+  }
 
   function download() {
     const chart = chartRef.current;
@@ -295,7 +351,10 @@ export default function Chart({
           className="plot lightweight-chart"
           style={{ width: "100%", height: chartHeight, minHeight: chartHeight }}
           role="img"
-          aria-label={`${series.indicator.label} over time, in ${unit}. Missing observations remain gaps; exact values are available in the data table.`}
+          aria-label={`${series.indicator.label} over time, in ${unit}. Missing observations remain gaps.`}
+          // Panning or zooming by hand leaves any range button.
+          onPointerDown={() => setPreset(null)}
+          onWheel={() => setPreset(null)}
         />
         {!ready && !error && (
           <div className="chart-loading" role="status">
@@ -383,14 +442,14 @@ export default function Chart({
             Scroll to zoom · drag to pan
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button
-              className="text-button"
-              onClick={() => chartRef.current?.timeScale().fitContent()}
-              disabled={!ready}
-              aria-label="Reset chart zoom"
-            >
-              <RotateCcw size={12} /> Reset
-            </button>
+            <div className="chart-ranges" role="group" aria-label={`${series.indicator.label} visible period`}>
+              {rangePresets(series.indicator.frequency).map(({ label, years }) => (
+                <button key={label} type="button" aria-pressed={preset === label} disabled={!ready}
+                  onClick={() => choose(label, presetWindow(times.current, years))}>{label}</button>
+              ))}
+              <button type="button" aria-pressed={preset === "Max"} disabled={!ready}
+                onClick={() => choose("Max", [0, Math.max(0, times.current.length - 1)])}>Max</button>
+            </div>
             {!exportRef && <button className="text-button" onClick={download} disabled={!ready}><Download size={14} /> Download PNG</button>}
           </div>
         </div>

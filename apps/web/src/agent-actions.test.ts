@@ -26,7 +26,7 @@ describe("applying an Ask view change", () => {
 
   it("fills an open-ended year range from the current bounds, or resets to all years", () => {
     expect(applyExplore(view, { years: [2015, null] }, [1960, 2025]).range).toEqual([2015, 2025]);
-    expect(applyExplore({ ...view, range: [2000, 2010] }, { years: null }).range).toBeNull();
+    expect(applyExplore({ ...view, range: [2000, 2010] }, { years: null }, [1960, 2025]).range).toEqual([1960, 2025]);
   });
 
   it("does not mutate the original view", () => {

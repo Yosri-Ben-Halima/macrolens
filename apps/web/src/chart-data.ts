@@ -86,3 +86,33 @@ export function exportSourceLines(series: Series, countryLabel: (code: string) =
 export function displayWarnings(warnings: string[]): string[] {
   return warnings.filter((warning) => !warning.startsWith("Missing observations remain gaps"));
 }
+
+/** Observations a chart opens on: the latest ones, so long histories start readable and older data is a drag away. */
+export const defaultWindowSize = 50;
+
+/** Range buttons per frequency, in years: the spans that hold enough points to read at that frequency. */
+export function rangePresets(frequency: string): { label: string; years: number }[] {
+  const years = frequency === "M" ? [1, 3, 5, 10] : frequency === "Q" ? [2, 5, 10, 20] : [10, 20, 50];
+  return years.map(span => ({ label: `${span}Y`, years: span }));
+}
+
+/** First and last timeline index of the latest `size` observations. */
+export function latestWindow(count: number, size = defaultWindowSize): [number, number] {
+  return [Math.max(0, count - size), Math.max(0, count - 1)];
+}
+
+/** Timeline indexes inside [from, to] (UTC seconds); the latest window when none fall inside. */
+export function timeWindow(times: number[], from: number, to: number): [number, number] {
+  const first = times.findIndex(time => time >= from);
+  const last = times.reduce((found, time, index) => (time <= to ? index : found), -1);
+  return first === -1 || last < first ? latestWindow(times.length) : [first, last];
+}
+
+/** The last `years` years of the timeline, ending at its latest observation. */
+export function presetWindow(times: number[], years: number): [number, number] {
+  if (!times.length) return [0, 0];
+  const end = new Date(times[times.length - 1] * 1000);
+  const from = Date.UTC(end.getUTCFullYear() - years, end.getUTCMonth(), end.getUTCDate()) / 1000;
+  // Exclusive start: "1Y" of monthly data ending 2025-06 is 2024-07 to 2025-06, twelve points.
+  return timeWindow(times, from + 1, times[times.length - 1]);
+}

@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }, info) => {
     await route.continue({ url: url.href });
   });
 });
-test("Explore merges variable plots, country comparison, year sliders and source downloads", async ({ page }, info) => {
+test("Explore merges variable plots, country choice, range buttons and sources", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Macroeconomics", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Explore", exact: true }).click();
@@ -21,11 +21,9 @@ test("Explore merges variable plots, country comparison, year sliders and source
   await page.getByLabel("Find countries", { exact: true }).fill("DEU");
   await page.getByRole("checkbox", { name: "Germany", exact: true }).check();
   await page.keyboard.press("Escape");
-  await page.getByRole("slider", { name: "Minimum year" }).press("Home");
-  await page.getByRole("slider", { name: "Minimum year" }).press("ArrowRight");
-  await page.getByRole("slider", { name: "Maximum year" }).press("End");
-  await page.getByRole("slider", { name: "Maximum year" }).press("ArrowLeft");
   const plot = page.getByRole("region", { name: "Population plot" });
+  await plot.getByRole("button", { name: "20Y" }).click();
+  await expect(plot.getByRole("button", { name: "20Y" })).toHaveAttribute("aria-pressed", "true");
   await plot.getByLabel("Population transformation", { exact: true }).selectOption("index_100");
   await plot.getByLabel("Population base period", { exact: true }).fill("2020");
   await expect(plot.locator("canvas").first()).toBeVisible();

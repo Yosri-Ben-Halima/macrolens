@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayWarnings, exportSourceLines, periodToTime, prepareChartData } from "./chart-data";
+import { displayWarnings, exportSourceLines, latestWindow, periodToTime, prepareChartData, presetWindow, rangePresets, timeWindow } from "./chart-data";
 import { series } from "./test-fixtures";
 
 describe("chart observations", () => {
@@ -98,5 +98,25 @@ describe("displayed warnings", () => {
   it("drops the standard gap note but keeps warnings that say something about the data", () => {
     expect(displayWarnings(["Missing observations remain gaps; no values are forward-filled.", "Some provider observations are estimates (status E)."]))
       .toEqual(["Some provider observations are estimates (status E)."]);
+  });
+});
+
+describe("visible windows", () => {
+  const monthly = Array.from({ length: 120 }, (_, index) => periodToTime(`${2016 + Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, "0")}`));
+  it("opens on the latest 50 observations, or all of a shorter series", () => {
+    expect(latestWindow(120)).toEqual([70, 119]);
+    expect(latestWindow(12)).toEqual([0, 11]);
+  });
+  it("offers presets that suit each frequency", () => {
+    expect(rangePresets("M").map(item => item.label)).toEqual(["1Y", "3Y", "5Y", "10Y"]);
+    expect(rangePresets("A").map(item => item.label)).toEqual(["10Y", "20Y", "50Y"]);
+  });
+  it("shows twelve monthly points for 1Y and the whole series when the span is longer", () => {
+    expect(presetWindow(monthly, 1)).toEqual([108, 119]);
+    expect(presetWindow(monthly, 50)).toEqual([0, 119]);
+  });
+  it("falls back to the latest window when a requested span holds no data", () => {
+    expect(timeWindow(monthly, periodToTime("2018-01"), periodToTime("2018-12"))).toEqual([24, 35]);
+    expect(timeWindow(monthly, periodToTime("1990-01"), periodToTime("1991-12"))).toEqual([70, 119]);
   });
 });
