@@ -129,6 +129,18 @@ describe("merged exploration workspace", () => {
     await user.click(screen.getByRole("button", { name: "Send question" }));
     expect(vi.mocked(api.ask).mock.calls[0][1]).toMatchObject({ indicator_id: "population", countries: ["FRA", "DEU"], start_period: "2020", end_period: "2023", transform: "index_100" });
   });
+  it("keeps an answer when the chart's visible window moves while Ask is answering", async () => {
+    const user = userEvent.setup(); render(<App />);
+    const population = await screen.findByRole("region", { name: "Population plot" });
+    await user.click(within(population).getByRole("button", { name: /Use in Ask/ }));
+    let reply: (value: typeof answer) => void = () => {};
+    vi.mocked(api.ask).mockImplementationOnce(() => new Promise(resolve => { reply = resolve; }));
+    await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
+    await user.click(screen.getByRole("button", { name: "Send question" }));
+    await user.click(await within(population).findByRole("button", { name: "Pan Population to 2020–2023" }));
+    reply(answer);
+    expect(await screen.findByText(/The latest value is 110/)).toBeInTheDocument();
+  });
   it("opens source inspection from the variable plot's header", async () => {
     const user = userEvent.setup(); render(<App />);
     const plot = await screen.findByRole("region", { name: "Population plot" });
