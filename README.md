@@ -65,7 +65,7 @@ Root `render.yaml` is a Render Blueprint with two free services from this reposi
 
 | Service | Branch | Model (`AGENT_MODEL`) | Address |
 | --- | --- | --- | --- |
-| `macrolens` (production) | `main` | `anthropic/claude-sonnet-5.5` | <https://macrolens-9kaf.onrender.com> |
+| `macrolens-app` (production) | `main` | `anthropic/claude-sonnet-5.5` | <https://macrolens-app.onrender.com> |
 | `dev-macrolens` (development) | `dev` | `nvidia/nemotron-3-ultra-550b-a55b` | <https://dev-macrolens.onrender.com> |
 
 Merge work into `dev` first and check it on the dev service, then merge `dev` into `main` to release to production. Each merge redeploys its service once CI passes; a failed check leaves the previous version running. The Blueprint reads `render.yaml` from `main`, so service configuration changes apply only after they reach `main`. `OPENROUTER_API_KEY` is set in Render, not in the repository.

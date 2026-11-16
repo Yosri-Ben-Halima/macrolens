@@ -1,11 +1,11 @@
 # Two free web services from one repository:
-#   macrolens      deploys `main` (production) and answers with Claude Sonnet 5.5.
+#   macrolens-app  deploys `main` (production) and answers with Claude Sonnet 5.5.
 #   dev-macrolens  deploys `dev` and answers with Nemotron 3 Ultra (about a fifth of the cost).
 # Both use OpenRouter; the key is entered once per service in Render (sync: false).
 # Free services share the workspace's 750 instance hours a month and sleep after 15 idle minutes.
 services:
   - type: web
-    name: macrolens
+    name: macrolens-app
     runtime: docker
     plan: free
     branch: main
