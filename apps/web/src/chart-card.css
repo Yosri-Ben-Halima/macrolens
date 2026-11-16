@@ -25,11 +25,7 @@
 :root[data-theme="dark"] .variable-settings label,
 :root[data-theme="dark"] .plot-provenance,
 :root[data-theme="dark"] .plot-empty,
-:root[data-theme="dark"] .variable-plot caption,
-:root[data-theme="dark"] .plot-comparison summary span,
-:root[data-theme="dark"] .plot-observations summary span { color: #aab8c8; }
-:root[data-theme="dark"] .plot-comparison summary,
-:root[data-theme="dark"] .plot-observations summary { color: #9fdcec; }
+:root[data-theme="dark"] .variable-plot caption { color: #aab8c8; }
 :root[data-theme="dark"] .variable-settings select,
 :root[data-theme="dark"] .variable-settings input,
 :root[data-theme="dark"] .plot-focus,
@@ -37,8 +33,6 @@
 :root[data-theme="dark"] .plot-focus.selected,
 :root[data-theme="dark"] .card-actions .icon-button[aria-pressed="true"] { background: #18364c; border-color: #55cbe2; color: #9fe6f5; }
 :root[data-theme="dark"] .chart-type-switch button[aria-pressed="true"] { background: #55cbe2; color: #102438; }
-:root[data-theme="dark"] .plot-comparison,
-:root[data-theme="dark"] .plot-observations,
 :root[data-theme="dark"] .variable-plot th,
 :root[data-theme="dark"] .variable-plot td { border-color: #294156; }
 :root[data-theme="dark"] .variable-plot.set-by-ask { outline-color: #55cbe2; }
@@ -89,7 +83,6 @@ dialog.inspector[open] { animation: dialog-in .16s ease-out; }
 .inspector th, .inspector td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e3eaf1; }
 .inspector thead th { position: sticky; top: 0; background: inherit; background-color: #fff; }
 .inspector .source-block h3 .muted { font-weight: 400; margin-left: 6px; font-size: 11px; }
-.inspector .aligned-comparison { font-size: 12px; line-height: 1.6; margin: 8px 0; }
 
 :root[data-theme="dark"] dialog.inspector { background: #142332; color: #e4edf7; box-shadow: 0 24px 60px #0009; }
 :root[data-theme="dark"] .inspector .muted,

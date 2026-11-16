@@ -5,7 +5,6 @@ import type {
   Capabilities,
   Catalog,
   ChatMessage,
-  Comparison,
   Overview,
   Selection,
   Series,
@@ -290,8 +289,6 @@ export const api = {
       `/api/v1/series/${encodeURIComponent(selection.indicator_id)}?${selectionQuery(selection, refresh)}`,
       signal,
     ),
-  compare: (selection: Selection, signal?: AbortSignal) =>
-    request<Comparison>("/api/v1/analytics/compare", signal, selection),
   ask: (
     message: string,
     context: Selection,

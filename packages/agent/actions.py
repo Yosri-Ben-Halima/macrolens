@@ -37,7 +37,6 @@ class ChangeView(BaseModel):
     chart_type: Literal["line", "bar"] | None = None
     transform: Literal["level", "pct_change", "yoy", "index_100"] | None = None
     focus: StrictStr | None = None
-    compare_open: StrictBool | None = None
     sources_open: StrictBool | None = None
     overview_country: StrictStr | None = None
     theme: Literal["light", "dark"] | None = None
@@ -132,9 +131,6 @@ def plan(args: ChangeView, catalog, app_state, message):
     focus = args.focus if args.focus in indicators else (variables[0] if variables else None)
     if focus:
         explore["focus"] = focus
-    if args.compare_open is not None and shown:
-        explore["compare_open"] = {vid: args.compare_open for vid in shown}
-        changes.append({"label": "Compare", "after": "Open" if args.compare_open else "Closed"})
     if explore:
         action["page"] = "explore"
         action["explore"] = explore

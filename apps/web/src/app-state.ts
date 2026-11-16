@@ -9,7 +9,7 @@ export interface AppState {
     more_countries: number;
     years: [number, number] | null;
     focus: string | null;
-    plots: { variable: string; transform: string; base_period?: string; chart: "line" | "bar"; compare_open: boolean; error?: string }[];
+    plots: { variable: string; transform: string; base_period?: string; chart: "line" | "bar"; error?: string }[];
   };
   overview?: { country: string; cards: string[] };
   sources?: { open: boolean; target?: string };
@@ -40,7 +40,6 @@ export function buildAppState(input: {
         transform: view.transforms[id]?.value ?? "level",
         ...(view.transforms[id]?.value === "index_100" && view.transforms[id]?.base ? { base_period: view.transforms[id]!.base!.slice(0, 7) } : {}),
         chart: chartTypeOf(view, id),
-        compare_open: !!view.compareOpen[id],
         ...(input.plotErrors[id] ? { error: input.plotErrors[id].slice(0, 160) } : {}),
       })),
     };

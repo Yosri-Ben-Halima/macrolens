@@ -27,14 +27,12 @@
     {
      "variable": "gdp_growth",
      "transform": "level",
-     "chart": "line",
-     "compare_open": false
+     "chart": "line"
     },
     {
      "variable": "inflation_cpi",
      "transform": "level",
-     "chart": "line",
-     "compare_open": false
+     "chart": "line"
     }
    ]
   }

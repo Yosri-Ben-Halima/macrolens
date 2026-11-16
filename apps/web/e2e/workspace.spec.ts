@@ -32,9 +32,6 @@ test("Explore merges variable plots, country comparison, year sliders and source
   await plot.getByRole("button", { name: "Sources & calculations" }).click();
   await expect(page.getByRole("dialog").getByText("Executed calculation")).toBeVisible();
   await page.getByRole("button", { name: "Close sources" }).click();
-  await plot.getByRole("button", { name: "Data & comparison" }).click();
-  await expect(page.getByRole("table", { name: "Population · country comparison" })).toBeVisible();
-  await page.getByRole("button", { name: "Close data and comparison" }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
   await page.screenshot({ path: `../../docs/evidence/explore-${info.project.name}.png`, fullPage: true });
 });
