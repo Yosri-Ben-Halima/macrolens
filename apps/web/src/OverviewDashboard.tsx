@@ -52,21 +52,26 @@ function MiniTrend({ card }: { card: Card }) {
   const values = points.flatMap(point => point.value == null ? [] : [point.value]);
   if (values.length < 2) return <span className="mini-trend-empty">{card.period ?? "Awaiting data"}</span>;
   const low = Math.min(...values), span = Math.max(...values) - low || 1;
-  const segments: string[] = [];
-  let path = "";
+  const segments: { line: string; area: string }[] = [];
+  let path = "", startX = "", endX = "";
+  const close = () => { if (path) segments.push({ line: path, area: `${path}L${endX},28 L${startX},28 Z` }); path = ""; };
   points.forEach((point, index) => {
-    if (point.value == null) { if (path) segments.push(path); path = ""; return; }
-    path += `${path ? "L" : "M"}${(index / Math.max(points.length - 1, 1) * 120).toFixed(1)},${(24 - (point.value - low) / span * 20).toFixed(1)} `;
+    if (point.value == null) { close(); return; }
+    const x = (index / Math.max(points.length - 1, 1) * 120).toFixed(1);
+    if (!path) startX = x;
+    endX = x;
+    path += `${path ? "L" : "M"}${x},${(24 - (point.value - low) / span * 20).toFixed(1)} `;
   });
-  if (path) segments.push(path);
+  close();
   const lastIndex = points.reduce((found, point, index) => point.value != null ? index : found, -1);
   const last = points[lastIndex];
   const signal = changeSignal(card.indicator.id, card.value, card.previous_value);
   const tone = toneStyle(signal);
   return <svg viewBox="0 0 120 28" className={`mini-trend ${tone.className}`} style={tone.style} role="img" aria-label={`${card.indicator.label}, ${points[0]?.period} to ${points.at(-1)?.period}${signal.reason ? `; ${signal.reason}` : ""}; exact values in Explore`}>
     {signal.reason && <title>{signal.reason}</title>}
-    {segments.map((segment, index) => <path key={index} d={segment} fill="none" stroke="currentColor" strokeWidth="1.5" />)}
-    {last?.value != null && <circle cx={(lastIndex / Math.max(points.length - 1, 1) * 120).toFixed(1)} cy={(24 - (last.value - low) / span * 20).toFixed(1)} r="2.2" fill="currentColor" />}
+    {signal.tone !== "neutral" && segments.map((segment, index) => <path key={`area-${index}`} d={segment.area} fill="currentColor" opacity="0.14" stroke="none" />)}
+    {segments.map((segment, index) => <path key={index} d={segment.line} fill="none" stroke="currentColor" strokeWidth={signal.tone === "neutral" ? 1.5 : 2} strokeLinejoin="round" strokeLinecap="round" />)}
+    {last?.value != null && <circle cx={(lastIndex / Math.max(points.length - 1, 1) * 120).toFixed(1)} cy={(24 - (last.value - low) / span * 20).toFixed(1)} r={signal.tone === "neutral" ? 2.2 : 3} fill="currentColor" />}
   </svg>;
 }
 
