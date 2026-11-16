@@ -12,7 +12,7 @@ test("full observed history drives sliders and remains available in charts and e
   await expect(page.getByRole("slider", { name: "Minimum year" })).toHaveValue("1960");
   await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
   const plot = page.getByRole("region", { name: "Population plot" });
-  const csv = plot.getByRole("link", { name: "CSV", exact: true });
+  const csv = plot.getByRole("link", { name: "Export Population chart data as CSV" });
   await expect(csv).toHaveAttribute("href", /start=1960/);
   const exported = await page.request.get((await csv.getAttribute("href"))!);
   expect(exported.ok()).toBe(true);
