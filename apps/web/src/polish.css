@@ -94,3 +94,24 @@
 .chart-type-switch button { height: 100%; padding: 0 12px; font-size: 12px; font-weight: 500; }
 .plot-focus { height: 34px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 500; }
 .source-definition { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+
+/* Range buttons under each Explore chart, like a trading chart's period picker. */
+.chart-ranges { display: inline-flex; gap: 2px; }
+.chart-ranges button { min-width: 34px; height: 26px; padding: 0 7px; border: 0; border-radius: 6px; background: transparent; color: #53647c; font: inherit; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.chart-ranges button:hover:not(:disabled) { background: #eef3f8; color: #152b46; }
+.chart-ranges button[aria-pressed="true"] { background: #087a97; color: #fff; }
+.chart-ranges button:disabled { opacity: .5; cursor: default; }
+:root[data-theme="dark"] .chart-ranges button { color: #aab8c8; }
+:root[data-theme="dark"] .chart-ranges button:hover:not(:disabled) { background: #1e3448; color: #e4edf7; }
+:root[data-theme="dark"] .chart-ranges button[aria-pressed="true"] { background: #55cbe2; color: #102438; }
+
+/* Ask can be hidden on desktop: the analysis takes the full width and a floating button brings Ask back. */
+.workspace.ask-hidden { grid-template-columns: minmax(0, 1fr); }
+.ask-hidden .desktop-assistant { display: none; }
+.assistant-hide { margin-left: auto; color: #e6f7fb; }
+.assistant-hide:hover { background: #ffffff1f !important; }
+.assistant-drawer .assistant-hide { display: none; }
+.ask-restore { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px; border: 0; border-radius: 10px; background: #087a97; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px #12334c33; cursor: pointer; }
+.ask-restore:hover { background: #066b85; }
+@media (max-width: 1050px) { .ask-restore, .assistant-hide { display: none; } }
+@media (max-width: 650px) { .chart-ranges button { height: 32px; min-width: 36px; } }

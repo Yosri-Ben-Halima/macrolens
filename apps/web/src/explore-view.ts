@@ -7,7 +7,7 @@ export type ChartType = "line" | "bar";
 export interface ExploreView {
   variables: string[];
   countries: string[];
-  /** Requested year range; null means all available years. */
+  /** Years Ask asked every chart to show; null leaves each chart on its latest observations or where the user panned. */
   range: [number, number] | null;
   transforms: Record<string, { value: string; base?: string }>;
   chartTypes: Record<string, ChartType>;
@@ -43,16 +43,6 @@ export function viewBounds(catalog: Catalog, view: Pick<ExploreView, "variables"
   return coverage.length
     ? [Math.min(...coverage.map(item => Number(item.start.slice(0, 4)))), Math.max(...coverage.map(item => Number(item.end.slice(0, 4))))]
     : [year, year];
-}
-
-/** The requested range clamped to the observed bounds. */
-export function viewRange(view: ExploreView, bounds: [number, number]): [number, number] {
-  return view.range ? view.range.map(year => Math.max(bounds[0], Math.min(year, bounds[1]))) as [number, number] : bounds;
-}
-
-/** With "all years", each plot requests its own history, so adding or switching another plot does not refetch it. */
-export function plotYears(catalog: Catalog, view: ExploreView, id: string, years: [number, number]): [number, number] {
-  return view.range ? years : viewBounds(catalog, { variables: [id], countries: view.countries });
 }
 
 /** Changing the variable list keeps the focus on a variable that is still shown. */
