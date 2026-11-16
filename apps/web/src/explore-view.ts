@@ -52,6 +52,11 @@ export function viewRange(view: ExploreView, bounds: [number, number]): [number,
   return view.range ? view.range.map(year => Math.max(bounds[0], Math.min(year, bounds[1]))) as [number, number] : bounds;
 }
 
+/** With "all years", each plot requests its own history, so adding or switching another plot does not refetch it. */
+export function plotYears(catalog: Catalog, view: ExploreView, id: string, years: [number, number]): [number, number] {
+  return view.range ? years : viewBounds(catalog, { variables: [id], countries: view.countries });
+}
+
 /** Changing the variable list keeps the focus on a variable that is still shown. */
 export function withVariables(view: ExploreView, variables: string[]): ExploreView {
   return { ...view, variables, focus: variables.includes(view.focus) ? view.focus : variables[0] ?? "" };
