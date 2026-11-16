@@ -1,0 +1,37 @@
+/*
+ * Semantic number colours (see signals.ts). Each context defines its neutral ink and its favourable/unfavourable
+ * colours; --tone-strength blends from half-strength to full, so stronger readings are more saturated.
+ * Neutral values use plain ink instead of the old accent blue, so colour always means something.
+ */
+.macro-dashboard {
+  --tone-base: #213e57; --tone-good: #0f7a45; --tone-bad: #c0352b;
+}
+.tone-favorable { color: color-mix(in srgb, var(--tone-good) calc(45% + var(--tone-strength, 100%) * .55), var(--tone-base)) !important; }
+.tone-unfavorable { color: color-mix(in srgb, var(--tone-bad) calc(45% + var(--tone-strength, 100%) * .55), var(--tone-base)) !important; }
+.tone-neutral { color: var(--tone-base) !important; }
+
+/* Snapshot strip: navy in both themes. */
+.snapshot-strip { --tone-base: #f2f8fd; --tone-good: #5fe0a0; --tone-bad: #ff8f85; }
+.snapshot-metric.is-selected { --tone-base: #0c2e46; --tone-good: #075c33; --tone-bad: #8e1b14; }
+/* Change chips: light chip, or dark chip on the selected metric. */
+.snapshot-metric .change-chip { --tone-base: #24455f; --tone-good: #0b6b3c; --tone-bad: #b42318; font-weight: 600; }
+.snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #7ef0b1; --tone-bad: #ffaaa2; }
+.change-chip span { font-size: .85em; }
+
+/* Mini graphs: neutral ones are muted grey so they read as context, not signal. */
+.category-metric .mini-trend.tone-neutral { --tone-base: #8a9bb0; }
+
+:root[data-theme="dark"] .macro-dashboard { --tone-base: #e4edf7; --tone-good: #4fd38c; --tone-bad: #ff7b72; }
+:root[data-theme="dark"] .snapshot-strip { --tone-base: #f2f8fd; --tone-good: #5fe0a0; --tone-bad: #ff8f85; }
+:root[data-theme="dark"] .snapshot-metric.is-selected { --tone-base: #0c2e46; --tone-good: #075c33; --tone-bad: #8e1b14; }
+:root[data-theme="dark"] .snapshot-metric .change-chip { --tone-base: #24455f; --tone-good: #0b6b3c; --tone-bad: #b42318; }
+:root[data-theme="dark"] .snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #7ef0b1; --tone-bad: #ffaaa2; }
+:root[data-theme="dark"] .category-metric .mini-trend.tone-neutral { --tone-base: #6f869d; }
+
+/* Dark theme: metric labels and the trade-change figure were left in light-theme ink. */
+:root[data-theme="dark"] .category-metric { color: #e4edf7; }
+:root[data-theme="dark"] .category-metric > span:first-child { color: #aab8c8; }
+:root[data-theme="dark"] .category-metric strong { color: var(--tone-base); }
+:root[data-theme="dark"] .category-metric .monthly-source { color: #9fdcec; }
+:root[data-theme="dark"] .trade-change p,
+:root[data-theme="dark"] .mini-trend-empty { color: #aab8c8; }
