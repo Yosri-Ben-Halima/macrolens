@@ -10,7 +10,7 @@ import YearRange from "./YearRange";
 import { api } from "./api";
 import type { Catalog, Comparison, Indicator, Selection, Series } from "./types";
 import { formatValue, frequencyLabel, sourceName, statusLabel, transformLabels, unitFor } from "./types";
-import { chartTypeOf, familyHeads, isExpanded, moveVariable, pickerValue, plotSelection, switchVariant, variablesFromPicker, variantsOf, viewBounds, viewRange, withVariables, type ChartType, type ExploreView } from "./explore-view";
+import { chartTypeOf, familyHeads, isExpanded, moveVariable, pickerValue, plotSelection, plotYears, switchVariant, variablesFromPicker, variantsOf, viewBounds, viewRange, withVariables, type ChartType, type ExploreView } from "./explore-view";
 import "./explore-workspace.css";
 import "./explore-toolbar.css";
 
@@ -122,8 +122,8 @@ export default function ExploreWorkspace({ catalog, view, onViewChange, onFocus,
   const update = (patch: Partial<ExploreView>) => onViewChange({ ...view, ...patch });
   const contexts = useMemo(() => view.variables.flatMap(id => {
     const indicator = catalog.indicators.find(item => item.id === id);
-    return indicator ? [{ indicator, context: plotSelection(indicator, view.countries, years, view.transforms[id]?.value, view.transforms[id]?.base) }] : [];
-  }), [catalog, view.variables, view.countries, years, view.transforms]);
+    return indicator ? [{ indicator, context: plotSelection(indicator, view.countries, plotYears(catalog, view, id, years), view.transforms[id]?.value, view.transforms[id]?.base) }] : [];
+  }), [catalog, view, years]);
   const focused = contexts.find(item => item.indicator.id === view.focus && item.context.countries.length) ?? contexts.find(item => item.context.countries.length);
   const focusKey = JSON.stringify(focused?.context ?? null);
   useEffect(() => { if (active) onFocus(JSON.parse(focusKey)); }, [focusKey, onFocus, active]);

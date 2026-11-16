@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { periodToTime, prepareChartData } from "./chart-data";
-import { familyHeads, pickerValue, plotSelection, switchVariant, variablesFromPicker, variantsOf, viewFromSelection, yearBound } from "./explore-view";
+import { familyHeads, pickerValue, plotSelection, plotYears, switchVariant, variablesFromPicker, variantsOf, viewFromSelection, yearBound } from "./explore-view";
 import { catalog, series } from "./test-fixtures";
 import { frequencyLabel, type Catalog } from "./types";
 
@@ -72,5 +72,22 @@ describe("variables at several frequencies", () => {
     const annual = families.indicators[0].id;
     const view = viewFromSelection(families, { indicator_id: annual, countries: ["FRA"], transform: "level" });
     expect(view.variables[1]).not.toContain(annual);
+  });
+});
+
+describe("year windows", () => {
+  it("keeps a plot's request unchanged when another plot switches frequency under All years", () => {
+    const families = familyCatalog();
+    const annual = families.indicators[0].id;
+    const other = familyHeads(families)[1].id;
+    families.indicators[0].availability = { FRA: { start: "1990", end: "2025" } };
+    families.indicators[1].availability = { FRA: { start: "1995-Q1", end: "2026-Q3" } };
+    const otherIndicator = families.indicators.find(item => item.id === other)!;
+    otherIndicator.availability = { FRA: { start: "2000", end: "2024" } };
+    const view = { ...viewFromSelection(families, { indicator_id: annual, countries: ["FRA"], transform: "level" }), variables: [annual, other], range: null };
+    const switched = switchVariant(view, annual, `${annual}_quarterly`);
+    expect(plotYears(families, view, other, [1990, 2025])).toEqual([2000, 2024]);
+    expect(plotYears(families, switched, other, [1990, 2026])).toEqual([2000, 2024]);
+    expect(plotYears(families, { ...view, range: [2010, 2020] }, other, [2010, 2020])).toEqual([2010, 2020]);
   });
 });
