@@ -132,12 +132,14 @@ describe("merged exploration workspace", () => {
     const user = userEvent.setup(); render(<App />);
     const population = await screen.findByRole("region", { name: "Population plot" });
     await user.click(within(population).getByRole("button", { name: /Use in Ask/ }));
-    let reply: (value: typeof answer) => void = () => {};
-    vi.mocked(api.ask).mockImplementationOnce(() => new Promise(resolve => { reply = resolve; }));
+    let reply = () => {};
+    vi.mocked(api.streamAsk).mockImplementationOnce((_message, _context, revision, onEvent) => new Promise(resolve => {
+      reply = () => { const result = { ...answer, context_revision: revision }; onEvent({ event: "result", data: result }); resolve(result); };
+    }));
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
     await user.click(await within(population).findByRole("button", { name: "Pan Population to 2020–2023" }));
-    reply(answer);
+    reply();
     expect(await screen.findByText(/The latest value is 110/)).toBeInTheDocument();
   });
   it("opens source inspection from the variable plot's header", async () => {
