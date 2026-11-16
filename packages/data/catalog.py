@@ -131,7 +131,8 @@ INDICATORS = [
         "cpi_monthly",
         "Consumer price inflation, monthly",
         "Change in the national consumer price index from the same month a year earlier, not seasonally adjusted. "
-        "National definitions differ: the United Kingdom series is CPIH, and some countries stop earlier than others.",
+        "National definitions differ: the United Kingdom series is CPIH. OECD stopped updating most countries at "
+        "December 2025; for current EU figures use HICP.",
         "Prices",
         "percent change from same month previous year",
         "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0",
