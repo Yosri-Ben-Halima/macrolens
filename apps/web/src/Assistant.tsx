@@ -158,10 +158,9 @@ export default function Assistant({
   // Events arrive in a closure created when the question was sent; always call App's latest handler.
   const appAction = useRef(onAppAction);
   appAction.current = onAppAction;
-  // Revisions can change when Explore refocuses the same selection.
+  // Revisions can change when Explore refocuses the same selection. Panning a chart only moves the visible period, so it never stops an answer.
   const contextKey = JSON.stringify([
-    selection.indicator_id, selection.countries, selection.transform,
-    selection.start_period, selection.end_period, selection.base_period,
+    selection.indicator_id, selection.countries, selection.transform, selection.base_period,
   ]);
   const activeContext = useRef(contextKey);
   useLayoutEffect(() => {
