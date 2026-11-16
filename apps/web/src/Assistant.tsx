@@ -97,6 +97,13 @@ const topicNames: Record<string, string> = {
   unemployment: "Labor market",
   population: "Population",
   exports_pct_gdp: "Trade",
+  unemployment_monthly: "Labor market",
+  cpi_monthly: "Inflation",
+  yield_10y: "Bond yields",
+  industrial_production: "Industry",
+  retail_volume: "Retail",
+  consumer_confidence: "Sentiment",
+  business_confidence: "Sentiment",
 };
 
 const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count === 1 ? "call" : "calls"}`;

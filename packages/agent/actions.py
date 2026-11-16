@@ -161,6 +161,14 @@ def plan(args: ChangeView, catalog, app_state, message):
 # Words people use for each indicator. "Inflation" means annual consumer price inflation; monthly HICP is named explicitly.
 _ALIASES = [
     ("hicp_annual_rate", r"(?:monthly\s+)?(?:hicp|harmoni[sz]ed(?:\s+consumer\s+prices?)?)(?:\s+(?:annual\s+)?inflation(?:\s+rate)?)?|monthly inflation"),
+    # Monthly OECD series come before their annual namesakes, and retail before "trade", so the specific name wins.
+    ("cpi_monthly", r"monthly\s+(?:cpi|consumer\s+prices?)(?:\s+inflation)?"),
+    ("unemployment_monthly", r"monthly\s+unemploy\w*(?:\s+rate)?|unemploy\w*(?:\s+rate)?\s+(?:by\s+month|monthly)"),
+    ("consumer_confidence", r"consumer\s+(?:confidence|sentiment)|household\s+(?:confidence|sentiment)"),
+    ("business_confidence", r"business\s+(?:confidence|sentiment|climate)"),
+    ("yield_10y", r"(?:10|ten)[-\s]?year\s+(?:government\s+)?(?:bond\s+)?yields?|bond\s+yields?|long[-\s]term\s+(?:interest\s+)?rates?"),
+    ("industrial_production", r"industrial\s+(?:production|output)|manufacturing\s+output"),
+    ("retail_volume", r"retail(?:\s+(?:sales|trade))?(?:\s+volumes?)?"),
     ("gdp_per_capita", r"gdp per (?:capita|person|head)|income per (?:capita|person)"),
     ("gdp_growth", r"gdp growth|economic growth|growth rate|\bgrowth\b"),
     ("inflation_cpi", r"consumer price|\bcpi\b|\binflation\b|\bprices\b"),

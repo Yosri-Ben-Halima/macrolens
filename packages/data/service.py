@@ -13,7 +13,7 @@ import httpx
 from packages.analytics import transform_observations
 from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
-from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
+from packages.data.providers import ProviderError, fetch_ecb, fetch_oecd, fetch_world_bank
 from packages.data.quality import annotate
 
 SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
@@ -134,6 +134,8 @@ class DataService:
         async def request(client):
             if indicator["source"] == "ecb":
                 return await fetch_ecb(client, indicator["countries"])
+            if indicator["source"] == "oecd":
+                return await fetch_oecd(client, indicator, indicator["countries"])
             return await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
 
         if self.client is not None:
@@ -141,7 +143,7 @@ class DataService:
         else:
             async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(7, connect=4)) as client:
                 result = await request(client)
-        # Cache is bounded by the seven allowlisted indicators; raw responses are kept only in release snapshots.
+        # Cache is bounded by the allowlisted catalog indicators; raw responses are kept only in release snapshots.
         result = {k: v for k, v in result.items() if k != "raw_responses"}
         self._cache[indicator["id"]] = (self.clock(), result)
         return result
@@ -149,7 +151,7 @@ class DataService:
     async def _live(self, indicator):
         key = indicator["id"]
         cached = self._cache.get(key)
-        ttl = 3600 if indicator["source"] == "ecb" else 86400
+        ttl = 86400 if indicator["source"] == "world_bank" else 3600
         if cached and self.clock() - cached[0] < ttl:
             return cached[1]
         if key not in self._inflight:
@@ -175,7 +177,7 @@ class DataService:
         warnings, fallback, mode = [], False, "snapshot"
         payload = self._snapshots.get(indicator_id)
         cached = self._cache.get(indicator_id)
-        ttl = 3600 if indicator["source"] == "ecb" else 86400
+        ttl = 86400 if indicator["source"] == "world_bank" else 3600
         if cached and self.clock() - cached[0] < ttl:
             payload, mode = cached[1], "live"
         if refresh or payload is None:
@@ -245,11 +247,12 @@ class DataService:
             }
             if not observed:
                 warnings.append(f"{country}: no observed values in the selected window.")
-            source_code = (
-                f"HICP/M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR"
-                if indicator["source"] == "ecb"
-                else indicator["source_code"]
-            )
+            if indicator["source"] == "ecb":
+                source_code = f"HICP/M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR"
+            elif indicator["source"] == "oecd":
+                source_code = f"{indicator['oecd_flow']}/{indicator['oecd_key'].format(country=country)}"
+            else:
+                source_code = indicator["source_code"]
             lineage.append(
                 {
                     "country": country,

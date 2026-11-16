@@ -1,4 +1,7 @@
-"""Regenerate verified public snapshots: uv run python scripts/snapshot_data.py.
+"""Regenerate verified public snapshots: uv run python scripts/snapshot_data.py [--only ID ...].
+
+With ``--only``, only the named bundles are fetched again; every other bundle keeps its files and manifest
+entry. The manifest gets a new version either way.
 
 Only explicit execution changes snapshots. Original response bytes, exact queries,
 retrieval dates, licensing notes and SHA256 hashes are committed together.
@@ -16,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import httpx  # noqa: E402
 
 from packages.data.catalog import INDICATORS  # noqa: E402
-from packages.data.providers import fetch_ecb, fetch_world_bank  # noqa: E402
+from packages.data.providers import fetch_ecb, fetch_oecd, fetch_world_bank  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parents[1] / "packages" / "data" / "snapshots"
 LICENSES = {
@@ -30,6 +33,11 @@ LICENSES = {
         "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
         "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied.",
     },
+    "oecd": {
+        "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
+        "url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "attribution": "OECD (2026), OECD Data Explorer (sdmx.oecd.org), dataflow as named in each query (accessed on the retrieval date). Some series are compiled from national statistical offices.",
+    },
 }
 
 
@@ -38,20 +46,39 @@ def _write(directory, name, data):
     return {"file": name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
-async def build_snapshots(directory=OUTPUT):
+async def _fetch(client, indicator):
+    if indicator["source"] == "ecb":
+        return await fetch_ecb(client, indicator["countries"])
+    if indicator["source"] == "oecd":
+        result = await fetch_oecd(client, indicator, indicator["countries"])
+        await asyncio.sleep(5)  # OECD answers bursts with HTTP 429.
+        return result
+    return await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
+
+
+async def build_snapshots(directory=OUTPUT, only=None):
     directory.mkdir(parents=True, exist_ok=True)
     version = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     manifest = {"version": version, "generated_at": datetime.now(UTC).isoformat(), "bundles": []}
-    # Seven bounded sequential requests avoid bursts against public statistical APIs.
+    kept = {}
+    if only:
+        unknown = set(only) - {indicator["id"] for indicator in INDICATORS}
+        if unknown:
+            raise SystemExit(f"Unknown indicator ids: {sorted(unknown)}")
+        previous = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        kept = {bundle["indicator_id"]: bundle for bundle in previous["bundles"]}
+    # Bounded sequential requests avoid bursts against public statistical APIs.
     async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(45, connect=7)) as client:
         for indicator in INDICATORS:
-            if indicator["source"] == "ecb":
-                result = await fetch_ecb(client, indicator["countries"])
-            else:
-                result = await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
+            if only and indicator["id"] not in only:
+                if indicator["id"] not in kept:
+                    raise SystemExit(f"{indicator['id']} has no existing bundle; include it in --only.")
+                manifest["bundles"].append(kept[indicator["id"]])
+                continue
+            result = await _fetch(client, indicator)
             responses = []
             for index, response in enumerate(result.pop("raw_responses"), 1):
-                extension = "csv" if indicator["source"] == "ecb" else "json"
+                extension = "json" if indicator["source"] == "world_bank" else "csv"
                 entry = _write(directory, f"{indicator['id']}.raw.{index}.{extension}", response["body"])
                 responses.append(
                     {**entry, "query": response["query"], "retrieved_at": response["retrieved_at"]}
@@ -93,4 +120,5 @@ async def build_snapshots(directory=OUTPUT):
 
 
 if __name__ == "__main__":
-    asyncio.run(build_snapshots())
+    only = sys.argv[sys.argv.index("--only") + 1 :] if "--only" in sys.argv else None
+    asyncio.run(build_snapshots(only=only))

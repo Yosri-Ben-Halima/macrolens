@@ -87,6 +87,11 @@ def test_numeric_years_are_accepted_and_bad_fields_are_named():
     ("Show monthly HICP inflation for Germany", {"variables": ["hicp_annual_rate"], "countries": ["DEU"]}),
     ("Show GDP per capita for the US and the UK", {"variables": ["gdp_per_capita"], "countries": ["USA", "GBR"]}),
     ("Switch to dark mode", {"theme": "dark"}),
+    ("Show monthly unemployment for Japan", {"variables": ["unemployment_monthly"], "countries": ["JPN"]}),
+    ("Compare consumer confidence and business confidence in Germany", {"variables": ["consumer_confidence", "business_confidence"], "countries": ["DEU"]}),
+    ("Show 10-year bond yields for Italy", {"variables": ["yield_10y"], "countries": ["ITA"]}),
+    ("Show industrial production and retail sales for the US", {"variables": ["industrial_production", "retail_volume"], "countries": ["USA"]}),
+    ("Show monthly CPI inflation for Brazil", {"variables": ["cpi_monthly"], "countries": ["BRA"]}),
 ])
 def test_rule_reader_understands_plain_view_requests(message, expected):
     from packages.agent.actions import parse

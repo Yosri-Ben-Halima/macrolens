@@ -1,4 +1,4 @@
-"""Bounded HTTP adapters for World Bank v2 and the current ECB HICP flow."""
+"""Bounded HTTP adapters for World Bank v2, the current ECB HICP flow and OECD SDMX monthly series."""
 
 import asyncio
 import csv
@@ -16,6 +16,14 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_PAGES = 10
 WB_URL = "https://api.worldbank.org/v2/country/{countries}/indicator/{code}"
 ECB_URL = "https://data-api.ecb.europa.eu/service/data/HICP/M.{countries}.N.000000.4D0.ANR"
+OECD_URL = "https://sdmx.oecd.org/public/rest/data/{flow}/{key}"
+OECD_CSV = "application/vnd.sdmx.data+csv; charset=utf-8"
+
+
+def _accept(url):
+    if "sdmx.oecd.org" in url:
+        return OECD_CSV
+    return "text/csv" if "ecb.europa" in url else "application/json"
 
 
 class ProviderError(Exception):
@@ -52,7 +60,7 @@ async def _request(client, url, params, sleep=asyncio.sleep):
                 "GET",
                 url,
                 params=params,
-                headers={"Accept": "text/csv" if "ecb.europa" in url else "application/json"},
+                headers={"Accept": _accept(url)},
             ) as response:
                 if response.status_code == 429 or 500 <= response.status_code <= 599:
                     if attempt == 2:
@@ -70,6 +78,8 @@ async def _request(client, url, params, sleep=asyncio.sleep):
                 content_type = response.headers.get("content-type", "").lower()
                 if "ecb.europa" in url and "csv" not in content_type:
                     raise ProviderError("ECB response is not CSV.")
+                if "sdmx.oecd.org" in url and "csv" not in content_type:
+                    raise ProviderError("OECD response is not SDMX CSV.")
                 if "worldbank.org" in url and "json" not in content_type:
                     raise ProviderError("World Bank response is not JSON.")
                 data = bytearray()
@@ -196,5 +206,59 @@ async def fetch_ecb(client, countries, sleep=asyncio.sleep):
         "source_url": response["query"],
         "retrieved_at": response["retrieved_at"],
         "provider_unit": "PCCH",
+        "unit_multiplier": 0,
+    }
+
+
+def _oecd_dataflow(flow):
+    # A request for "AGENCY,ID,VERSION" is echoed as "AGENCY:ID(VERSION)".
+    agency, identifier, version = flow.split(",")
+    return f"{agency}:{identifier}({version})"
+
+
+def parse_oecd(data, indicator, countries):
+    """Every row must be a requested country's monthly series in the indicator's unscaled unit."""
+    try:
+        reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+        required = {"DATAFLOW", "REF_AREA", "FREQ", "UNIT_MEASURE", "TIME_PERIOD", "OBS_VALUE"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ProviderError("OECD CSV is missing required observation columns.")
+        dataflow = _oecd_dataflow(indicator["oecd_flow"])
+        rows = []
+        for record in reader:
+            country, period = record["REF_AREA"], record["TIME_PERIOD"]
+            if country not in countries or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
+                raise ProviderError("OECD country or monthly period is invalid.")
+            if (
+                record["DATAFLOW"] != dataflow
+                or record["FREQ"] != "M"
+                or record["UNIT_MEASURE"] != indicator["oecd_unit_measure"]
+                or record.get("UNIT_MULT") not in (None, "", "0")
+            ):
+                raise ProviderError("OECD series is not the expected unscaled monthly measure.")
+            row = {"country": country, "period": period, "value": _number(record["OBS_VALUE"])}
+            # "A" is a normal observation; E, P, B and U (estimate, provisional, break, low reliability) are kept.
+            if record.get("OBS_STATUS") and record["OBS_STATUS"] != "A":
+                row["status"] = record["OBS_STATUS"]
+            rows.append(row)
+    except (UnicodeError, csv.Error, KeyError, TypeError) as error:
+        raise ProviderError("Invalid OECD CSV.") from error
+    return _validate_rows(rows)
+
+
+async def fetch_oecd(client, indicator, countries, sleep=asyncio.sleep):
+    key = indicator["oecd_key"].format(country="+".join(countries))
+    response = await _request(
+        client,
+        OECD_URL.format(flow=indicator["oecd_flow"], key=key),
+        {"dimensionAtObservation": "AllDimensions"},
+        sleep,
+    )
+    return {
+        "observations": parse_oecd(response["body"], indicator, countries),
+        "raw_responses": [response],
+        "source_url": response["query"],
+        "retrieved_at": response["retrieved_at"],
+        "provider_unit": indicator["oecd_unit_measure"],
         "unit_multiplier": 0,
     }

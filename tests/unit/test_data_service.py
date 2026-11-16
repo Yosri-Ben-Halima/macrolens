@@ -6,6 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from packages.data.catalog import INDICATORS
 from packages.data.service import DataService, DomainError
 
 
@@ -226,7 +227,7 @@ async def test_invalid_selections_are_domain_errors(indicator, countries, start,
 def test_snapshot_manifest_hashes_and_observation_horizons():
     directory = Path("packages/data/snapshots")
     manifest = json.loads((directory / "manifest.json").read_text())
-    assert len(manifest["bundles"]) == 7
+    assert [b["indicator_id"] for b in manifest["bundles"]] == [i["id"] for i in INDICATORS]
     for bundle in manifest["bundles"]:
         assert bundle["retrieved_at"] and bundle["license"]
         for response in bundle["responses"]:
