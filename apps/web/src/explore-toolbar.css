@@ -1,0 +1,53 @@
+/* Explore filters as one slim toolbar: inline labels, compact year slider, notes behind an info toggle. Sticks under the top while cards scroll. */
+.explore-filters.explore-toolbar {
+  position: sticky; top: 8px; z-index: 30; min-width: 0; max-width: 100%;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: 10px;
+  background: color-mix(in srgb, #fff 92%, transparent); backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px #152b460d;
+}
+.explore-toolbar .explore-selects { display: flex; gap: 10px; margin: 0; flex: 1 1 480px; min-width: 0; }
+.explore-toolbar .explore-multiselect { display: flex; align-items: center; gap: 7px; flex: 1 1 0; min-width: 0; }
+.explore-toolbar .explore-control-label { margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.explore-toolbar .explore-select-trigger { flex: 1 1 auto; width: auto; min-width: 150px; min-height: 32px; padding: 5px 9px; font-size: 13px; }
+.explore-toolbar .explore-select-panel { top: calc(100% + 4px); }
+
+/* Years, "All years" and the info toggle wrap together as one group. */
+.explore-toolbar-years { display: flex; align-items: center; gap: 10px; flex: 1 1 300px; min-width: 0; max-width: 420px; }
+.explore-toolbar .explore-year-range { display: flex; align-items: center; gap: 9px; flex: 1 1 auto; min-width: 0; }
+.explore-toolbar .explore-year-heading { gap: 7px; flex: none; }
+.explore-toolbar .explore-year-heading output { font-size: 12px; min-width: 76px; }
+.explore-toolbar .explore-range-sliders { flex: 1; height: 20px; margin: 0; }
+.explore-toolbar .explore-range-track { top: 8px; left: 8px; right: 8px; height: 3px; }
+.explore-toolbar .explore-range-sliders input { height: 20px; }
+.explore-toolbar .explore-range-sliders input::-webkit-slider-thumb { width: 16px; height: 16px; border-width: 3px; }
+.explore-toolbar .explore-range-sliders input::-moz-range-thumb { width: 16px; height: 16px; border-width: 3px; }
+.explore-toolbar .explore-range-bounds { display: none; }
+
+.explore-toolbar .explore-all-years { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+
+.explore-filter-help { position: relative; flex: none; }
+.explore-filter-help summary { list-style: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: #53647c; cursor: pointer; }
+.explore-filter-help summary::-webkit-details-marker { display: none; }
+.explore-filter-help summary:hover, .explore-filter-help[open] summary { background: #eef3f8; color: #087a97; }
+.explore-filter-help summary:focus-visible { outline: 2px solid #087a97; outline-offset: 2px; }
+.explore-toolbar .explore-filter-note { position: absolute; right: 0; top: calc(100% + 6px); width: min(340px, calc(100vw - 40px)); margin: 0; padding: 10px 12px; border: 1px solid #dce4ee; border-radius: 8px; background: #fff; box-shadow: 0 6px 20px #152b461a; font-size: 12px; z-index: 41; }
+
+@media (max-width: 760px) {
+  .explore-filters.explore-toolbar { gap: 8px; padding: 8px 10px; }
+  .explore-toolbar .explore-selects { flex-basis: 100%; }
+  .explore-toolbar .explore-control-label { font-size: 10px; }
+  .explore-toolbar-years { max-width: none; }
+}
+@media (max-width: 560px) {
+  .explore-toolbar .explore-selects { flex-direction: column; gap: 6px; }
+  .explore-toolbar .explore-select-trigger { min-width: 0; }
+  .explore-toolbar .explore-multiselect .explore-control-label { width: 70px; }
+}
+
+:root[data-theme="dark"] .explore-filters.explore-toolbar { background: color-mix(in srgb, #142332 92%, transparent); box-shadow: 0 2px 12px #0006; }
+:root[data-theme="dark"] .explore-filter-help summary { color: #aab8c8; }
+:root[data-theme="dark"] .explore-filter-help summary:hover,
+:root[data-theme="dark"] .explore-filter-help[open] summary { background: #1e3448; color: #9fe6f5; }
+:root[data-theme="dark"] .explore-toolbar .explore-filter-note { background: #1b2d40; border-color: #355169; color: #cfdceb; }
+:root[data-theme="dark"] .explore-toolbar .explore-all-years { color: #9fdcec; }
