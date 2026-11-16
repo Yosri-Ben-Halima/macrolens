@@ -24,6 +24,8 @@ def _wb(identifier, label, definition, category, unit, code, level=False):
         "source_code": code,
         "countries": ALL_COUNTRIES,
         "allowed_transforms": LEVEL_TRANSFORMS if level else ["level"],
+        # Gap filling works in logs for levels and on the raw value for rates.
+        "kind": "level" if level else "rate",
     }
 
 
@@ -89,6 +91,7 @@ INDICATORS = [
         "source_code": "HICP/M.{country}.N.000000.4D0.ANR",
         "countries": list(ECB_COUNTRIES),
         "allowed_transforms": ["level"],
+        "kind": "rate",
     },
 ]
 

@@ -12,7 +12,9 @@ import httpx
 
 from packages.analytics import transform_observations
 from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
+from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
 from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
+from packages.data.quality import annotate
 
 SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
 
@@ -48,23 +50,34 @@ def _read_snapshots(directory):
 
 
 def _fill_interior_gaps(rows, frequency):
-    """Expose absent periods as gaps, bounded by each country's actual source rows."""
+    """Expose absent periods as gaps, bounded by each country's actual source rows.
+
+    Every row without a value gets a ``missing_reason`` (see ``packages.data.missingness``); nothing is filled.
+    """
+    freq = Frequency(frequency)
     grouped = {}
     for row in rows:
-        if frequency == "A":
-            ordinal = int(row["period"])
-        else:
-            year, month = map(int, row["period"].split("-"))
-            ordinal = year * 12 + month - 1
-        grouped.setdefault(row["country"], {})[ordinal] = row
+        # Later duplicates replace earlier ones, as before; snapshots are validated upstream.
+        grouped.setdefault(row["country"], {})[row["period"]] = row
     result = []
-    for country, observations in grouped.items():
-        for ordinal in range(min(observations), max(observations) + 1):
-            if ordinal in observations:
-                result.append(observations[ordinal])
-                continue
-            period = f"{ordinal:04d}" if frequency == "A" else f"{ordinal // 12:04d}-{ordinal % 12 + 1:02d}"
-            result.append({"country": country, "period": period, "value": None, "status": "missing"})
+    for country, by_period in grouped.items():
+        periods = sorted(by_period, key=lambda period: parse_period(period, freq))
+        assessed = assess_missingness(
+            [RawObservation(r["period"], r["value"], r.get("status")) for r in by_period.values()],
+            freq,
+            periods[0],
+            periods[-1],
+        )
+        for item in assessed:
+            row = by_period.get(item.period) or {
+                "country": country,
+                "period": item.period,
+                "value": None,
+                "status": "missing",
+            }
+            if item.missing_reason is not None:
+                row = {**row, "missing_reason": str(item.missing_reason)}
+            result.append(row)
     return result
 
 
@@ -181,7 +194,7 @@ class DataService:
                 mode, fallback = "snapshot", True
                 warnings.append("Official provider refresh failed; showing the verified bundled snapshot.")
         rows = [r for r in payload["observations"] if r["country"] in countries]
-        rows = _fill_interior_gaps(rows, indicator["frequency"])
+        rows = annotate(_fill_interior_gaps(rows, indicator["frequency"]), indicator_id)
         try:
             transformed, calculation, transform_warnings = transform_observations(
                 rows, transform, indicator["frequency"], base_period, indicator["allowed_transforms"]
@@ -204,6 +217,11 @@ class DataService:
         )
         if any(row["value"] is None for row in transformed):
             warnings.append("Missing observations remain gaps; no values are forward-filled.")
+        if any(row.get("quality_flag") for row in transformed):
+            warnings.append(
+                "Some published values are flagged as placeholders, carried-forward copies or model backfills; "
+                "they are shown but left out of calculations."
+            )
         if any(row.get("status") == "E" for row in transformed):
             warnings.append("Some provider observations are estimates (status E).")
         coverage = {}
