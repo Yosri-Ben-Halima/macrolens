@@ -10,12 +10,10 @@ import {
 } from "lightweight-charts";
 import type { IChartApi, Time } from "lightweight-charts";
 import type { Catalog, Series } from "./types";
-import { formatValue, unitFor } from "./types";
+import { formatValue, sourceName, unitFor } from "./types";
 import { exportSourceLines, prepareChartData } from "./chart-data";
 import { chartPalettes, useTheme } from "./theme";
 
-const sourceName = (source: string) =>
-  source === "world_bank" ? "World Bank" : source === "ecb" ? "ECB" : source;
 function timestamp(time: Time): number {
   if (typeof time === "number") return time;
   if (typeof time === "string") return Date.parse(time) / 1000;

@@ -1,10 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Modal from "./Modal";
 import type { Evidence, Lineage, Series } from "./types";
-import { safeUrl, transformLabels, unitFor } from "./types";
+import { safeUrl, sourceName, transformLabels, unitFor } from "./types";
 
-const providerName = (source: string) =>
-  source === "world_bank" ? "World Bank" : source === "ecb" ? "ECB" : source;
 
 function delivery(lines: Lineage[]) {
   if (lines.some(line => line.is_fallback)) return "Bundled snapshot (provider unavailable)";
@@ -80,7 +78,7 @@ export default function SourceInspector({
       )}
       {data && groupSources(data.lineage).map(group => (
         <section className="source-block" key={`${group.source}-${group.code}`}>
-          <h3>{providerName(group.source)} · {group.code}</h3>
+          <h3>{sourceName(group.source)} · {group.code}</h3>
           <dl>
             <dt>Countries</dt>
             <dd>{names(group.countries)}</dd>

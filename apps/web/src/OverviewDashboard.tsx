@@ -5,7 +5,7 @@ import { CardActions, DragHandle } from "./ChartCard";
 import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
-import { formatValue } from "./types";
+import { formatValue, sourceName } from "./types";
 import { changeSignal, levelSignal, toneStyle } from "./signals";
 import "./signals.css";
 
@@ -123,7 +123,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   }
 
   /** The source listing every chart card keeps in its footer, matching Explore. */
-  const provider = (data: Series) => data.lineage[0]?.source === "ecb" ? "ECB" : "World Bank";
+  const provider = (data: Series) => sourceName(data.lineage[0]?.source ?? data.indicator.source);
 
   function chartHeader(id: OverviewChart, data: Series, title: string) {
     const expanded = layout.expanded.includes(id);

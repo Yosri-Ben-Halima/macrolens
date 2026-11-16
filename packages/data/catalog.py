@@ -29,6 +29,27 @@ def _wb(identifier, label, definition, category, unit, code, level=False):
     }
 
 
+def _oecd(identifier, label, definition, category, unit, flow, key, unit_measure, countries, level=False):
+    """One OECD SDMX monthly series per country; ``key`` starts with the REF_AREA slot ``{country}``."""
+    return {
+        "id": identifier,
+        "label": label,
+        "definition": definition,
+        "category": category,
+        "unit": unit,
+        "frequency": "M",
+        "source": "oecd",
+        "source_code": f"{flow}/{key}",
+        "oecd_flow": flow,
+        "oecd_key": key,
+        "oecd_unit_measure": unit_measure,
+        # Reviewed against the OECD responses of 2026-11-16; aggregates (EA20, G7, OECD...) are not countries.
+        "countries": countries.split(),
+        "allowed_transforms": LEVEL_TRANSFORMS if level else ["level"],
+        "kind": "level" if level else "rate",
+    }
+
+
 INDICATORS = [
     _wb(
         "gdp_growth",
@@ -93,6 +114,97 @@ INDICATORS = [
         "allowed_transforms": ["level"],
         "kind": "rate",
     },
+    _oecd(
+        "unemployment_monthly",
+        "Unemployment rate, monthly",
+        "Unemployed persons aged 15 and over as a share of the labour force, seasonally adjusted, OECD harmonised "
+        "(ILO definition). Distinct from the annual modeled ILO estimate.",
+        "Labor",
+        "percent of labor force",
+        "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0",
+        "{country}.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
+        "PT_LF_SUB",
+        "AUS AUT BEL BGR CAN CHL COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ISR ITA JPN KOR "
+        "LTU LUX LVA MEX NLD NOR POL PRT ROU SVK SVN SWE TUR USA",
+    ),
+    _oecd(
+        "cpi_monthly",
+        "Consumer price inflation, monthly",
+        "Change in the national consumer price index from the same month a year earlier, not seasonally adjusted. "
+        "National definitions differ: the United Kingdom series is CPIH. OECD stopped updating most countries at "
+        "December 2025; for current EU figures use HICP.",
+        "Prices",
+        "percent change from same month previous year",
+        "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0",
+        "{country}.M.N.CPI.PA._T.N.GY",
+        "PA",
+        "ARG AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND "
+        "IRL ISL ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR POL PRT RUS SAU SVK SVN SWE TUR USA ZAF",
+    ),
+    _oecd(
+        "yield_10y",
+        "10-year government bond yield",
+        "Long-term interest rate: monthly average yield on government bonds with about ten years to maturity.",
+        "Financial markets",
+        "percent per year",
+        "OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0",
+        "{country}.M.IRLT.PA._Z._Z._Z._Z.N",
+        "PA",
+        "AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND IRL "
+        "ISL ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT ROU RUS SVK SVN SWE USA ZAF",
+    ),
+    _oecd(
+        "industrial_production",
+        "Industrial production",
+        "Volume of output in mining, manufacturing and energy (ISIC B-E), seasonally adjusted index, 2015 = 100.",
+        "Activity",
+        "index, 2015 = 100",
+        "OECD.SDD.STES,DSD_KEI@DF_KEI,4.0",
+        "{country}.M.PRVM.IX.BTE.Y._Z",
+        "IX",
+        "AUT BEL BRA CAN CHE CHL COL CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IND IRL ISL ISR ITA JPN KOR "
+        "LTU LUX LVA MEX NLD NOR POL PRT RUS SVK SVN SWE TUR USA",
+        level=True,
+    ),
+    _oecd(
+        "retail_volume",
+        "Retail trade volume",
+        "Volume of retail sales (ISIC G47), seasonally adjusted index, 2015 = 100.",
+        "Activity",
+        "index, 2015 = 100",
+        "OECD.SDD.STES,DSD_KEI@DF_KEI,4.0",
+        "{country}.M.TOVM.IX.G47.Y._Z",
+        "IX",
+        "AUT BEL BRA CAN CHE COL CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ISR ITA JPN KOR LTU LUX "
+        "LVA MEX NLD NOR POL PRT RUS SVK SVN SWE TUR USA ZAF",
+        level=True,
+    ),
+    _oecd(
+        "consumer_confidence",
+        "Consumer confidence",
+        "OECD standardised consumer confidence indicator, amplitude adjusted; 100 is the long-term average and "
+        "values above 100 signal optimism.",
+        "Sentiment",
+        "index, long-term average = 100",
+        "OECD.SDD.STES,DSD_STES@DF_CLI,4.1",
+        "{country}.M.CCICP.IX._Z.AA.IX._Z.H",
+        "IX",
+        "AUS AUT BEL BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HUN IDN IND IRL ISR ITA "
+        "JPN KOR LTU LUX LVA MEX NLD NZL POL PRT RUS SVK SVN SWE TUR USA ZAF",
+    ),
+    _oecd(
+        "business_confidence",
+        "Business confidence",
+        "OECD standardised business confidence indicator for manufacturing, amplitude adjusted; 100 is the "
+        "long-term average and values above 100 signal optimism.",
+        "Sentiment",
+        "index, long-term average = 100",
+        "OECD.SDD.STES,DSD_STES@DF_CLI,4.1",
+        "{country}.M.BCICP.IX._Z.AA.IX._Z.H",
+        "IX",
+        "AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND IRL "
+        "ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT ROU RUS SVK SVN SWE TUR USA ZAF",
+    ),
 ]
 
 

@@ -4,6 +4,7 @@ import type {
   WhitespaceData,
 } from "lightweight-charts";
 import type { Series } from "./types";
+import { sourceName } from "./types";
 
 export function periodToTime(period: string): UTCTimestamp {
   const match = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(period);
@@ -61,9 +62,6 @@ export function prepareChartData(series: Series) {
   return { timeline, countries };
 }
 
-const providerName = (source: string) =>
-  source === "world_bank" ? "World Bank" : source === "ecb" ? "ECB" : source;
-
 /**
  * One line per country for an exported PNG: the colour its series is drawn in (the same order as the
  * on-screen legend), its name, and its provenance. Without the colour a multi-country image cannot be read.
@@ -73,7 +71,7 @@ export function exportSourceLines(series: Series, countryLabel: (code: string) =
     const index = series.countries.indexOf(line.country);
     return {
       color: colors[(index < 0 ? 0 : index) % colors.length],
-      text: `${countryLabel(line.country)} · ${providerName(line.source)} · ${line.source_code} · ${line.data_mode}${line.is_fallback ? " fallback" : ""} · retrieved ${line.retrieved_at.slice(0, 10)}`,
+      text: `${countryLabel(line.country)} · ${sourceName(line.source)} · ${line.source_code} · ${line.data_mode}${line.is_fallback ? " fallback" : ""} · retrieved ${line.retrieved_at.slice(0, 10)}`,
     };
   });
 }
