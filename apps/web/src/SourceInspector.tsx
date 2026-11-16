@@ -1,28 +1,47 @@
-import { useEffect, useId, useRef } from "react";
-import { ArrowUpRight, X } from "lucide-react";
-import type { Evidence, Series } from "./types";
-import { safeUrl, unitFor } from "./types";
+import { ArrowUpRight } from "lucide-react";
+import Modal from "./Modal";
+import type { Evidence, Lineage, Series } from "./types";
+import { safeUrl, transformLabels, unitFor } from "./types";
+
+const providerName = (source: string) =>
+  source === "world_bank" ? "World Bank" : source === "ecb" ? "ECB" : source;
+
+function delivery(lines: Lineage[]) {
+  if (lines.some(line => line.is_fallback)) return "Bundled snapshot (provider unavailable)";
+  if (lines.every(line => line.data_mode === "snapshot")) return "Verified snapshot";
+  if (lines.some(line => line.data_mode === "snapshot")) return "Live and snapshot";
+  return "Live from provider";
+}
+
+/** One entry per provider series: countries sharing a source are listed together instead of repeating the block. */
+function groupSources(lines: Lineage[]) {
+  const groups = new Map<string, { source: string; code: string; url: string; countries: string[]; retrieved: string[]; fallback: boolean; snapshot?: string }>();
+  for (const line of lines) {
+    const key = `${line.source}|${line.source_code}`;
+    const group = groups.get(key) ?? { source: line.source, code: line.source_code, url: line.source_url, countries: [], retrieved: [], fallback: false, snapshot: line.snapshot_version };
+    group.countries.push(line.country);
+    if (line.retrieved_at) group.retrieved.push(line.retrieved_at);
+    group.fallback ||= line.is_fallback;
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * Sources & calculations: an overview of what is plotted and where it comes from. Values and tables live in the
+ * plot's "Data & comparison" view; only Ask evidence keeps its exact inputs, folded, so answers stay auditable.
+ */
 export default function SourceInspector({
   series,
   evidence,
   close,
+  countryName = code => code,
 }: {
   series: Series | null;
   evidence: Evidence | null;
   close: () => void;
+  countryName?: (code: string) => string;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const headingId = useId();
-  useEffect(() => {
-    const dialog = ref.current;
-    // The dialog unmounts rather than closing natively, so restore focus to its opener ourselves.
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
   const payload = evidence?.data;
   const data =
     payload?.series ??
@@ -31,61 +50,46 @@ export default function SourceInspector({
       : evidence
         ? null
         : series);
+  // Plots and Overview cards open this with their own series; anything else is evidence behind an Ask answer.
+  const fromAsk = !!evidence && evidence.evidence_id !== "plot" && evidence.evidence_id !== "overview";
+  const observed = data?.observations.filter(row => row.value != null).map(row => row.period).sort() ?? [];
+  const names = (codes: string[]) => codes.map(countryName).join(", ");
   return (
-    <dialog
-      ref={ref}
-      className="inspector"
-      aria-labelledby={headingId}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div className="dialog-heading">
-        <h2 id={headingId}>Sources & calculations</h2>
-        <button
-          className="icon-button"
-          onClick={close}
-          aria-label="Close sources"
-        >
-          <X size={20} />
-        </button>
-      </div>
-      <p className="muted">
-        {evidence ? `Evidence ${evidence.evidence_id}` : data?.indicator.label}{" "}
-        · {data ? unitFor(data) : "Executed tool evidence"}
-      </p>
-      {data?.lineage.map((l) => (
-        <section className="source-block" key={`${l.country}-${l.source_code}`}>
-          <h3>
-            {l.country} · {l.source}
-          </h3>
+    <Modal title="Sources & calculations" close={close} closeLabel="Close sources"
+      subtitle={fromAsk ? `Evidence ${evidence.evidence_id}` : undefined}>
+      {data && (
+        <section className="source-block source-overview">
+          <h3>Overview</h3>
           <dl>
-            <dt>Source series</dt>
-            <dd>{l.source_code}</dd>
+            <dt>Indicator</dt>
+            <dd>{data.indicator.label}</dd>
+            <dt>Unit</dt>
+            <dd>{unitFor(data)}</dd>
+            <dt>Frequency</dt>
+            <dd>{data.indicator.frequency === "M" ? "Monthly" : "Annual"}</dd>
+            <dt>Transformation</dt>
+            <dd>{transformLabels[data.transform] ?? data.transform}</dd>
+            <dt>Countries</dt>
+            <dd>{names(data.countries) || "None"}</dd>
+            <dt>Observed period</dt>
+            <dd>{observed.length ? `${observed[0]} – ${observed.at(-1)}` : "No observed value"}</dd>
             <dt>Delivery</dt>
-            <dd>
-              {l.data_mode}
-              {l.is_fallback
-                ? " · provider unavailable, bundled snapshot used"
-                : ""}
-            </dd>
-            <dt>Retrieved</dt>
-            <dd>
-              {l.retrieved_at
-                ? new Date(l.retrieved_at).toLocaleString()
-                : "Not reported"}
-            </dd>
-            <dt>Last observation</dt>
-            <dd>
-              {data.coverage[l.country]?.last_observed_period ??
-                "No observed value"}
-            </dd>
-            <dt>Snapshot</dt>
-            <dd>{l.snapshot_version ?? "Not applicable"}</dd>
+            <dd>{delivery(data.lineage)}</dd>
           </dl>
-          {safeUrl(l.source_url) && (
-            <a href={safeUrl(l.source_url)} target="_blank" rel="noreferrer">
+        </section>
+      )}
+      {data && groupSources(data.lineage).map(group => (
+        <section className="source-block" key={`${group.source}-${group.code}`}>
+          <h3>{providerName(group.source)} · {group.code}</h3>
+          <dl>
+            <dt>Countries</dt>
+            <dd>{names(group.countries)}</dd>
+            <dt>Retrieved</dt>
+            <dd>{group.retrieved.length ? new Date(group.retrieved.sort().at(-1)!).toLocaleString() : "Not reported"}</dd>
+            {group.fallback && <><dt>Note</dt><dd>Provider unavailable; bundled snapshot {group.snapshot ?? ""} used</dd></>}
+          </dl>
+          {safeUrl(group.url) && (
+            <a href={safeUrl(group.url)} target="_blank" rel="noreferrer">
               View original source <ArrowUpRight size={13} />
             </a>
           )}
@@ -94,12 +98,14 @@ export default function SourceInspector({
       {data?.calculation && (
         <section className="source-block">
           <h3>Executed calculation</h3>
-          <p>{data.calculation.method}</p>
-          <code>{data.calculation.formula}</code>
-          <details>
-            <summary>Exact inputs and periods</summary>
-            <pre>{JSON.stringify(data.calculation.inputs, null, 2)}</pre>
-          </details>
+          {data.calculation.method && <p>{data.calculation.method}</p>}
+          {data.calculation.formula && <code>{data.calculation.formula}</code>}
+          {fromAsk && data.calculation.inputs != null && (
+            <details>
+              <summary>Exact inputs and periods</summary>
+              <pre>{JSON.stringify(data.calculation.inputs, null, 2)}</pre>
+            </details>
+          )}
         </section>
       )}
       {payload?.publications?.map((publication) => (
@@ -111,7 +117,7 @@ export default function SourceInspector({
         </section>
       ))}
       {payload?.limitation && <p className="small notice">{payload.limitation}</p>}
-      {evidence && (
+      {fromAsk && (
         <details>
           <summary>Inspect complete evidence</summary>
           <pre>{JSON.stringify(evidence, null, 2)}</pre>
@@ -121,9 +127,8 @@ export default function SourceInspector({
         <p>No result selected. Load an indicator to inspect its source.</p>
       )}
       <p className="small muted">
-        Observation periods describe the economy. Retrieval time describes when
-        the provider was accessed. Annual and monthly series are kept distinct.
+        Observation periods describe the economy; retrieval time is when the provider was accessed.
       </p>
-    </dialog>
+    </Modal>
   );
 }

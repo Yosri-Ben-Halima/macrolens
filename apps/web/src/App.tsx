@@ -181,6 +181,6 @@ export default function App() {
       <footer className="footer"><span>MacroLens</span><span>Built on public data. Grounded in sources.</span><button onClick={() => { userChanged(); navigate("About"); }}>Sources & methodology <ArrowRight size={12} /></button></footer>
     </main><div className="desktop-assistant">{assistant}</div></div>
     <dialog ref={drawer} className="assistant-drawer" aria-label="Ask MacroLens" onCancel={() => setAssistantOpen(false)} onClick={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>{assistantOpen && assistant}</dialog>
-    {inspector && <SourceInspector series={null} evidence={inspector} close={() => setInspector(null)} />}
+    {inspector && <SourceInspector series={null} evidence={inspector} close={() => setInspector(null)} countryName={code => catalog.countries.find(item => item.code === code)?.label ?? code} />}
   </>;
 }

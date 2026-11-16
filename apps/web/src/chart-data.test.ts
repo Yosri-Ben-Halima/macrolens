@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportSourceLines, periodToTime, prepareChartData } from "./chart-data";
+import { displayWarnings, exportSourceLines, periodToTime, prepareChartData } from "./chart-data";
 import { series } from "./test-fixtures";
 
 describe("chart observations", () => {
@@ -91,5 +91,12 @@ describe("PNG export source lines", () => {
   it("keeps provenance in each line, including fallback and retrieval date", () => {
     const [line] = exportSourceLines(series(), label, ["#aaa"]);
     expect(line.text).toBe("France · World Bank · WB.TEST · snapshot fallback · retrieved 2026-11-05");
+  });
+});
+
+describe("displayed warnings", () => {
+  it("drops the standard gap note but keeps warnings that say something about the data", () => {
+    expect(displayWarnings(["Missing observations remain gaps; no values are forward-filled.", "Some provider observations are estimates (status E)."]))
+      .toEqual(["Some provider observations are estimates (status E)."]);
   });
 });

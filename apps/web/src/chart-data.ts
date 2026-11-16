@@ -77,3 +77,11 @@ export function exportSourceLines(series: Series, countryLabel: (code: string) =
     };
   });
 }
+
+/**
+ * Provider warnings worth showing in the interface. The standard note that missing observations stay gaps is
+ * dropped: the chart already shows gaps as breaks, and Ask still receives the full warning list from the API.
+ */
+export function displayWarnings(warnings: string[]): string[] {
+  return warnings.filter((warning) => !warning.startsWith("Missing observations remain gaps"));
+}

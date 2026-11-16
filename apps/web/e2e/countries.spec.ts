@@ -17,8 +17,9 @@ test("global country dropdown supports more than five countries and explains pro
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Countries/ })).toContainText("7");
   const plot = page.getByRole("region", { name: "Population plot" });
-  await plot.locator(".plot-comparison summary").click();
-  await expect(plot.getByRole("table", { name: "Population · country comparison" }).locator("tbody tr")).toHaveCount(7);
+  await plot.getByRole("button", { name: "Data & comparison" }).click();
+  await expect(page.getByRole("table", { name: "Population · country comparison" }).locator("tbody tr")).toHaveCount(7);
+  await page.getByRole("button", { name: "Close data and comparison" }).click();
   await page.getByRole("button", { name: /^Variables/ }).click();
   await page.getByRole("checkbox", { name: "HICP annual inflation rate", exact: true }).check();
   await page.keyboard.press("Escape");

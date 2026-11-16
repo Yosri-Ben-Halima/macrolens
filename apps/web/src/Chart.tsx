@@ -382,7 +382,7 @@ export default function Chart({
       {!compact && (
         <div className="chart-foot">
           <span>
-            Scroll to zoom · drag to pan · missing observations remain gaps
+            Scroll to zoom · drag to pan
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button
