@@ -156,7 +156,7 @@ describe("merged exploration workspace", () => {
     const plot = await screen.findByRole("region", { name: "Population plot" });
     await waitFor(() => expect(within(plot).getByRole("button", { name: "Sources & calculations" })).toBeEnabled());
     expect(within(plot).queryByText(/View underlying data|Compare countries/)).not.toBeInTheDocument();
-    expect(within(plot).getByRole("link", { name: "Export Population chart data as CSV" })).toHaveAttribute("href", expect.stringContaining("/api/v1/series/population/export.csv?"));
+    expect(within(plot).queryByRole("link", { name: /as CSV/ })).not.toBeInTheDocument();
     await user.click(within(plot).getByRole("button", { name: "Data & comparison" }));
     await waitFor(() => expect(api.compare).toHaveBeenCalled());
     await user.click(screen.getByRole("button", { name: "Close data and comparison" }));

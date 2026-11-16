@@ -35,10 +35,6 @@ test("Explore merges variable plots, country comparison, year sliders and source
   await plot.getByRole("button", { name: "Data & comparison" }).click();
   await expect(page.getByRole("table", { name: "Population · country comparison" })).toBeVisible();
   await page.getByRole("button", { name: "Close data and comparison" }).click();
-  const csv = plot.getByRole("link", { name: "Export Population chart data as CSV" });
-  await expect(csv).toHaveAttribute("href", /transform=index_100/);
-  await expect(csv).toHaveAttribute("href", /base_period=2020/);
-  expect((await page.request.get((await csv.getAttribute("href"))!)).status()).toBe(200);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
   await page.screenshot({ path: `../../docs/evidence/explore-${info.project.name}.png`, fullPage: true });
 });

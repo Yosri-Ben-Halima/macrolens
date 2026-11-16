@@ -58,6 +58,7 @@ export default function SourceInspector({
       {data && (
         <section className="source-block source-overview">
           <h3>Overview</h3>
+          {data.indicator.definition && <p className="source-definition">{data.indicator.definition}</p>}
           <dl>
             <dt>Indicator</dt>
             <dd>{data.indicator.label}</dd>
