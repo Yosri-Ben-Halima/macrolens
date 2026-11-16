@@ -1,0 +1,73 @@
+/* Chart cards: reorderable by handle, expandable to the full row, exportable as PNG. */
+.chart-card { transition: box-shadow .15s ease, opacity .15s ease, outline-color .15s ease; }
+.chart-card.card-expanded { grid-column: 1 / -1; }
+.chart-card.card-dragging { opacity: .45; }
+.chart-card.card-drop-target { outline: 2px dashed #087a97; outline-offset: 3px; box-shadow: 0 6px 20px #152b4618; }
+.card-handle { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 28px; margin-left: -6px; border: 0; border-radius: 5px; background: transparent; color: #8a9bb0; cursor: grab; touch-action: none; }
+.card-handle:hover, .card-handle:focus-visible { background: #eef3f8; color: #24526b; }
+.card-handle:active { cursor: grabbing; }
+.card-actions { display: inline-flex; gap: 4px; flex: none; }
+.card-actions .icon-button[aria-pressed="true"] { background: #e6f5fa; border-color: #087a97; color: #075c76; }
+.card-actions .icon-button:disabled { opacity: .45; cursor: not-allowed; }
+.variable-plot-heading { align-items: center; }
+.variable-plot-heading .variable-plot-title { flex: 1; min-width: 0; }
+.dashboard-card-heading .card-handle { width: 20px; height: 22px; margin-left: -4px; }
+.dashboard-card-heading .card-actions .icon-button { width: 22px; height: 22px; }
+
+/* Dark theme: Explore cards and filters had only light styles. */
+:root[data-theme="dark"] .explore-filters,
+:root[data-theme="dark"] .variable-plot { background: #142332; border-color: #294156; color: #e4edf7; }
+:root[data-theme="dark"] .variable-plot.active-plot { border-color: #55cbe2; }
+:root[data-theme="dark"] .variable-plot h2 { color: #e4edf7; }
+:root[data-theme="dark"] .variable-plot-heading p,
+:root[data-theme="dark"] .variable-definition,
+:root[data-theme="dark"] .explore-filter-note,
+:root[data-theme="dark"] .variable-settings label,
+:root[data-theme="dark"] .plot-provenance,
+:root[data-theme="dark"] .plot-empty,
+:root[data-theme="dark"] .variable-plot caption,
+:root[data-theme="dark"] .plot-comparison summary span,
+:root[data-theme="dark"] .plot-observations summary span { color: #aab8c8; }
+:root[data-theme="dark"] .plot-comparison summary,
+:root[data-theme="dark"] .plot-observations summary { color: #9fdcec; }
+:root[data-theme="dark"] .variable-settings select,
+:root[data-theme="dark"] .variable-settings input,
+:root[data-theme="dark"] .plot-focus,
+:root[data-theme="dark"] .chart-type-switch { background: #1b2d40; border-color: #355169; color: #e4edf7; }
+:root[data-theme="dark"] .plot-focus.selected,
+:root[data-theme="dark"] .card-actions .icon-button[aria-pressed="true"] { background: #18364c; border-color: #55cbe2; color: #9fe6f5; }
+:root[data-theme="dark"] .chart-type-switch button[aria-pressed="true"] { background: #55cbe2; color: #102438; }
+:root[data-theme="dark"] .plot-comparison,
+:root[data-theme="dark"] .plot-observations,
+:root[data-theme="dark"] .variable-plot th,
+:root[data-theme="dark"] .variable-plot td { border-color: #294156; }
+:root[data-theme="dark"] .variable-plot.set-by-ask { outline-color: #55cbe2; }
+:root[data-theme="dark"] .set-by-ask-tag { background: #18364c; color: #9fe6f5; }
+:root[data-theme="dark"] .card-handle { color: #7f95ab; }
+:root[data-theme="dark"] .card-handle:hover,
+:root[data-theme="dark"] .card-handle:focus-visible { background: #1e3448; color: #cce4f7; }
+:root[data-theme="dark"] .chart-card.card-drop-target { outline-color: #55cbe2; box-shadow: 0 6px 20px #0006; }
+:root[data-theme="dark"] .dashboard-card-heading h2 { color: #e4edf7; }
+
+/* Dark theme: Explore filter controls above the cards. */
+:root[data-theme="dark"] .explore-control-label,
+:root[data-theme="dark"] .explore-range-bounds,
+:root[data-theme="dark"] .explore-select-hint,
+:root[data-theme="dark"] .explore-select-empty,
+:root[data-theme="dark"] .explore-select-search,
+:root[data-theme="dark"] .explore-select-search input::placeholder { color: #aab8c8; }
+:root[data-theme="dark"] .explore-select-trigger,
+:root[data-theme="dark"] .explore-select-panel { background: #1b2d40; border-color: #355169; color: #e4edf7; }
+:root[data-theme="dark"] .explore-select-search { border-color: #355169; }
+:root[data-theme="dark"] .explore-select-search input,
+:root[data-theme="dark"] .explore-year-range { color: #e4edf7; }
+:root[data-theme="dark"] .explore-select-option:hover { background: #18364c; }
+:root[data-theme="dark"] .explore-select-count,
+:root[data-theme="dark"] .explore-selection-count { background: #18364c; color: #9fe6f5; }
+:root[data-theme="dark"] .explore-select-options { scrollbar-color: #46637b #1b2d40; }
+:root[data-theme="dark"] .explore-range-track { background: #294156; }
+:root[data-theme="dark"] .explore-range-track span { background: #55cbe2; }
+:root[data-theme="dark"] .explore-range-sliders input::-webkit-slider-thumb { border-color: #142332; background: #55cbe2; }
+:root[data-theme="dark"] .explore-range-sliders input::-moz-range-thumb { border-color: #142332; background: #55cbe2; }
+:root[data-theme="dark"] .dashboard-chart-footer a,
+:root[data-theme="dark"] .dashboard-chart-footer button { color: #9fdcec; }

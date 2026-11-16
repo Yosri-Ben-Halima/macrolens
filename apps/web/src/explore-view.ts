@@ -1,3 +1,4 @@
+import { moveItem } from "./card-layout";
 import type { Catalog, Indicator, Selection } from "./types";
 
 export type ChartType = "line" | "bar";
@@ -11,6 +12,8 @@ export interface ExploreView {
   transforms: Record<string, { value: string; base?: string }>;
   chartTypes: Record<string, ChartType>;
   compareOpen: Record<string, boolean>;
+  /** Plots the user widened to the full row with a taller chart. */
+  expanded?: Record<string, boolean>;
   focus: string;
 }
 
@@ -71,4 +74,14 @@ export function plotSelection(indicator: Indicator, countries: string[], years: 
     transform,
     base_period: transform === "index_100" ? base ?? defaultBase : undefined,
   };
+}
+
+/** Moves one plot to another plot's position (drag and drop) or by a step (keyboard), keeping every other plot in order. */
+export function moveVariable(view: ExploreView, id: string, target: string | number): ExploreView {
+  const variables = moveItem(view.variables, id, target);
+  return variables.every((item, index) => item === view.variables[index]) ? view : { ...view, variables };
+}
+
+export function isExpanded(view: ExploreView, id: string): boolean {
+  return !!view.expanded?.[id];
 }

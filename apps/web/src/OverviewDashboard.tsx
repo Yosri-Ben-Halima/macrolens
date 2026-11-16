@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpRight, BookOpen, ChevronRight, ExternalLink, Globe2, Maximize2, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDownToLine, ArrowUpRight, BookOpen, ChevronRight, ExternalLink, Globe2, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
+import { CardActions, DragHandle } from "./ChartCard";
+import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
 import { formatValue } from "./types";
@@ -74,6 +76,11 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   const growth = growthCard ? cardSeries(growthCard, country) : null;
   const monthlyRows = monthly?.observations.filter(row => row.value != null) ?? [];
   const latestMonthly = monthlyRows.at(-1);
+  const [layout, setLayout] = useState(readOverviewLayout);
+  useEffect(() => { try { localStorage.setItem(overviewLayoutKey, JSON.stringify(layout)); } catch { /* layout stays for this visit */ } }, [layout]);
+  const drag = useCardDrag((id, target) => setLayout(current => ({ ...current, order: moveItem(current.order, id as OverviewChart, target as OverviewChart | number) })));
+  const focusExport = useRef<(() => void) | null>(null);
+  const growthExport = useRef<(() => void) | null>(null);
   const inflation = find("inflation_cpi"), labor = find("unemployment"), population = find("population"), output = find("gdp_per_capita"), trade = find("exports_pct_gdp");
 
   function metric(card: Card | undefined, label?: string) {
@@ -86,12 +93,19 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     </button>;
   }
 
-  function chartHeader(data: Series, title: string) {
-    return <header className="dashboard-card-heading"><h2>{title}</h2><span>{data.observations[0]?.period} — {data.observations.at(-1)?.period}</span>
+  function chartHeader(id: OverviewChart, data: Series, title: string) {
+    const expanded = layout.expanded.includes(id);
+    return <header className="dashboard-card-heading"><DragHandle label={`${title} chart`} {...drag.handleProps(id)} /><h2>{title}</h2><span>{data.observations[0]?.period} — {data.observations.at(-1)?.period}</span>
       <button className="icon-button" aria-label={`Inspect ${title} sources`} onClick={() => onInspect(data)}><BookOpen size={13} /></button>
-      <button className="icon-button" aria-label={`Expand ${title}`} onClick={() => onExplore(data.indicator.id)}><Maximize2 size={13} /></button>
+      <CardActions label={`${title} chart`} expanded={expanded} onToggleExpand={() => setLayout(current => ({ ...current, expanded: expanded ? current.expanded.filter(item => item !== id) : [...current.expanded, id] }))} onExport={() => (id === "focus" ? focusExport : growthExport).current?.()} exportDisabled={!data.observations.some(row => row.value != null)} />
+      <button className="icon-button" aria-label={`Open ${title} in Explore`} title="Open in Explore" onClick={() => onExplore(data.indicator.id)}><ArrowUpRight size={13} /></button>
     </header>;
   }
+  const chartHeight = (id: OverviewChart) => layout.expanded.includes(id) ? 340 : 153;
+  const charts: Record<OverviewChart, ReactNode> = {
+    focus: focus && <>{chartHeader("focus", focus, focus.indicator.label)}<div className="dashboard-chart-meta"><strong>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</strong><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={chartHeight("focus")} exportRef={focusExport} /><div className="dashboard-chart-footer"><span>{countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span><a href={focus.lineage[0]?.source_url} target="_blank" rel="noreferrer">Source <ExternalLink size={10} /></a><button onClick={() => onExplore(focus.indicator.id)}>Explore <ChevronRight size={11} /></button></div></>,
+    growth: growth && <>{chartHeader("growth", growth, "GDP growth")}<div className="dashboard-chart-meta"><strong>{formatValue(growthCard.value, growth.indicator.unit)}</strong><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={chartHeight("growth")} exportRef={growthExport} /><div className="dashboard-chart-footer"><span>Constant local currency · annual %</span><a href={`/api/v1/series/gdp_growth/export.csv?countries=${country}`} download><ArrowDownToLine size={11} /> CSV</a><button onClick={() => onExplore("gdp_growth")}>Explore <ChevronRight size={11} /></button></div></>,
+  };
 
   return <div className="macro-dashboard">
     <section className="snapshot-strip" aria-label="Economic snapshot">
@@ -104,8 +118,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     </section>
 
     <div className="dashboard-charts">
-      <section className="dashboard-chart-card">{focus && <>{chartHeader(focus, focus.indicator.label)}<div className="dashboard-chart-meta"><strong>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</strong><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={153} /><div className="dashboard-chart-footer"><span>{countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span><a href={focus.lineage[0]?.source_url} target="_blank" rel="noreferrer">Source <ExternalLink size={10} /></a><button onClick={() => onExplore(focus.indicator.id)}>Explore <ChevronRight size={11} /></button></div></>}</section>
-      <section className="dashboard-chart-card">{growth && <>{chartHeader(growth, "GDP growth")}<div className="dashboard-chart-meta"><strong>{formatValue(growthCard.value, growth.indicator.unit)}</strong><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={153} /><div className="dashboard-chart-footer"><span>Constant local currency · annual %</span><a href={`/api/v1/series/gdp_growth/export.csv?countries=${country}`} download><ArrowDownToLine size={11} /> CSV</a><button onClick={() => onExplore("gdp_growth")}>Explore <ChevronRight size={11} /></button></div></>}</section>
+      {layout.order.map(id => <section key={id} aria-label={`${id === "focus" ? focus?.indicator.label ?? "Selected indicator" : "GDP growth"} chart card`} className={`dashboard-chart-card chart-card${layout.expanded.includes(id) ? " card-expanded" : ""}${drag.cardClass(id)}`} {...drag.cardProps(id)}>{charts[id]}</section>)}
     </div>
 
     <div className="dashboard-categories">

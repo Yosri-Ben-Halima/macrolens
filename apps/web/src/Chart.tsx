@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Download, RotateCcw } from "lucide-react";
 import {
   ColorType,
@@ -12,8 +12,8 @@ import type { IChartApi, Time } from "lightweight-charts";
 import type { Catalog, Series } from "./types";
 import { formatValue, unitFor } from "./types";
 import { prepareChartData } from "./chart-data";
+import { chartPalettes, useTheme } from "./theme";
 
-const colors = ["#06a6c1", "#152b46", "#8471bb", "#b27b32", "#4c7b78"];
 const sourceName = (source: string) =>
   source === "world_bank" ? "World Bank" : source === "ecb" ? "ECB" : source;
 function timestamp(time: Time): number {
@@ -27,13 +27,19 @@ export default function Chart({
   type = "line",
   compact = false,
   height,
+  exportRef,
 }: {
   series: Series;
   catalog: Catalog;
   type?: "line" | "bar";
   compact?: boolean;
   height?: number;
+  /** When given, the card header owns PNG export and the chart's own Download button is hidden. */
+  exportRef?: RefObject<(() => void) | null>;
 }) {
+  const theme = useTheme();
+  const palette = chartPalettes[theme];
+  const colors = palette.series;
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const [ready, setReady] = useState(false);
@@ -67,22 +73,22 @@ export default function Chart({
         autoSize: true,
         height: chartHeight,
         layout: {
-          background: { type: ColorType.Solid, color: "#ffffff" },
-          textColor: "#607288",
+          background: { type: ColorType.Solid, color: palette.background },
+          textColor: palette.text,
           fontFamily: "Inter, sans-serif",
           fontSize: compact ? 10 : 11,
           attributionLogo: true,
         },
         grid: {
           vertLines: { visible: false },
-          horzLines: { color: "#e8edf2" },
+          horzLines: { color: palette.grid },
         },
         rightPriceScale: {
           borderVisible: false,
           scaleMargins: { top: 0.15, bottom: 0.12 },
         },
         timeScale: {
-          borderColor: "#e8edf2",
+          borderColor: palette.grid,
           timeVisible: false,
           secondsVisible: false,
           tickMarkFormatter: (time: Time) => formatTime(time),
@@ -93,8 +99,8 @@ export default function Chart({
         },
         crosshair: {
           mode: CrosshairMode.Normal,
-          vertLine: { color: "#9bb3c4", labelBackgroundColor: "#152b46" },
-          horzLine: { color: "#b8c8d3", labelBackgroundColor: "#152b46" },
+          vertLine: { color: palette.crosshair, labelBackgroundColor: palette.label },
+          horzLine: { color: palette.crosshairSoft, labelBackgroundColor: palette.label },
         },
         localization: { locale: "en-US", timeFormatter: formatTime },
         handleScroll: {
@@ -203,7 +209,7 @@ export default function Chart({
       if (chartRef.current === chart) chartRef.current = null;
       chart?.remove();
     };
-  }, [series, catalog, type, compact, chartHeight, unit]);
+  }, [series, catalog, type, compact, chartHeight, unit, palette, colors]);
 
   function download() {
     const chart = chartRef.current;
@@ -223,9 +229,9 @@ export default function Chart({
       const context = output.getContext("2d");
       if (!context) throw new Error("Canvas unavailable");
       context.scale(ratio, ratio);
-      context.fillStyle = "#ffffff";
+      context.fillStyle = palette.background;
       context.fillRect(0, 0, width, output.height / ratio);
-      context.fillStyle = "#152b46";
+      context.fillStyle = palette.title;
       context.font = "600 16px Inter, sans-serif";
       context.fillText(
         `MacroLens · ${series.indicator.label}`,
@@ -234,7 +240,7 @@ export default function Chart({
         width - 36,
       );
       context.font = "11px Inter, sans-serif";
-      context.fillStyle = "#607288";
+      context.fillStyle = palette.text;
       const periods = series.observations.map((row) => row.period).sort();
       context.fillText(
         `${unit} · ${periods[0] ?? "No observations"} — ${periods.at(-1) ?? ""} · ${series.transform}`,
@@ -247,7 +253,7 @@ export default function Chart({
       );
       context.drawImage(image, 0, headerHeight, width, image.height / ratio);
       context.font = "9px Inter, sans-serif";
-      context.fillStyle = "#607288";
+      context.fillStyle = palette.text;
       context.fillText(
         "Charting by TradingView Lightweight Charts™",
         18,
@@ -262,6 +268,11 @@ export default function Chart({
       setError("PNG export failed. Retry or download the underlying CSV.");
     }
   }
+  useEffect(() => {
+    if (!exportRef) return;
+    exportRef.current = ready ? download : null;
+    return () => { exportRef.current = null; };
+  });
   return (
     <>
       <div
@@ -294,10 +305,10 @@ export default function Chart({
               maxWidth: "82%",
               zIndex: 3,
               pointerEvents: "none",
-              border: "1px solid #d5e0e9",
+              border: `1px solid ${palette.grid}`,
               borderRadius: 6,
-              background: "#fff",
-              color: "#152b46",
+              background: palette.background,
+              color: palette.title,
               padding: "9px 11px",
               fontSize: 10,
               boxShadow: "0 3px 10px #152b4610",
@@ -310,7 +321,7 @@ export default function Chart({
                 <strong>{formatValue(row.value, unit)}</strong>{" "}
                 <span>{unit}</span>
                 <span
-                  style={{ display: "block", color: "#607288", fontSize: 9 }}
+                  style={{ display: "block", color: palette.text, fontSize: 9 }}
                 >
                   {row.value === null ? "Missing observation" : row.source}
                 </span>
@@ -342,7 +353,7 @@ export default function Chart({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
-                color: "#52677d",
+                color: palette.text,
               }}
             >
               <span
@@ -373,13 +384,7 @@ export default function Chart({
             >
               <RotateCcw size={12} /> Reset
             </button>
-            <button
-              className="text-button"
-              onClick={download}
-              disabled={!ready}
-            >
-              <Download size={14} /> Download PNG
-            </button>
+            {!exportRef && <button className="text-button" onClick={download} disabled={!ready}><Download size={14} /> Download PNG</button>}
           </div>
         </div>
       )}
