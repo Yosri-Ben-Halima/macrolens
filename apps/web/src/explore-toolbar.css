@@ -13,18 +13,8 @@
 .explore-toolbar .explore-select-panel { top: calc(100% + 4px); }
 
 /* Years, "All years" and the info toggle wrap together as one group. */
-.explore-toolbar-years { display: flex; align-items: center; gap: 10px; flex: 1 1 300px; min-width: 0; max-width: 420px; }
-.explore-toolbar .explore-year-range { display: flex; align-items: center; gap: 9px; flex: 1 1 auto; min-width: 0; }
-.explore-toolbar .explore-year-heading { gap: 7px; flex: none; }
-.explore-toolbar .explore-year-heading output { font-size: 12px; min-width: 76px; }
-.explore-toolbar .explore-range-sliders { flex: 1; height: 20px; margin: 0; }
-.explore-toolbar .explore-range-track { top: 8px; left: 8px; right: 8px; height: 3px; }
-.explore-toolbar .explore-range-sliders input { height: 20px; }
-.explore-toolbar .explore-range-sliders input::-webkit-slider-thumb { width: 16px; height: 16px; border-width: 3px; }
-.explore-toolbar .explore-range-sliders input::-moz-range-thumb { width: 16px; height: 16px; border-width: 3px; }
-.explore-toolbar .explore-range-bounds { display: none; }
+.explore-toolbar-years { display: flex; align-items: center; flex: none; margin-left: auto; }
 
-.explore-toolbar .explore-all-years { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
 
 .explore-filter-help { position: relative; flex: none; }
 .explore-filter-help summary { list-style: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: #53647c; cursor: pointer; }
@@ -37,7 +27,6 @@
   .explore-filters.explore-toolbar { gap: 8px; padding: 8px 10px; }
   .explore-toolbar .explore-selects { flex-basis: 100%; }
   .explore-toolbar .explore-control-label { font-size: 10px; }
-  .explore-toolbar-years { max-width: none; }
 }
 @media (max-width: 560px) {
   .explore-toolbar .explore-selects { flex-direction: column; gap: 6px; }
@@ -50,4 +39,3 @@
 :root[data-theme="dark"] .explore-filter-help summary:hover,
 :root[data-theme="dark"] .explore-filter-help[open] summary { background: #1e3448; color: #9fe6f5; }
 :root[data-theme="dark"] .explore-toolbar .explore-filter-note { background: #1b2d40; border-color: #355169; color: #cfdceb; }
-:root[data-theme="dark"] .explore-toolbar .explore-all-years { color: #9fdcec; }

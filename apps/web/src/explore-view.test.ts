@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "./test-fixtures";
-import { plotSelection, viewBounds, viewFromSelection, viewRange, withVariables } from "./explore-view";
+import { plotSelection, viewFromSelection, withVariables } from "./explore-view";
 
 describe("Explore view model", () => {
   const selection = { indicator_id: "gdp_growth", countries: ["FRA", "DEU"], start_period: "2010", end_period: "2024", transform: "level" };
@@ -15,16 +15,6 @@ describe("Explore view model", () => {
     expect(view.chartTypes.gdp_growth).toBe("bar");
   });
 
-  it("uses all available years when the selection names none", () => {
-    const view = viewFromSelection(catalog, { indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" });
-    expect(view.range).toBeNull();
-    expect(viewRange(view, viewBounds(catalog, view))).toEqual(viewBounds(catalog, view));
-  });
-
-  it("clamps a requested range to observed history", () => {
-    const view = { ...viewFromSelection(catalog, selection), range: [1900, 2100] as [number, number] };
-    expect(viewRange(view, [1960, 2025])).toEqual([1960, 2025]);
-  });
 
   it("keeps the focus on a variable that is still shown", () => {
     const view = viewFromSelection(catalog, selection);

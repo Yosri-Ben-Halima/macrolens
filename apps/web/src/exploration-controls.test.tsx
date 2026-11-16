@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MultiSelect from "./MultiSelect";
-import YearRange from "./YearRange";
 
 afterEach(cleanup);
 const options = [
@@ -86,38 +85,3 @@ describe("searchable selection", () => {
   });
 });
 
-describe("shared year scale", () => {
-  it("clamps crossing updates at the other handle", () => {
-    const onChange = vi.fn();
-    render(<YearRange min={1960} max={2025} value={[1990, 2010]} onChange={onChange} />);
-    fireEvent.change(screen.getByRole("slider", { name: "Minimum year" }), { target: { value: "2020" } });
-    expect(onChange).toHaveBeenLastCalledWith([2010, 2010]);
-    fireEvent.change(screen.getByRole("slider", { name: "Maximum year" }), { target: { value: "1980" } });
-    expect(onChange).toHaveBeenLastCalledWith([1990, 1990]);
-    expect(screen.getByRole("slider", { name: "Minimum year" })).toHaveAttribute("step", "1");
-  });
-
-  it("moves by single years from the keyboard, supports bounds, and cannot cross", async () => {
-    const user = userEvent.setup();
-    function Years() {
-      const [value, setValue] = useState<[number, number]>([1990, 2010]);
-      return <YearRange min={1960} max={2025} value={value} onChange={setValue} />;
-    }
-    render(<Years />);
-    const minimum = screen.getByRole("slider", { name: "Minimum year" });
-    minimum.focus();
-    await user.keyboard("{ArrowRight}");
-    expect(minimum).toHaveValue("1991");
-    await user.keyboard("{End}");
-    expect(minimum).toHaveValue("2010");
-    await user.keyboard("{ArrowRight}");
-    expect(minimum).toHaveValue("2010");
-    await user.keyboard("{Home}");
-    expect(minimum).toHaveValue("1960");
-    const maximum = screen.getByRole("slider", { name: "Maximum year" });
-    maximum.focus();
-    await user.keyboard("{ArrowLeft}{End}");
-    expect(maximum).toHaveValue("2025");
-    expect(screen.getByRole("status")).toHaveTextContent("1960 – 2025");
-  });
-});
