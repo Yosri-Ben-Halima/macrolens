@@ -1,8 +1,6 @@
 """Same-origin MacroLens API and static application."""
 
 import asyncio
-import csv
-import io
 import json
 import logging
 import os
@@ -17,7 +15,7 @@ from typing import Annotated, Literal
 from dotenv import load_dotenv
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -263,30 +261,6 @@ def create_app(service=None):
         cards = await asyncio.gather(*(card(item) for item in indicators))
         return {"country": country, "cards": cards, "warnings": list(dict.fromkeys(
             warning for item in cards for warning in item["warnings"]))}
-
-    @app.get("/api/v1/series/{indicator_id}/export.csv")
-    async def export_csv(indicator_id: str, countries: str = "FRA", start: str | None = None,
-                         end: str | None = None, transform: str = "level", base_period: str | None = None,
-                         refresh: bool = False):
-        selection = query_selection(indicator_id, countries, start, end, transform, base_period)
-        series = await selected(selection, refresh)
-        output = io.StringIO(newline="")
-        fields = ["indicator_id", "country", "period", "value", "status", "unit", "frequency",
-                  "transform", "base_period", "source", "source_url", "retrieved_at", "data_mode",
-                  "snapshot_version", "is_fallback"]
-        writer = csv.DictWriter(output, fieldnames=fields)
-        writer.writeheader()
-        lineage = {item["country"]: item for item in series["lineage"]}
-        for observation in series["observations"]:
-            source = lineage[observation["country"]]
-            record = {**source, **observation, "indicator_id": indicator_id,
-                      "unit": "index (base=100)" if transform == "index_100" else
-                              "percent change" if transform in ("pct_change", "yoy") else series["indicator"]["unit"],
-                      "frequency": series["indicator"]["frequency"], "transform": transform,
-                      "base_period": base_period or ""}
-            writer.writerow({key: record.get(key, "") for key in fields})
-        return Response(output.getvalue(), media_type="text/csv; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="macrolens-{indicator_id}.csv"'})
 
     @app.get("/api/v1/series/{indicator_id}")
     async def series(indicator_id: str, countries: str = "FRA", start: str | None = None,
