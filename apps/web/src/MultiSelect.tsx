@@ -8,9 +8,11 @@ type MultiSelectProps = {
   value: string[];
   onChange: (next: string[]) => void;
   minSelected?: number;
+  /** Adds a "Select all" row that toggles every option the search currently shows. */
+  selectAll?: boolean;
 };
 
-export default function MultiSelect({ label, options, value, onChange, minSelected = 1 }: MultiSelectProps) {
+export default function MultiSelect({ label, options, value, onChange, minSelected = 1, selectAll = false }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -20,6 +22,18 @@ export default function MultiSelect({ label, options, value, onChange, minSelect
   const selected = options.filter((option) => value.includes(option.value));
   const summary = selected.map((option) => option.label).join(", ");
   const matching = options.filter((option) => `${option.label} ${option.value}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const selectable = matching.filter((option) => !option.disabled).map((option) => option.value);
+  const allChecked = selectable.length > 0 && selectable.every((item) => value.includes(item));
+  const someChecked = !allChecked && selectable.some((item) => value.includes(item));
+  const allBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (allBox.current) allBox.current.indeterminate = someChecked; });
+
+  function toggleAll() {
+    if (!allChecked) return onChange([...value, ...selectable.filter((item) => !value.includes(item))]);
+    const rest = value.filter((item) => !selectable.includes(item));
+    // Clearing still keeps the minimum, so the workspace never empties: the earliest picks stay.
+    onChange(rest.length >= minSelected ? rest : [...rest, ...value.filter((item) => selectable.includes(item)).slice(0, minSelected - rest.length)]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +73,10 @@ export default function MultiSelect({ label, options, value, onChange, minSelect
           <input ref={search} aria-label={`Find ${label.toLowerCase()}`} placeholder={`Find ${label.toLowerCase()}`} value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
         <div className="explore-select-options" role="group" aria-label={label}>
+          {selectAll && selectable.length > 1 && <label className="explore-select-option explore-select-all">
+            <input ref={allBox} type="checkbox" checked={allChecked} onChange={toggleAll} />
+            <span>{query.trim() ? "Select all matches" : "Select all"}</span>
+          </label>}
           {matching.map((option) => {
             const checked = value.includes(option.value);
             return <label className="explore-select-option" key={option.value}>

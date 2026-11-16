@@ -144,6 +144,8 @@ describe("merged exploration workspace", () => {
     fireEvent.change(screen.getByRole("slider", { name: "Maximum year" }), { target: { value: "2023" } });
     await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "population" && context.start_period === "2020" && context.end_period === "2023" && context.countries.includes("DEU"))).toBe(true));
     const population = screen.getByRole("region", { name: "Population plot" });
+    // A variable published in one form only offers no transformation choice.
+    expect(within(screen.getByRole("region", { name: "GDP growth plot" })).queryByLabelText("GDP growth transformation")).not.toBeInTheDocument();
     await user.selectOptions(within(population).getByLabelText("Population transformation"), "index_100");
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
