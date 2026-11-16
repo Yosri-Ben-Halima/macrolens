@@ -78,6 +78,6 @@ def test_every_oecd_indicator_lists_only_known_countries_and_has_a_bundle():
     manifest = json.loads(Path("packages/data/snapshots/manifest.json").read_text(encoding="utf-8"))
     bundles = {b["indicator_id"]: b for b in manifest["bundles"]}
     for indicator in (i for i in INDICATORS if i["source"] == "oecd"):
-        assert indicator["frequency"] == "M"
+        assert indicator["frequency"] in ("M", "Q")
         assert set(indicator["countries"]) <= set(ALL_COUNTRIES)
         assert set(bundles[indicator["id"]]["availability"]) == set(indicator["countries"])

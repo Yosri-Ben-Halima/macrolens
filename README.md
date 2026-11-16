@@ -1,6 +1,6 @@
 # MacroLens
 
-Explore official macroeconomic data, compare countries, inspect calculations and sources, download CSV/PNG, and ask an evidence-backed assistant.
+Explore official macroeconomic data, compare countries, inspect calculations and sources, download charts as PNG, and ask an evidence-backed assistant.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Free provider quotas apply across the account, including development evaluations
 - Provider requests retrieve full history. Slider bounds come from observed coverage for the selected countries and variables; “All available years” restores that range. World Bank series commonly begin in 1960; actual starts vary by indicator and country. The catalog exposes this as `availability[country].start/end`. Missing years remain gaps.
 - Source definitions, observation periods, retrieval time, estimates and snapshot delivery remain inspectable. Missing observations are gaps.
 - Percent change and base-100 apply to suitable levels. Comparisons use shared periods; rate differences are percentage points.
-- CSV exports contain displayed values and provenance; PNG exports include labels and source attribution.
+- PNG exports include labels and source attribution.
 
 `packages/data/snapshots/` retains raw provider bytes and a query/hash/timestamp/attribution manifest. Update geography deliberately with `uv run python scripts/sync_countries.py`, then regenerate data with `uv run python scripts/snapshot_data.py`; review changes and rerun checks before committing. Country catalog sources and retrieval time are recorded in `packages/data/countries.json`. Older research probes are feasibility records, not application snapshot generators.
 

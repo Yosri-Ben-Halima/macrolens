@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("full observed history drives sliders and remains available in charts and exports", async ({ page }, info) => {
+test("full observed history drives sliders and remains available in charts", async ({ page }, info) => {
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": info.project.name === "mobile" ? "192.0.2.241" : "192.0.2.240" });
   await page.route("**/api/v1/**", async route => {
     const url = new URL(route.request().url());

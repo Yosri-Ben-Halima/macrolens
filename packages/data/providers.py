@@ -1,4 +1,4 @@
-"""Bounded HTTP adapters for World Bank v2, the current ECB HICP flow and OECD SDMX monthly series."""
+"""Bounded HTTP adapters for World Bank v2, the current ECB HICP flow and OECD SDMX series."""
 
 import asyncio
 import csv
@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 import httpx
 
 from packages.data.catalog import ECB_COUNTRIES
+from packages.data.periods import matches as period_matches
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PAGES = 10
@@ -216,8 +217,14 @@ def _oecd_dataflow(flow):
     return f"{agency}:{identifier}({version})"
 
 
-def parse_oecd(data, indicator, countries):
-    """Every row must be a requested country's monthly series in the indicator's unscaled unit."""
+def parse_oecd(data, indicator, countries, key=None, scaled=False):
+    """Every row must be a requested country's series at the indicator's frequency and in its unit.
+
+    ``key`` picks one series of a ratio indicator. ``scaled`` allows a power-of-ten multiplier, which a ratio
+    cancels; the multiplier is returned on each row as ``unit_mult`` so the caller can check it matches.
+    """
+    frequency = indicator["frequency"]
+    unit_measure = (key or indicator)["oecd_unit_measure"]
     try:
         reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
         required = {"DATAFLOW", "REF_AREA", "FREQ", "UNIT_MEASURE", "TIME_PERIOD", "OBS_VALUE"}
@@ -227,38 +234,87 @@ def parse_oecd(data, indicator, countries):
         rows = []
         for record in reader:
             country, period = record["REF_AREA"], record["TIME_PERIOD"]
-            if country not in countries or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
-                raise ProviderError("OECD country or monthly period is invalid.")
+            if country not in countries or not period_matches(period, frequency):
+                raise ProviderError("OECD country or period is invalid for this indicator.")
+            multiplier = record.get("UNIT_MULT") or "0"
             if (
                 record["DATAFLOW"] != dataflow
-                or record["FREQ"] != "M"
-                or record["UNIT_MEASURE"] != indicator["oecd_unit_measure"]
-                or record.get("UNIT_MULT") not in (None, "", "0")
+                or record["FREQ"] != frequency
+                or record["UNIT_MEASURE"] != unit_measure
+                or not multiplier.isdigit()
+                or (multiplier != "0" and not scaled)
             ):
-                raise ProviderError("OECD series is not the expected unscaled monthly measure.")
+                raise ProviderError("OECD series is not the expected measure at the expected frequency.")
             row = {"country": country, "period": period, "value": _number(record["OBS_VALUE"])}
             # "A" is a normal observation; E, P, B and U (estimate, provisional, break, low reliability) are kept.
             if record.get("OBS_STATUS") and record["OBS_STATUS"] != "A":
                 row["status"] = record["OBS_STATUS"]
+            if scaled:
+                row["unit_mult"] = multiplier
+                row["currency"] = record.get("CURRENCY", "")
             rows.append(row)
     except (UnicodeError, csv.Error, KeyError, TypeError) as error:
         raise ProviderError("Invalid OECD CSV.") from error
     return _validate_rows(rows)
 
 
+def oecd_ratio(numerators, denominators):
+    """100 * numerator / denominator for each country and period both series report, in matching units.
+
+    A missing or zero operand leaves a gap. A provider status on either operand is kept on the result.
+    """
+    lookup = {(row["country"], row["period"]): row for row in denominators}
+    rows = []
+    for top in numerators:
+        bottom = lookup.get((top["country"], top["period"]))
+        if bottom is None:
+            continue
+        if (top["unit_mult"], top["currency"]) != (bottom["unit_mult"], bottom["currency"]):
+            raise ProviderError("OECD ratio operands are in different units.")
+        value = None
+        if top["value"] is not None and bottom["value"] not in (None, 0):
+            value = 100 * top["value"] / bottom["value"]
+        row = {"country": top["country"], "period": top["period"], "value": value}
+        status = top.get("status") or bottom.get("status")
+        if status:
+            row["status"] = status
+        rows.append(row)
+    return _validate_rows(rows)
+
+
 async def fetch_oecd(client, indicator, countries, sleep=asyncio.sleep):
-    key = indicator["oecd_key"].format(country="+".join(countries))
-    response = await _request(
-        client,
-        OECD_URL.format(flow=indicator["oecd_flow"], key=key),
-        {"dimensionAtObservation": "AllDimensions"},
-        sleep,
-    )
+    async def get(key):
+        return await _request(
+            client,
+            OECD_URL.format(flow=indicator["oecd_flow"], key=key.format(country="+".join(countries))),
+            {"dimensionAtObservation": "AllDimensions"},
+            sleep,
+        )
+
+    ratio = indicator.get("oecd_ratio")
+    if ratio is None:
+        response = await get(indicator["oecd_key"])
+        return {
+            "observations": parse_oecd(response["body"], indicator, countries),
+            "raw_responses": [response],
+            "source_url": response["query"],
+            "retrieved_at": response["retrieved_at"],
+            "provider_unit": indicator["oecd_unit_measure"],
+            "unit_multiplier": 0,
+        }
+    top = await get(ratio["numerator"]["oecd_key"])
+    await sleep(1)  # OECD answers back-to-back requests with HTTP 429.
+    bottom = await get(ratio["denominator"]["oecd_key"])
     return {
-        "observations": parse_oecd(response["body"], indicator, countries),
-        "raw_responses": [response],
-        "source_url": response["query"],
-        "retrieved_at": response["retrieved_at"],
-        "provider_unit": indicator["oecd_unit_measure"],
+        "observations": oecd_ratio(
+            parse_oecd(top["body"], indicator, countries, ratio["numerator"], scaled=True),
+            parse_oecd(bottom["body"], indicator, countries, ratio["denominator"], scaled=True),
+        ),
+        "raw_responses": [top, bottom],
+        "source_url": top["query"],
+        "denominator_url": bottom["query"],
+        "retrieved_at": bottom["retrieved_at"],
+        "calculation": "100 * numerator / denominator, per country and period; operands share currency and multiplier",
+        "provider_unit": "percent",
         "unit_multiplier": 0,
     }

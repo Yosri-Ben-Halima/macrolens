@@ -6,17 +6,19 @@ import type {
 import type { Series } from "./types";
 import { sourceName } from "./types";
 
+/** Annual (YYYY), quarterly (YYYY-Qn) and monthly (YYYY-MM) periods, placed at their first day. */
 export function periodToTime(period: string): UTCTimestamp {
-  const match = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(period);
+  const match = /^(\d{4})(?:-(0[1-9]|1[0-2])|-Q([1-4]))?$/.exec(period);
   if (!match || Number(match[1]) < 1000) {
     throw new Error(`Invalid observation period: ${period}`);
   }
-  return (Date.UTC(Number(match[1]), Number(match[2] ?? 1) - 1, 1) /
-    1000) as UTCTimestamp;
+  const month = match[3] ? (Number(match[3]) - 1) * 3 : Number(match[2] ?? 1) - 1;
+  return (Date.UTC(Number(match[1]), month, 1) / 1000) as UTCTimestamp;
 }
 
 export function prepareChartData(series: Series) {
-  const monthly = series.indicator.frequency === "M";
+  const frequency = series.indicator.frequency;
+  const months = frequency === "M" ? 1 : frequency === "Q" ? 3 : 12;
   const observations = series.observations.filter((row) =>
     series.countries.includes(row.country),
   );
@@ -27,12 +29,13 @@ export function prepareChartData(series: Series) {
     const end = Math.max(...times) * 1000;
     while (date.getTime() <= end) {
       const year = String(date.getUTCFullYear());
-      const period = monthly
+      const period = frequency === "M"
         ? `${year}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`
-        : year;
+        : frequency === "Q"
+          ? `${year}-Q${Math.floor(date.getUTCMonth() / 3) + 1}`
+          : year;
       timeline.push({ time: periodToTime(period), period });
-      if (monthly) date.setUTCMonth(date.getUTCMonth() + 1);
-      else date.setUTCFullYear(date.getUTCFullYear() + 1);
+      date.setUTCMonth(date.getUTCMonth() + months);
     }
   }
   const countries = series.countries.map((country) => {
