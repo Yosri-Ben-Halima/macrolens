@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, ChevronRight, ExternalLink, Globe2, RefreshCw } from "lucide-react";
+import { ArrowUpRight, BookOpen, Globe2, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
 import { CardActions, DragHandle } from "./ChartCard";
 import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
@@ -122,6 +122,9 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     </button>;
   }
 
+  /** The source listing every chart card keeps in its footer, matching Explore. */
+  const provider = (data: Series) => data.lineage[0]?.source === "ecb" ? "ECB" : "World Bank";
+
   function chartHeader(id: OverviewChart, data: Series, title: string) {
     const expanded = layout.expanded.includes(id);
     return <header className="dashboard-card-heading"><DragHandle label={`${title} chart`} {...drag.handleProps(id)} /><h2>{title}</h2><span>{data.observations[0]?.period} — {data.observations.at(-1)?.period}</span>
@@ -132,8 +135,8 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   }
   const chartHeight = (id: OverviewChart) => layout.expanded.includes(id) ? 340 : 153;
   const charts: Record<OverviewChart, ReactNode> = {
-    focus: focus && <>{chartHeader("focus", focus, focus.indicator.label)}<div className="dashboard-chart-meta"><Value id={focus.indicator.id} value={focus.observations.filter(row => row.value != null).at(-1)?.value}>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</Value><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={chartHeight("focus")} exportRef={focusExport} /><div className="dashboard-chart-footer"><span>{countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span><a href={focus.lineage[0]?.source_url} target="_blank" rel="noreferrer">Source <ExternalLink size={10} /></a><button onClick={() => onExplore(focus.indicator.id)}>Explore <ChevronRight size={11} /></button></div></>,
-    growth: growth && <>{chartHeader("growth", growth, "GDP growth")}<div className="dashboard-chart-meta"><Value id="gdp_growth" value={growthCard.value}>{formatValue(growthCard.value, growth.indicator.unit)}</Value><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={chartHeight("growth")} exportRef={growthExport} /><div className="dashboard-chart-footer"><span>Constant local currency · annual %</span><button onClick={() => onExplore("gdp_growth")}>Explore <ChevronRight size={11} /></button></div></>,
+    focus: focus && <>{chartHeader("focus", focus, focus.indicator.label)}<div className="dashboard-chart-meta"><Value id={focus.indicator.id} value={focus.observations.filter(row => row.value != null).at(-1)?.value}>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</Value><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={chartHeight("focus")} exportRef={focusExport} /><div className="dashboard-chart-footer"><span>{provider(focus)} · {countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span></div></>,
+    growth: growth && <>{chartHeader("growth", growth, "GDP growth")}<div className="dashboard-chart-meta"><Value id="gdp_growth" value={growthCard.value}>{formatValue(growthCard.value, growth.indicator.unit)}</Value><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={chartHeight("growth")} exportRef={growthExport} /><div className="dashboard-chart-footer"><span>{provider(growth)} · {countryName} · Constant local currency, annual %</span></div></>,
   };
 
   return <div className="macro-dashboard">

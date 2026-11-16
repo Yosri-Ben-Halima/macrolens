@@ -1,0 +1,89 @@
+/*
+ * UI audit fixes, loaded last so they settle the cascade from styles.css and redesign.css.
+ * Floors: 11px for supporting text, 12px for analytical labels (DESIGN.md); 4.5:1 contrast for small text;
+ * at least 24px hit areas on desktop and 32px on phones.
+ */
+
+/* Type floor */
+.snapshot-heading > span,
+.snapshot-metric > span,
+.snapshot-metric small,
+.dashboard-card-heading > span,
+.dashboard-chart-meta > span,
+.dashboard-chart-footer,
+.dashboard-category > header > span,
+.category-metric > span:first-child,
+.category-metric small,
+.category-metric .monthly-source,
+.trade-change p,
+.chart-foot,
+.chart-foot .text-button,
+.catalog-list > div > span,
+.catalog-list .text-button { font-size: 11px; }
+.snapshot-metric > span,
+.category-metric > span:first-child { font-size: 12px; }
+.snapshot-metric em { font-size: 10.5px; padding: 3px 6px; }
+.change-chip span { font-size: 1em; }
+
+/* Ask panel: larger, brighter supporting text on the petrol rail. */
+.assistant-title span,
+.assistant-mode,
+.context-box > span,
+.context-box .context-label,
+.ask-form .composer-actions > span,
+.ask-form > p { font-size: 11px; color: #f2fbfd; }
+
+/* Page footer */
+.footer, .footer button { font-size: 11px; }
+.footer button { min-height: 24px; }
+.footer { color: #53606c; }
+.footer button { color: #44515d; }
+:root[data-theme="dark"] .footer { color: #aab8c8; }
+:root[data-theme="dark"] .footer button,
+:root[data-theme="dark"] .footer > span:first-child { color: #cfdceb; }
+
+/* Tap targets */
+.dashboard-card-heading .card-handle { width: 24px; height: 28px; }
+.dashboard-card-heading .card-actions .icon-button,
+.dashboard-card-heading > .icon-button { width: 28px; height: 28px; }
+.dashboard-category > header > button { width: 28px; height: 28px; }
+.snapshot-heading select { min-height: 28px; }
+.chart-foot .text-button,
+.plot-refresh { min-height: 28px; padding: 0 6px; }
+
+/* Explore card header: the drag tip opens upward so it never covers the subtitle. */
+.card-handle[data-tip]::after { top: auto; bottom: calc(100% + 6px); }
+.variable-plot-heading h2 { text-wrap: balance; }
+.plot-provenance { justify-content: space-between; flex-wrap: nowrap; }
+.plot-provenance > span { width: auto; }
+.plot-refresh { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: 11px; color: #24526b; }
+:root[data-theme="dark"] .plot-refresh { color: #9fdcec; }
+
+/* Phones */
+@media (max-width: 650px) {
+  .snapshot-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .snapshot-metric > span { min-height: 0; }
+  .snapshot-metric:nth-child(2n)::after { display: none; }
+  .dashboard-chart-footer > span { white-space: normal; overflow: visible; text-overflow: clip; }
+  .snapshot-heading > span { font-size: 11px; }
+  .card-handle,
+  .dashboard-card-heading .card-handle { width: 28px; height: 32px; }
+  .card-actions .icon-button,
+  .dashboard-card-heading .card-actions .icon-button,
+  .dashboard-card-heading > .icon-button { width: 32px; height: 32px; }
+  .dashboard-card-heading { flex-wrap: wrap; }
+  /* Explore titles keep the full width; the actions drop to their own row under them. */
+  .variable-plot-heading { flex-wrap: wrap; row-gap: 8px; }
+  .variable-plot-heading .variable-plot-title { flex-basis: calc(100% - 40px); }
+  .variable-plot-heading > .card-actions { margin-left: 22px; }
+  .dashboard-card-heading > span { display: none; }
+  .dashboard-card-heading h2 { font-size: 13px; }
+  .dashboard-category h2 { font-size: 12px; }
+  .toolbar-search select { font-size: 12px; }
+  .dashboard-bottom, .dashboard-bottom > button { font-size: 11px; }
+  /* Leave room so the floating Ask button never sits on the last card's controls. */
+  .workspace { padding-bottom: 84px; }
+}
+@media (max-width: 1050px) {
+  .workspace { padding-bottom: 84px; }
+}
