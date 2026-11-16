@@ -87,3 +87,10 @@
 @media (max-width: 1050px) {
   .workspace { padding-bottom: 84px; }
 }
+
+/* Explore card controls: the chart-type switch and "Use in Ask" share one height, radius and type size. */
+.variable-settings { align-items: center; margin-top: 12px; }
+.chart-type-switch { height: 34px; border-radius: 8px; }
+.chart-type-switch button { height: 100%; padding: 0 12px; font-size: 12px; font-weight: 500; }
+.plot-focus { height: 34px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+.source-definition { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }

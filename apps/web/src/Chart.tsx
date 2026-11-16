@@ -272,7 +272,7 @@ export default function Chart({
       link.href = output.toDataURL("image/png");
       link.click();
     } catch {
-      setError("PNG export failed. Retry or download the underlying CSV.");
+      setError("PNG export failed. Please retry.");
     }
   }
   useEffect(() => {
