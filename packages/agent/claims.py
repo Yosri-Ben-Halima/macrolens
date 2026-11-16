@@ -41,7 +41,8 @@ def _series_key(fact):
 def _observations(evidence, fact):
     item = next((item for item in evidence if item.get("evidence_id") == fact.get("evidence_id")), None)
     rows = (item or {}).get("data", {}).get("observations", [])
-    return sorted((row for row in rows if row.get("country") == fact.get("country") and isinstance(row.get("value"), (int, float))),
+    return sorted((row for row in rows if row.get("country") == fact.get("country") and isinstance(row.get("value"), (int, float))
+                   and not row.get("quality_flag")),
                   key=lambda row: row["period"])
 
 

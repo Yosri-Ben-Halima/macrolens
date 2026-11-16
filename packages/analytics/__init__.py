@@ -9,6 +9,11 @@ def _finite(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
 
 
+def _usable(row):
+    """Finite and not flagged as a placeholder, copy or backfill (see packages.data.quality)."""
+    return _finite(row["value"]) and not row.get("quality_flag")
+
+
 def _previous(period, frequency, annual):
     if frequency == "A":
         return str(int(period) - 1)
@@ -34,6 +39,7 @@ def transform_observations(observations, transform, frequency="A", base_period=N
     if transform == "index_100" and not base_period:
         raise ValueError("Choose an observed positive base period for index 100.")
     lookup = {(r["country"], r["period"]): r["value"] for r in observations}
+    flagged = {(r["country"], r["period"]): r for r in observations if r.get("quality_flag")}
     if len(lookup) != len(observations):
         raise ValueError("Duplicate country/period observations cannot be transformed.")
     if transform == "index_100":
@@ -61,7 +67,12 @@ def transform_observations(observations, transform, frequency="A", base_period=N
             warnings.append(
                 f"{row['country']} {period}: missing or invalid operands for {transform}; left as a gap."
             )
-        result.append({**row, "value": value})
+        derived = {**row, "value": value}
+        # A result computed from a flagged operand inherits the flag, so it is shown but not used.
+        source = flagged.get((row["country"], period)) or flagged.get((row["country"], denominator_period))
+        if source and value is not None:
+            derived.update(quality_flag=source["quality_flag"], quality_note=source.get("quality_note"))
+        result.append(derived)
         inputs.append(
             {
                 "country": row["country"],
@@ -78,10 +89,10 @@ def transform_observations(observations, transform, frequency="A", base_period=N
 
 
 def summarize(series):
-    """Descriptive statistics use only finite observations and sample standard deviation."""
+    """Descriptive statistics use only finite, unflagged observations and sample standard deviation."""
     grouped = defaultdict(list)
     for row in series["observations"]:
-        if _finite(row["value"]):
+        if _usable(row):
             grouped[row["country"]].append(row)
     result = []
     for country in series["countries"]:
@@ -115,7 +126,7 @@ def compare(series):
     countries = series["countries"]
     grouped = {country: {} for country in countries}
     for row in series["observations"]:
-        if row["country"] in grouped and _finite(row["value"]):
+        if row["country"] in grouped and _usable(row):
             grouped[row["country"]][row["period"]] = row["value"]
     shared = set.intersection(*(set(grouped[c]) for c in countries)) if countries else set()
     period = max(shared) if shared else None

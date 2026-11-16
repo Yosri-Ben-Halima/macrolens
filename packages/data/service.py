@@ -14,6 +14,7 @@ from packages.analytics import transform_observations
 from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
 from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
+from packages.data.quality import annotate
 
 SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
 
@@ -193,7 +194,7 @@ class DataService:
                 mode, fallback = "snapshot", True
                 warnings.append("Official provider refresh failed; showing the verified bundled snapshot.")
         rows = [r for r in payload["observations"] if r["country"] in countries]
-        rows = _fill_interior_gaps(rows, indicator["frequency"])
+        rows = annotate(_fill_interior_gaps(rows, indicator["frequency"]), indicator_id)
         try:
             transformed, calculation, transform_warnings = transform_observations(
                 rows, transform, indicator["frequency"], base_period, indicator["allowed_transforms"]
@@ -216,6 +217,11 @@ class DataService:
         )
         if any(row["value"] is None for row in transformed):
             warnings.append("Missing observations remain gaps; no values are forward-filled.")
+        if any(row.get("quality_flag") for row in transformed):
+            warnings.append(
+                "Some published values are flagged as placeholders, carried-forward copies or model backfills; "
+                "they are shown but left out of calculations."
+            )
         if any(row.get("status") == "E" for row in transformed):
             warnings.append("Some provider observations are estimates (status E).")
         coverage = {}

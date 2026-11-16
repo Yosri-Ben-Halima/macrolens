@@ -60,7 +60,7 @@ def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajec
         country = summary["country"]
         label = labels.get(country, country)
         rows = sorted(
-            (r for r in series["observations"] if r["country"] == country and _finite(r["value"])),
+            (r for r in series["observations"] if r["country"] == country and _finite(r["value"]) and not r.get("quality_flag")),
             key=lambda row: row["period"],
         )
 

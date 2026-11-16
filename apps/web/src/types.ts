@@ -40,6 +40,20 @@ export interface Observation {
   value: number | null;
   status?: string;
   missing_reason?: MissingReason;
+  quality_flag?: QualityFlag;
+  quality_note?: string;
+}
+export type QualityFlag = "provider_placeholder" | "carried_forward" | "model_backfill";
+const qualityFlagLabels: Record<QualityFlag, string> = {
+  provider_placeholder: "Flagged: provider placeholder, not a measurement",
+  carried_forward: "Flagged: copied from the previous year",
+  model_backfill: "Flagged: model backfill, not observed",
+};
+/** Status cell text: why a value is missing, why it is flagged, or its provider status. */
+export function statusLabel(row: Observation): string {
+  if (row.value === null) return missingLabel(row);
+  if (row.quality_flag) return qualityFlagLabels[row.quality_flag] ?? "Flagged value";
+  return row.status || "Observed";
 }
 const missingReasonLabels: Record<MissingReason, string> = {
   before_first_observation: "Missing: before the series starts",
