@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { moveItem, overviewLayoutKey, readOverviewLayout } from "./card-layout";
+import { edgeScrollSpeed, moveItem, overviewLayoutKey, readOverviewLayout } from "./card-layout";
 import { moveVariable, viewFromSelection } from "./explore-view";
 import OverviewDashboard from "./OverviewDashboard";
 import { catalog, overview, series } from "./test-fixtures";
@@ -23,6 +23,14 @@ describe("card ordering", () => {
     const [first, second] = view.variables;
     expect(moveVariable(view, first, second).variables).toEqual([second, first]);
     expect(moveVariable(view, first, -1)).toBe(view);
+  });
+
+  it("scrolls while a dragged card is held near the top or bottom of the window, faster closer to the edge", () => {
+    expect(edgeScrollSpeed(450, 900)).toBe(0);
+    expect(edgeScrollSpeed(5, 900)).toBeLessThan(edgeScrollSpeed(60, 900));
+    expect(edgeScrollSpeed(60, 900)).toBeLessThan(0);
+    expect(edgeScrollSpeed(895, 900)).toBeGreaterThan(edgeScrollSpeed(840, 900));
+    expect(edgeScrollSpeed(840, 900)).toBeGreaterThan(0);
   });
 
   it("falls back to the default Overview layout when storage holds something invalid", () => {

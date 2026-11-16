@@ -71,3 +71,9 @@
 :root[data-theme="dark"] .explore-range-sliders input::-moz-range-thumb { border-color: #142332; background: #55cbe2; }
 :root[data-theme="dark"] .dashboard-chart-footer a,
 :root[data-theme="dark"] .dashboard-chart-footer button { color: #9fdcec; }
+
+/* The headline value sits on its own line above the chart, so it never covers the left y-axis or the data. */
+.dashboard-chart-card .dashboard-chart-meta { position: static; background: none; padding: 2px 4px 4px; max-width: none; }
+:root[data-theme="dark"] .dashboard-chart-card .dashboard-chart-meta { background: none; }
+:root[data-theme="dark"] .variable-plot .text-button { color: #9fdcec; }
+:root[data-theme="dark"] .variable-plot .text-button:disabled { color: #5d7d96; }

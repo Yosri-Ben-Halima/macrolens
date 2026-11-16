@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpRight, BookOpen, ChevronRight, ExternalLink, Globe2, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
 import { CardActions, DragHandle } from "./ChartCard";
@@ -71,9 +71,11 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     return () => controller.abort();
   }, [country, catalog]);
   const focusCard = find(selection.indicator_id === "gdp_growth" ? "gdp_per_capita" : selection.indicator_id) ?? find("gdp_per_capita") ?? cards[0];
-  const focus = selection.indicator_id === "hicp_annual_rate" && monthly ? monthly : focusCard ? cardSeries(focusCard, country) : null;
+  // Built once per card and country: a new series object would redraw the chart on every render, even mid-drag.
+  const showMonthly = selection.indicator_id === "hicp_annual_rate" && !!monthly;
+  const focus = useMemo(() => showMonthly ? monthly : focusCard ? cardSeries(focusCard, country) : null, [showMonthly, monthly, focusCard, country]);
   const growthCard = find("gdp_growth") ?? cards[0];
-  const growth = growthCard ? cardSeries(growthCard, country) : null;
+  const growth = useMemo(() => growthCard ? cardSeries(growthCard, country) : null, [growthCard, country]);
   const monthlyRows = monthly?.observations.filter(row => row.value != null) ?? [];
   const latestMonthly = monthlyRows.at(-1);
   const [layout, setLayout] = useState(readOverviewLayout);

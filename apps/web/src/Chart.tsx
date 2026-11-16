@@ -11,7 +11,7 @@ import {
 import type { IChartApi, Time } from "lightweight-charts";
 import type { Catalog, Series } from "./types";
 import { formatValue, unitFor } from "./types";
-import { prepareChartData } from "./chart-data";
+import { exportSourceLines, prepareChartData } from "./chart-data";
 import { chartPalettes, useTheme } from "./theme";
 
 const sourceName = (source: string) =>
@@ -72,6 +72,7 @@ export default function Chart({
       chart = createChart(element, {
         autoSize: true,
         height: chartHeight,
+        rightPriceScale: { visible: false },
         layout: {
           background: { type: ColorType.Solid, color: palette.background },
           textColor: palette.text,
@@ -83,7 +84,9 @@ export default function Chart({
           vertLines: { visible: false },
           horzLines: { color: palette.grid },
         },
-        rightPriceScale: {
+        // Values read from the left, next to where the eye starts each line.
+        leftPriceScale: {
+          visible: true,
           borderVisible: false,
           scaleMargins: { top: 0.15, bottom: 0.12 },
         },
@@ -120,6 +123,7 @@ export default function Chart({
         const color = colors[index % colors.length];
         const common = {
           color,
+          priceScaleId: "left",
           priceLineVisible: false,
           lastValueVisible: false,
           priceFormat: {
@@ -219,9 +223,10 @@ export default function Chart({
       const output = document.createElement("canvas");
       const ratio = window.devicePixelRatio || 1;
       const width = image.width / ratio;
-      const sourceLines = series.lineage.map(
-        (line) =>
-          `${line.country} · ${sourceName(line.source)} · ${line.source_code} · ${line.data_mode}${line.is_fallback ? " fallback" : ""} · retrieved ${line.retrieved_at.slice(0, 10)}`,
+      const sourceLines = exportSourceLines(
+        series,
+        (code) => catalog.countries.find((row) => row.code === code)?.label ?? code,
+        colors,
       );
       const headerHeight = 76 + sourceLines.length * 17;
       output.width = image.width;
@@ -248,9 +253,13 @@ export default function Chart({
         49,
         width - 36,
       );
-      sourceLines.forEach((line, index) =>
-        context.fillText(line, 18, 69 + index * 17, width - 36),
-      );
+      sourceLines.forEach((line, index) => {
+        const y = 69 + index * 17;
+        context.fillStyle = line.color;
+        context.fillRect(18, y - 6, 12, 3);
+        context.fillStyle = palette.text;
+        context.fillText(line.text, 36, y, width - 54);
+      });
       context.drawImage(image, 0, headerHeight, width, image.height / ratio);
       context.font = "9px Inter, sans-serif";
       context.fillStyle = palette.text;

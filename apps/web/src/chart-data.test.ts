@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { periodToTime, prepareChartData } from "./chart-data";
+import { exportSourceLines, periodToTime, prepareChartData } from "./chart-data";
 import { series } from "./test-fixtures";
 
 describe("chart observations", () => {
@@ -75,5 +75,21 @@ describe("chart observations", () => {
     expect(prepared.countries[1].segments[0][0].value).toBe(3);
     input.observations = [];
     expect(prepareChartData(input).timeline).toEqual([]);
+  });
+});
+
+describe("PNG export source lines", () => {
+  const label = (code: string) => ({ FRA: "France", DEU: "Germany" })[code] ?? code;
+
+  it("keys each country to the colour its series is drawn in, whatever order provenance arrives in", () => {
+    const input = series("gdp_growth", ["FRA", "DEU"]);
+    input.lineage = [...input.lineage].reverse();
+    const lines = exportSourceLines(input, label, ["#aaa", "#bbb"]);
+    expect(lines.map(line => [line.color, line.text.split(" · ")[0]])).toEqual([["#bbb", "Germany"], ["#aaa", "France"]]);
+  });
+
+  it("keeps provenance in each line, including fallback and retrieval date", () => {
+    const [line] = exportSourceLines(series(), label, ["#aaa"]);
+    expect(line.text).toBe("France · World Bank · WB.TEST · snapshot fallback · retrieved 2026-11-05");
   });
 });

@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type DragEvent, type KeyboardEvent } from "react";
 
 /** Moves one item onto another item's slot, or by a step (-1 earlier, +1 later); other items keep their order. */
 export function moveItem<T>(items: readonly T[], item: T, target: T | number): T[] {
@@ -23,6 +23,7 @@ export function useCardDrag(onMove: MoveCard) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const reset = () => { setArmed(null); setDragging(null); setOver(null); };
+  useEffect(() => dragging ? autoScrollNearEdges() : undefined, [dragging]);
   return {
     cardClass(id: string) {
       return `${dragging === id ? " card-dragging" : ""}${over === id && dragging !== id ? " card-drop-target" : ""}`;
@@ -88,3 +89,37 @@ export function readOverviewLayout(): { order: OverviewChart[]; expanded: Overvi
   } catch { return fallback; }
 }
 
+
+/** Pixels from the window's top or bottom edge where a drag starts scrolling the page. */
+export const scrollEdge = 90;
+
+/** Speed in pixels per frame for a pointer this far from the edge: faster closer to the edge, zero outside it. */
+export function edgeScrollSpeed(clientY: number, viewportHeight: number, edge = scrollEdge, max = 22): number {
+  if (clientY < edge) return -Math.ceil(max * (1 - Math.max(clientY, 0) / edge));
+  if (clientY > viewportHeight - edge) return Math.ceil(max * (1 - Math.max(viewportHeight - clientY, 0) / edge));
+  return 0;
+}
+
+/**
+ * Cards are tall, so the card to drop on is often off screen. While a card is dragged, holding the pointer
+ * near the top or bottom of the window scrolls the page. Returns the cleanup.
+ */
+function autoScrollNearEdges(): () => void {
+  let speed = 0;
+  let frame = 0;
+  const step = () => {
+    if (speed) window.scrollBy(0, speed);
+    frame = requestAnimationFrame(step);
+  };
+  const track = (event: globalThis.DragEvent) => { speed = edgeScrollSpeed(event.clientY, window.innerHeight); };
+  // dragleave bubbles up from every element the pointer crosses; only leaving the window (no related target) stops scrolling.
+  const stop = (event: globalThis.DragEvent) => { if (!event.relatedTarget) speed = 0; };
+  document.addEventListener("dragover", track);
+  document.addEventListener("dragleave", stop);
+  frame = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(frame);
+    document.removeEventListener("dragover", track);
+    document.removeEventListener("dragleave", stop);
+  };
+}
