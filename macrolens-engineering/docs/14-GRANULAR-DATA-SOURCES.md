@@ -156,7 +156,7 @@ Implications: a single monthly panel that includes UK unemployment ends three mo
 
 ## Recommended catalog additions
 
-**In the catalog since 16 November 2026:** seven OECD monthly series, served for every country OECD publishes (30–48 each; aggregates such as EA20, G7 and OECD are excluded): `unemployment_monthly`, `cpi_monthly`, `yield_10y`, `industrial_production`, `retail_volume`, `consumer_confidence` and `business_confidence` (`packages/data/catalog.py`, snapshot bundles regenerated with `scripts/snapshot_data.py --only …`). Quarterly series (GDP growth, exports share, house prices), daily policy rates and the national sources below are not wired in, because the app handles only annual and monthly periods.
+**In the catalog since 16 November 2026:** seven OECD monthly series, served for every country OECD publishes (30–48 each; aggregates such as EA20, G7 and OECD are excluded): `unemployment_monthly`, `cpi_monthly`, `yield_10y`, `industrial_production`, `retail_volume`, `consumer_confidence` and `business_confidence` (`packages/data/catalog.py`, snapshot bundles regenerated with `scripts/snapshot_data.py --only …`). Quarterly periods (`YYYY-Qn`) followed: `gdp_growth_quarterly` (year on year), `gdp_growth_qoq`, `exports_pct_gdp_quarterly` (MacroLens divides OECD `P6` by `B1GQ`, both current prices in national currency; OECD publishes no ratio) and `house_prices`. Concepts available at several frequencies share a catalog `family`, and Explore shows one variable per family with an Annual / Quarterly / Monthly switch. Daily policy rates and the national sources below are still not wired in.
 
 Keys exactly as verified in `R` (`{C}` = `FRA+DEU+USA+GBR` unless noted).
 

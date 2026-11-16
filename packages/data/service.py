@@ -3,7 +3,6 @@
 import asyncio
 import hashlib
 import json
-import re
 import time
 from copy import deepcopy
 from pathlib import Path
@@ -13,6 +12,7 @@ import httpx
 from packages.analytics import transform_observations
 from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
+from packages.data.periods import matches
 from packages.data.providers import ProviderError, fetch_ecb, fetch_oecd, fetch_world_bank
 from packages.data.quality import annotate
 
@@ -110,13 +110,11 @@ class DataService:
             raise DomainError(
                 "invalid_countries", "Choose distinct countries supported by this indicator."
             )
-        pattern = r"\d{4}" if indicator["frequency"] == "A" else r"\d{4}-(0[1-9]|1[0-2])"
         for period in (start, end, base):
-            if period is not None and (
-                not isinstance(period, str) or not re.fullmatch(pattern, period) or int(period[:4]) < 1
-            ):
+            if period is not None and not matches(period, indicator["frequency"]):
                 raise DomainError(
-                    "invalid_period", "Periods must match the indicator frequency (YYYY or YYYY-MM)."
+                    "invalid_period",
+                    "Periods must match the indicator frequency (YYYY, YYYY-Qn or YYYY-MM).",
                 )
         if start and end and start > end:
             raise DomainError("invalid_range", "Start period must not follow end period.")
@@ -249,6 +247,12 @@ class DataService:
                 warnings.append(f"{country}: no observed values in the selected window.")
             if indicator["source"] == "ecb":
                 source_code = f"HICP/M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR"
+            elif indicator["source"] == "oecd" and indicator.get("oecd_ratio"):
+                ratio = indicator["oecd_ratio"]
+                source_code = " / ".join(
+                    f"{indicator['oecd_flow']}/{ratio[part]['oecd_key'].format(country=country)}"
+                    for part in ("numerator", "denominator")
+                ) + " x 100"
             elif indicator["source"] == "oecd":
                 source_code = f"{indicator['oecd_flow']}/{indicator['oecd_key'].format(country=country)}"
             else:

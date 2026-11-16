@@ -11,6 +11,8 @@ def _finite(value):
 
 
 def _period(period):
+    if "-Q" in period:
+        return f"Q{period[6]} {period[:4]}"
     if len(period) == 7:
         year, month = map(int, period.split("-"))
         return f"{month_name[month]} {year}"
@@ -20,6 +22,9 @@ def _period(period):
 def _next(period):
     if len(period) == 4:
         return str(int(period) + 1)
+    if "-Q" in period:
+        year, quarter = int(period[:4]), int(period[6])
+        return f"{year + (quarter == 4):04d}-Q{1 if quarter == 4 else quarter + 1}"
     year, month = map(int, period.split("-"))
     return f"{year + (month == 12):04d}-{1 if month == 12 else month + 1:02d}"
 

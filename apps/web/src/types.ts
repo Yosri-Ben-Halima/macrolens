@@ -14,7 +14,11 @@ export interface Indicator {
   source_code: string;
   countries: string[];
   allowed_transforms: string[];
+  /** Variants of one concept at different frequencies share a family; the annual variant names it. */
+  family?: string;
 }
+const frequencyLabels: Record<string, string> = { A: "Annual", Q: "Quarterly", M: "Monthly" };
+export const frequencyLabel = (frequency: string) => frequencyLabels[frequency] ?? frequency;
 export interface Catalog {
   indicators: Indicator[];
   countries: Country[];

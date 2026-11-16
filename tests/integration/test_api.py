@@ -19,7 +19,7 @@ def test_snapshot_dashboard_is_ready_without_upstream_or_ai(monkeypatch):
         assert api.get("/health/live").status_code == 200
         assert api.get("/health/ready").status_code == 200
         catalog = api.get("/api/v1/catalog").json()
-        assert len(catalog["indicators"]) == len(INDICATORS) == 14
+        assert len(catalog["indicators"]) == len(INDICATORS) == 18
         response = api.get("/api/v1/overview?country=FRA")
         assert response.status_code == 200
         overview = response.json()

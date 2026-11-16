@@ -104,6 +104,10 @@ const topicNames: Record<string, string> = {
   retail_volume: "Retail",
   consumer_confidence: "Sentiment",
   business_confidence: "Sentiment",
+  gdp_growth_quarterly: "GDP",
+  gdp_growth_qoq: "GDP",
+  exports_pct_gdp_quarterly: "Trade",
+  house_prices: "Housing",
 };
 
 const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count === 1 ? "call" : "calls"}`;

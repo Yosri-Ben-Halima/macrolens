@@ -1,6 +1,6 @@
 {
-  "version": "20261116T111103Z",
-  "generated_at": "2026-11-16T11:11:03.083997+00:00",
+  "version": "20261116T113928Z",
+  "generated_at": "2026-11-16T11:39:28.470372+00:00",
   "bundles": [
     {
       "indicator_id": "gdp_growth",
@@ -8331,6 +8331,1071 @@
       "observation_count": 22369,
       "coverage_start": "1950-01",
       "coverage_end": "2026-10"
+    },
+    {
+      "indicator_id": "gdp_growth_quarterly",
+      "source": "oecd",
+      "source_code": "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.{country}.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.T0102",
+      "retrieved_at": "2026-11-16T11:39:30.321775+00:00",
+      "responses": [
+        {
+          "file": "gdp_growth_quarterly.raw.1.csv",
+          "sha256": "c247631c1e72b28bc60f51ebe63d1fb459fc7d00113cf7cc34cfbe05ef561214",
+          "bytes": 1251139,
+          "query": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.ARG+AUS+AUT+BEL+BRA+CAN+CHE+CHL+CHN+COL+CRI+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+RUS+SAU+SVK+SVN+SWE+TUR+USA+ZAF.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.T0102?dimensionAtObservation=AllDimensions",
+          "retrieved_at": "2026-11-16T11:39:30.321775+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "gdp_growth_quarterly.json",
+        "sha256": "9c9029a2c959a9f5e04385df974d2eec9a4cfe8ac97569f4ba835c06cda91a04",
+        "bytes": 888131
+      },
+      "license": {
+        "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
+        "url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "attribution": "OECD (2026), OECD Data Explorer (sdmx.oecd.org), dataflow as named in each query (accessed on the retrieval date). Some series are compiled from national statistical offices."
+      },
+      "countries": [
+        "ARG",
+        "AUS",
+        "AUT",
+        "BEL",
+        "BRA",
+        "CAN",
+        "CHE",
+        "CHL",
+        "CHN",
+        "COL",
+        "CRI",
+        "CZE",
+        "DEU",
+        "DNK",
+        "ESP",
+        "EST",
+        "FIN",
+        "FRA",
+        "GBR",
+        "GRC",
+        "HUN",
+        "IDN",
+        "IND",
+        "IRL",
+        "ISL",
+        "ISR",
+        "ITA",
+        "JPN",
+        "KOR",
+        "LTU",
+        "LUX",
+        "LVA",
+        "MEX",
+        "NLD",
+        "NOR",
+        "NZL",
+        "POL",
+        "PRT",
+        "RUS",
+        "SAU",
+        "SVK",
+        "SVN",
+        "SWE",
+        "TUR",
+        "USA",
+        "ZAF"
+      ],
+      "availability": {
+        "ARG": {
+          "start": "1994-Q1",
+          "end": "2026-Q2"
+        },
+        "AUS": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "AUT": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "BEL": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "BRA": {
+          "start": "1997-Q1",
+          "end": "2026-Q2"
+        },
+        "CAN": {
+          "start": "1962-Q1",
+          "end": "2026-Q3"
+        },
+        "CHE": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "CHL": {
+          "start": "1997-Q1",
+          "end": "2026-Q2"
+        },
+        "CHN": {
+          "start": "1993-Q1",
+          "end": "2026-Q3"
+        },
+        "COL": {
+          "start": "2006-Q1",
+          "end": "2026-Q2"
+        },
+        "CRI": {
+          "start": "1992-Q1",
+          "end": "2026-Q3"
+        },
+        "CZE": {
+          "start": "1995-Q1",
+          "end": "2026-Q3"
+        },
+        "DEU": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "DNK": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "ESP": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "EST": {
+          "start": "1996-Q1",
+          "end": "2026-Q3"
+        },
+        "FIN": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "FRA": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "GBR": {
+          "start": "1956-Q1",
+          "end": "2026-Q3"
+        },
+        "GRC": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "HUN": {
+          "start": "1996-Q1",
+          "end": "2026-Q3"
+        },
+        "IDN": {
+          "start": "1991-Q1",
+          "end": "2026-Q3"
+        },
+        "IND": {
+          "start": "1997-Q2",
+          "end": "2026-Q2"
+        },
+        "IRL": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "ISL": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "ISR": {
+          "start": "1996-Q1",
+          "end": "2026-Q2"
+        },
+        "ITA": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "JPN": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "KOR": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "LTU": {
+          "start": "1996-Q1",
+          "end": "2026-Q3"
+        },
+        "LUX": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "LVA": {
+          "start": "1996-Q1",
+          "end": "2026-Q2"
+        },
+        "MEX": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "NLD": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "NOR": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "NZL": {
+          "start": "1988-Q2",
+          "end": "2026-Q2"
+        },
+        "POL": {
+          "start": "1996-Q1",
+          "end": "2026-Q3"
+        },
+        "PRT": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "RUS": {
+          "start": "2004-Q1",
+          "end": "2021-Q3"
+        },
+        "SAU": {
+          "start": "2011-Q1",
+          "end": "2026-Q3"
+        },
+        "SVK": {
+          "start": "1994-Q1",
+          "end": "2026-Q3"
+        },
+        "SVN": {
+          "start": "1997-Q1",
+          "end": "2026-Q2"
+        },
+        "SWE": {
+          "start": "1961-Q1",
+          "end": "2026-Q3"
+        },
+        "TUR": {
+          "start": "1996-Q1",
+          "end": "2026-Q2"
+        },
+        "USA": {
+          "start": "1948-Q1",
+          "end": "2026-Q3"
+        },
+        "ZAF": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        }
+      },
+      "observation_count": 9138,
+      "coverage_start": "1948-Q1",
+      "coverage_end": "2026-Q3"
+    },
+    {
+      "indicator_id": "gdp_growth_qoq",
+      "source": "oecd",
+      "source_code": "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.{country}.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102",
+      "retrieved_at": "2026-11-16T11:39:36.688080+00:00",
+      "responses": [
+        {
+          "file": "gdp_growth_qoq.raw.1.csv",
+          "sha256": "bd94622e7e7ccf3eca9621f24d06630ff5f303982c032ce3f054d532f72bf167",
+          "bytes": 1260632,
+          "query": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.ARG+AUS+AUT+BEL+BRA+CAN+CHE+CHL+CHN+COL+CRI+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+RUS+SAU+SVK+SVN+SWE+TUR+USA+ZAF.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102?dimensionAtObservation=AllDimensions",
+          "retrieved_at": "2026-11-16T11:39:36.688080+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "gdp_growth_qoq.json",
+        "sha256": "1b7b842ada3068fea47e980eb03a73d001939c99ca0fddcc9b1804033d2b3593",
+        "bytes": 896271
+      },
+      "license": {
+        "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
+        "url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "attribution": "OECD (2026), OECD Data Explorer (sdmx.oecd.org), dataflow as named in each query (accessed on the retrieval date). Some series are compiled from national statistical offices."
+      },
+      "countries": [
+        "ARG",
+        "AUS",
+        "AUT",
+        "BEL",
+        "BRA",
+        "CAN",
+        "CHE",
+        "CHL",
+        "CHN",
+        "COL",
+        "CRI",
+        "CZE",
+        "DEU",
+        "DNK",
+        "ESP",
+        "EST",
+        "FIN",
+        "FRA",
+        "GBR",
+        "GRC",
+        "HUN",
+        "IDN",
+        "IND",
+        "IRL",
+        "ISL",
+        "ISR",
+        "ITA",
+        "JPN",
+        "KOR",
+        "LTU",
+        "LUX",
+        "LVA",
+        "MEX",
+        "NLD",
+        "NOR",
+        "NZL",
+        "POL",
+        "PRT",
+        "RUS",
+        "SAU",
+        "SVK",
+        "SVN",
+        "SWE",
+        "TUR",
+        "USA",
+        "ZAF"
+      ],
+      "availability": {
+        "ARG": {
+          "start": "1993-Q2",
+          "end": "2026-Q2"
+        },
+        "AUS": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "AUT": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "BEL": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "BRA": {
+          "start": "1996-Q2",
+          "end": "2026-Q2"
+        },
+        "CAN": {
+          "start": "1961-Q2",
+          "end": "2026-Q3"
+        },
+        "CHE": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "CHL": {
+          "start": "1996-Q2",
+          "end": "2026-Q2"
+        },
+        "CHN": {
+          "start": "2011-Q1",
+          "end": "2026-Q3"
+        },
+        "COL": {
+          "start": "2005-Q2",
+          "end": "2026-Q2"
+        },
+        "CRI": {
+          "start": "1991-Q2",
+          "end": "2026-Q3"
+        },
+        "CZE": {
+          "start": "1994-Q2",
+          "end": "2026-Q3"
+        },
+        "DEU": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "DNK": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "ESP": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "EST": {
+          "start": "1995-Q2",
+          "end": "2026-Q3"
+        },
+        "FIN": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "FRA": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "GBR": {
+          "start": "1955-Q2",
+          "end": "2026-Q3"
+        },
+        "GRC": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "HUN": {
+          "start": "1995-Q2",
+          "end": "2026-Q3"
+        },
+        "IDN": {
+          "start": "1990-Q2",
+          "end": "2026-Q3"
+        },
+        "IND": {
+          "start": "1996-Q3",
+          "end": "2026-Q2"
+        },
+        "IRL": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "ISL": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "ISR": {
+          "start": "1995-Q2",
+          "end": "2026-Q2"
+        },
+        "ITA": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "JPN": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "KOR": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "LTU": {
+          "start": "1995-Q2",
+          "end": "2026-Q3"
+        },
+        "LUX": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "LVA": {
+          "start": "1995-Q2",
+          "end": "2026-Q2"
+        },
+        "MEX": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "NLD": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "NOR": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        },
+        "NZL": {
+          "start": "1987-Q3",
+          "end": "2026-Q2"
+        },
+        "POL": {
+          "start": "1995-Q2",
+          "end": "2026-Q3"
+        },
+        "PRT": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "RUS": {
+          "start": "2003-Q2",
+          "end": "2021-Q3"
+        },
+        "SAU": {
+          "start": "2010-Q2",
+          "end": "2026-Q3"
+        },
+        "SVK": {
+          "start": "1993-Q2",
+          "end": "2026-Q3"
+        },
+        "SVN": {
+          "start": "1996-Q2",
+          "end": "2026-Q2"
+        },
+        "SWE": {
+          "start": "1960-Q2",
+          "end": "2026-Q3"
+        },
+        "TUR": {
+          "start": "1995-Q2",
+          "end": "2026-Q2"
+        },
+        "USA": {
+          "start": "1947-Q2",
+          "end": "2026-Q3"
+        },
+        "ZAF": {
+          "start": "1960-Q2",
+          "end": "2026-Q2"
+        }
+      },
+      "observation_count": 9201,
+      "coverage_start": "1947-Q2",
+      "coverage_end": "2026-Q3"
+    },
+    {
+      "indicator_id": "exports_pct_gdp_quarterly",
+      "source": "oecd",
+      "source_code": "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,1.1/Q.Y.{country}.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102",
+      "retrieved_at": "2026-11-16T11:39:45.550880+00:00",
+      "responses": [
+        {
+          "file": "exports_pct_gdp_quarterly.raw.1.csv",
+          "sha256": "648011d4b1dfe7d70e79d9bff7c2672223b18f0442cedce013eb6ca19dbfeaf9",
+          "bytes": 737413,
+          "query": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,1.1/Q.Y.ARG+AUS+AUT+BEL+BGR+BRA+CAN+CHE+CHL+COL+CRI+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HRV+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+ROU+RUS+SVK+SVN+SWE+TUR+USA+ZAF.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102?dimensionAtObservation=AllDimensions",
+          "retrieved_at": "2026-11-16T11:39:43.169645+00:00"
+        },
+        {
+          "file": "exports_pct_gdp_quarterly.raw.2.csv",
+          "sha256": "cf0cc9297844868aa3b972f1b9af2164d3769a9b2231ef01735a16bc266e48b0",
+          "bytes": 757050,
+          "query": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,1.1/Q.Y.ARG+AUS+AUT+BEL+BGR+BRA+CAN+CHE+CHL+COL+CRI+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HRV+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+ROU+RUS+SVK+SVN+SWE+TUR+USA+ZAF.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0102?dimensionAtObservation=AllDimensions",
+          "retrieved_at": "2026-11-16T11:39:45.550880+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "exports_pct_gdp_quarterly.json",
+        "sha256": "d7d284e9bb62a089f8cbb43263d7ca5c4f15a6fa19e11c44379c6b263d799954",
+        "bytes": 673083
+      },
+      "license": {
+        "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
+        "url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "attribution": "OECD (2026), OECD Data Explorer (sdmx.oecd.org), dataflow as named in each query (accessed on the retrieval date). Some series are compiled from national statistical offices."
+      },
+      "countries": [
+        "ARG",
+        "AUS",
+        "AUT",
+        "BEL",
+        "BGR",
+        "BRA",
+        "CAN",
+        "CHE",
+        "CHL",
+        "COL",
+        "CRI",
+        "CZE",
+        "DEU",
+        "DNK",
+        "ESP",
+        "EST",
+        "FIN",
+        "FRA",
+        "GBR",
+        "GRC",
+        "HRV",
+        "HUN",
+        "IDN",
+        "IND",
+        "IRL",
+        "ISL",
+        "ISR",
+        "ITA",
+        "JPN",
+        "KOR",
+        "LTU",
+        "LUX",
+        "LVA",
+        "MEX",
+        "NLD",
+        "NOR",
+        "NZL",
+        "POL",
+        "PRT",
+        "ROU",
+        "RUS",
+        "SVK",
+        "SVN",
+        "SWE",
+        "TUR",
+        "USA",
+        "ZAF"
+      ],
+      "availability": {
+        "ARG": {
+          "start": "2004-Q1",
+          "end": "2026-Q2"
+        },
+        "AUS": {
+          "start": "1959-Q3",
+          "end": "2026-Q2"
+        },
+        "AUT": {
+          "start": "1995-Q1",
+          "end": "2026-Q3"
+        },
+        "BEL": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "BGR": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "BRA": {
+          "start": "1996-Q1",
+          "end": "2026-Q2"
+        },
+        "CAN": {
+          "start": "1961-Q1",
+          "end": "2026-Q2"
+        },
+        "CHE": {
+          "start": "1980-Q1",
+          "end": "2026-Q2"
+        },
+        "CHL": {
+          "start": "1996-Q1",
+          "end": "2026-Q2"
+        },
+        "COL": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "CRI": {
+          "start": "1991-Q1",
+          "end": "2026-Q3"
+        },
+        "CZE": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "DEU": {
+          "start": "1991-Q1",
+          "end": "2026-Q2"
+        },
+        "DNK": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "ESP": {
+          "start": "1995-Q1",
+          "end": "2026-Q3"
+        },
+        "EST": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "FIN": {
+          "start": "1990-Q1",
+          "end": "2026-Q2"
+        },
+        "FRA": {
+          "start": "1980-Q1",
+          "end": "2026-Q3"
+        },
+        "GBR": {
+          "start": "1955-Q1",
+          "end": "2026-Q3"
+        },
+        "GRC": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "HRV": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "HUN": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "IDN": {
+          "start": "1990-Q1",
+          "end": "2026-Q3"
+        },
+        "IND": {
+          "start": "2004-Q2",
+          "end": "2026-Q2"
+        },
+        "IRL": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "ISL": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "ISR": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "ITA": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "JPN": {
+          "start": "1994-Q1",
+          "end": "2026-Q3"
+        },
+        "KOR": {
+          "start": "1960-Q1",
+          "end": "2026-Q2"
+        },
+        "LTU": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "LUX": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "LVA": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "MEX": {
+          "start": "1993-Q1",
+          "end": "2026-Q2"
+        },
+        "NLD": {
+          "start": "1995-Q1",
+          "end": "2026-Q3"
+        },
+        "NOR": {
+          "start": "1978-Q1",
+          "end": "2026-Q2"
+        },
+        "NZL": {
+          "start": "1987-Q2",
+          "end": "2026-Q2"
+        },
+        "POL": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "PRT": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "ROU": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "RUS": {
+          "start": "2003-Q1",
+          "end": "2021-Q3"
+        },
+        "SVK": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "SVN": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "SWE": {
+          "start": "1993-Q1",
+          "end": "2026-Q2"
+        },
+        "TUR": {
+          "start": "1995-Q1",
+          "end": "2026-Q2"
+        },
+        "USA": {
+          "start": "1947-Q1",
+          "end": "2026-Q3"
+        },
+        "ZAF": {
+          "start": "1993-Q1",
+          "end": "2026-Q2"
+        }
+      },
+      "observation_count": 6848,
+      "coverage_start": "1947-Q1",
+      "coverage_end": "2026-Q3"
+    },
+    {
+      "indicator_id": "house_prices",
+      "source": "oecd",
+      "source_code": "OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/{country}.Q.HPI.IX",
+      "retrieved_at": "2026-11-16T11:39:51.489859+00:00",
+      "responses": [
+        {
+          "file": "house_prices.raw.1.csv",
+          "sha256": "795767046a49a8789d34655f6d3cb31159cb2d49be6d56021ce70df5ce888342",
+          "bytes": 732792,
+          "query": "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/AUS+AUT+BEL+BGR+BRA+CAN+CHE+CHL+CHN+COL+CZE+DEU+DNK+ESP+EST+FIN+FRA+GBR+GRC+HRV+HUN+IDN+IND+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRT+ROU+RUS+SAU+SVK+SVN+SWE+TUR+USA+ZAF.Q.HPI.IX?dimensionAtObservation=AllDimensions",
+          "retrieved_at": "2026-11-16T11:39:51.489859+00:00"
+        }
+      ],
+      "normalized": {
+        "file": "house_prices.json",
+        "sha256": "30792cf428f9611c9dd0a08e507c81a980f2c1ba387c9a7f39242f2fde59d131",
+        "bytes": 663687
+      },
+      "license": {
+        "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
+        "url": "https://www.oecd.org/en/about/terms-conditions.html",
+        "attribution": "OECD (2026), OECD Data Explorer (sdmx.oecd.org), dataflow as named in each query (accessed on the retrieval date). Some series are compiled from national statistical offices."
+      },
+      "countries": [
+        "AUS",
+        "AUT",
+        "BEL",
+        "BGR",
+        "BRA",
+        "CAN",
+        "CHE",
+        "CHL",
+        "CHN",
+        "COL",
+        "CZE",
+        "DEU",
+        "DNK",
+        "ESP",
+        "EST",
+        "FIN",
+        "FRA",
+        "GBR",
+        "GRC",
+        "HRV",
+        "HUN",
+        "IDN",
+        "IND",
+        "IRL",
+        "ISL",
+        "ISR",
+        "ITA",
+        "JPN",
+        "KOR",
+        "LTU",
+        "LUX",
+        "LVA",
+        "MEX",
+        "NLD",
+        "NOR",
+        "NZL",
+        "POL",
+        "PRT",
+        "ROU",
+        "RUS",
+        "SAU",
+        "SVK",
+        "SVN",
+        "SWE",
+        "TUR",
+        "USA",
+        "ZAF"
+      ],
+      "availability": {
+        "AUS": {
+          "start": "1970-Q1",
+          "end": "2026-Q1"
+        },
+        "AUT": {
+          "start": "2000-Q1",
+          "end": "2026-Q2"
+        },
+        "BEL": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "BGR": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "BRA": {
+          "start": "2008-Q1",
+          "end": "2026-Q3"
+        },
+        "CAN": {
+          "start": "1970-Q1",
+          "end": "2026-Q3"
+        },
+        "CHE": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "CHL": {
+          "start": "2002-Q1",
+          "end": "2026-Q1"
+        },
+        "CHN": {
+          "start": "2010-Q1",
+          "end": "2026-Q3"
+        },
+        "COL": {
+          "start": "1988-Q1",
+          "end": "2026-Q1"
+        },
+        "CZE": {
+          "start": "2008-Q1",
+          "end": "2026-Q2"
+        },
+        "DEU": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "DNK": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "ESP": {
+          "start": "1971-Q1",
+          "end": "2026-Q2"
+        },
+        "EST": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "FIN": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "FRA": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "GBR": {
+          "start": "1968-Q2",
+          "end": "2026-Q2"
+        },
+        "GRC": {
+          "start": "1997-Q1",
+          "end": "2026-Q2"
+        },
+        "HRV": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "HUN": {
+          "start": "2007-Q1",
+          "end": "2026-Q2"
+        },
+        "IDN": {
+          "start": "2002-Q1",
+          "end": "2026-Q2"
+        },
+        "IND": {
+          "start": "2009-Q1",
+          "end": "2026-Q1"
+        },
+        "IRL": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "ISL": {
+          "start": "2000-Q2",
+          "end": "2026-Q2"
+        },
+        "ISR": {
+          "start": "1994-Q1",
+          "end": "2026-Q2"
+        },
+        "ITA": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "JPN": {
+          "start": "1960-Q1",
+          "end": "2025-Q4"
+        },
+        "KOR": {
+          "start": "1986-Q1",
+          "end": "2026-Q2"
+        },
+        "LTU": {
+          "start": "2006-Q1",
+          "end": "2026-Q2"
+        },
+        "LUX": {
+          "start": "2007-Q1",
+          "end": "2026-Q2"
+        },
+        "LVA": {
+          "start": "2006-Q1",
+          "end": "2026-Q2"
+        },
+        "MEX": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "NLD": {
+          "start": "1970-Q1",
+          "end": "2025-Q4"
+        },
+        "NOR": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "NZL": {
+          "start": "1970-Q1",
+          "end": "2026-Q1"
+        },
+        "POL": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "PRT": {
+          "start": "1988-Q1",
+          "end": "2026-Q2"
+        },
+        "ROU": {
+          "start": "2009-Q1",
+          "end": "2026-Q2"
+        },
+        "RUS": {
+          "start": "2001-Q1",
+          "end": "2026-Q1"
+        },
+        "SAU": {
+          "start": "2014-Q1",
+          "end": "2024-Q2"
+        },
+        "SVK": {
+          "start": "2005-Q1",
+          "end": "2026-Q2"
+        },
+        "SVN": {
+          "start": "2007-Q1",
+          "end": "2026-Q2"
+        },
+        "SWE": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "TUR": {
+          "start": "2010-Q1",
+          "end": "2026-Q2"
+        },
+        "USA": {
+          "start": "1970-Q1",
+          "end": "2026-Q2"
+        },
+        "ZAF": {
+          "start": "1966-Q1",
+          "end": "2026-Q2"
+        }
+      },
+      "observation_count": 6949,
+      "coverage_start": "1960-Q1",
+      "coverage_end": "2026-Q3"
     }
   ]
 }

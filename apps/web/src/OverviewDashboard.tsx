@@ -5,7 +5,7 @@ import { CardActions, DragHandle } from "./ChartCard";
 import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
-import { formatValue, sourceName } from "./types";
+import { formatValue, frequencyLabel, sourceName } from "./types";
 import { changeSignal, levelSignal, toneStyle } from "./signals";
 import "./signals.css";
 
@@ -135,7 +135,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   }
   const chartHeight = (id: OverviewChart) => layout.expanded.includes(id) ? 340 : 153;
   const charts: Record<OverviewChart, ReactNode> = {
-    focus: focus && <>{chartHeader("focus", focus, focus.indicator.label)}<div className="dashboard-chart-meta"><Value id={focus.indicator.id} value={focus.observations.filter(row => row.value != null).at(-1)?.value}>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</Value><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={chartHeight("focus")} exportRef={focusExport} /><div className="dashboard-chart-footer"><span>{provider(focus)} · {countryName} · {focus.indicator.frequency === "M" ? "Monthly" : "Annual"}</span></div></>,
+    focus: focus && <>{chartHeader("focus", focus, focus.indicator.label)}<div className="dashboard-chart-meta"><Value id={focus.indicator.id} value={focus.observations.filter(row => row.value != null).at(-1)?.value}>{formatValue(focus.observations.filter(row => row.value != null).at(-1)?.value, focus.indicator.unit, true)}</Value><span>{focus.indicator.unit}</span></div><Chart series={focus} catalog={catalog} compact height={chartHeight("focus")} exportRef={focusExport} /><div className="dashboard-chart-footer"><span>{provider(focus)} · {countryName} · {frequencyLabel(focus.indicator.frequency)}</span></div></>,
     growth: growth && <>{chartHeader("growth", growth, "GDP growth")}<div className="dashboard-chart-meta"><Value id="gdp_growth" value={growthCard.value}>{formatValue(growthCard.value, growth.indicator.unit)}</Value><span>{growthCard.period} · annual growth</span></div><Chart series={growth} catalog={catalog} type="bar" compact height={chartHeight("growth")} exportRef={growthExport} /><div className="dashboard-chart-footer"><span>{provider(growth)} · {countryName} · Constant local currency, annual %</span></div></>,
   };
 

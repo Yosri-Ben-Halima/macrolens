@@ -92,6 +92,9 @@ def test_numeric_years_are_accepted_and_bad_fields_are_named():
     ("Show 10-year bond yields for Italy", {"variables": ["yield_10y"], "countries": ["ITA"]}),
     ("Show industrial production and retail sales for the US", {"variables": ["industrial_production", "retail_volume"], "countries": ["USA"]}),
     ("Show monthly CPI inflation for Brazil", {"variables": ["cpi_monthly"], "countries": ["BRA"]}),
+    ("Show quarterly GDP growth for Japan", {"variables": ["gdp_growth_quarterly"], "countries": ["JPN"]}),
+    ("Show quarter-on-quarter GDP growth for France", {"variables": ["gdp_growth_qoq"], "countries": ["FRA"]}),
+    ("Show house prices and quarterly exports for Spain", {"variables": ["house_prices", "exports_pct_gdp_quarterly"], "countries": ["ESP"]}),
 ])
 def test_rule_reader_understands_plain_view_requests(message, expected):
     from packages.agent.actions import parse
