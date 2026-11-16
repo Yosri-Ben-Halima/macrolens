@@ -9,8 +9,6 @@ Base path: `/api/v1`. JSON, UTF-8, all times UTC and period labels explicit. Ope
 | GET | `/api/v1/catalog` | registered indicators, units, frequency, supported geography, source |
 | GET | `/api/v1/overview?country=FRA` | cards and metadata from last known snapshot |
 | GET | `/api/v1/series/{indicator_id}?countries=FRA,DEU&start=2000&end=2024&transform=level` | normalized data |
-| POST | `/api/v1/analytics/compare` | aligned comparison, summary, correlation with caveats |
-| POST | `/api/v1/analytics/transform` | explicit server-side transformation |
 | POST | `/api/v1/ask` | nonstreaming AI Q&A and sourced visualization spec |
 | GET | `/api/v1/runtime/capabilities` | Groq configured?, snapshot version, available providers; no secrets |
 
