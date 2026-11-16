@@ -1,6 +1,6 @@
 # 13 — World Bank and ECB API feasibility
 
-Checked **5 November 2026** through bounded, credential-free HTTPS requests. Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
+Checked **5 November 2026** through bounded, credential-free HTTPS requests. Monthly, quarterly and daily sources for FRA, DEU, USA and GBR are covered in [doc 14](14-GRANULAR-DATA-SOURCES.md). Both APIs are technically usable. This report validates selected access and mappings, not production adapters, verified snapshot bundles, exhaustive coverage or service-level guarantees.
 
 ## Decision
 

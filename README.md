@@ -63,16 +63,18 @@ docker run --rm -p 10000:10000 --env-file .env macrolens
 
 Root `render.yaml` is a Render Blueprint with two free services from this repository. Both use `/health/ready` and deploy only after CI passes (`checksPass`).
 
-| Service | Branch | Model (`AGENT_MODEL`) | Address, if the name is free |
+| Service | Branch | Model (`AGENT_MODEL`) | Address |
 | --- | --- | --- | --- |
-| `macrolens` (production) | `main` | `anthropic/claude-sonnet-5.5` | `macrolens.onrender.com` |
-| `dev-macrolens` (development) | `dev` | `nvidia/nemotron-3-ultra-550b-a55b` | `dev-macrolens.onrender.com` |
+| `macrolens` (production) | `main` | `anthropic/claude-sonnet-5.5` | <https://macrolens-9kaf.onrender.com> |
+| `dev-macrolens` (development) | `dev` | `nvidia/nemotron-3-ultra-550b-a55b` | <https://dev-macrolens.onrender.com> |
 
-To deploy, open Render and choose **New → Blueprint**. Connect this repository and enter `OPENROUTER_API_KEY` for each service when prompted.
+Merge work into `dev` first and check it on the dev service, then merge `dev` into `main` to release to production. Each merge redeploys its service once CI passes; a failed check leaves the previous version running. The Blueprint reads `render.yaml` from `main`, so service configuration changes apply only after they reach `main`. `OPENROUTER_API_KEY` is set in Render, not in the repository.
+
+To recreate the services, open Render and choose **New → Blueprint**. Connect this repository and enter `OPENROUTER_API_KEY` for each service when prompted. Render appends a suffix when a service name is already taken, so record the address it assigns.
 
 Free services share 750 instance hours a month and sleep after 15 idle minutes, so the first request after a sleep takes about a minute. Wake the production service before a demo.
 
-CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live Groq availability. Verify readiness and the complete public journey after deployment.
+CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live model availability. Verify readiness and the complete public journey after deployment.
 
 ## Project and planning
 

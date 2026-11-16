@@ -241,7 +241,7 @@ def create_app(service=None):
 
         async def card(indicator):
             result = await selected(Selection(indicator_id=indicator["id"], countries=[country]), refresh)
-            observations = [row for row in result["observations"] if row["value"] is not None]
+            observations = [row for row in result["observations"] if row["value"] is not None and not row.get("quality_flag")]
             latest = observations[-1] if observations else None
             previous = observations[-2] if len(observations) > 1 else None
             change = None

@@ -116,7 +116,7 @@ async def test_annual_interior_gaps_are_null_and_changes_keep_adjacent_lookbacks
         changed = await service.series("population", ["FRA"], "2021", "2022", "pct_change")
     assert level["observations"] == [
         {"country": "FRA", "period": "2019", "value": 100, "status": "E"},
-        {"country": "FRA", "period": "2020", "value": None, "status": "missing"},
+        {"country": "FRA", "period": "2020", "value": None, "status": "missing", "missing_reason": "interior_gap"},
         {"country": "FRA", "period": "2021", "value": 110, "status": "A"},
         {"country": "FRA", "period": "2022", "value": 121, "status": "A"},
         {"country": "DEU", "period": "2020", "value": 80, "status": "A"},
@@ -146,7 +146,7 @@ async def test_monthly_interior_gap_crosses_year_boundary_without_extending_sour
         )
     assert result["observations"] == [
         {"country": "FRA", "period": "2025-11", "value": 1.1, "status": "A"},
-        {"country": "FRA", "period": "2025-12", "value": None, "status": "missing"},
+        {"country": "FRA", "period": "2025-12", "value": None, "status": "missing", "missing_reason": "interior_gap"},
         {"country": "FRA", "period": "2026-01", "value": 1.2, "status": "E"},
         {"country": "DEU", "period": "2026-01", "value": 2.0, "status": "E"},
     ]
@@ -233,3 +233,23 @@ def test_snapshot_manifest_hashes_and_observation_horizons():
             data = (directory / response["file"]).read_bytes()
             assert hashlib.sha256(data).hexdigest() == response["sha256"]
             assert response["query"].startswith("https://")
+
+
+def test_every_missing_row_says_why_without_filling():
+    from packages.data.service import _fill_interior_gaps
+
+    rows = [
+        {"country": "FRA", "period": "2018", "value": None, "status": ""},
+        {"country": "FRA", "period": "2019", "value": 1.0, "status": "A"},
+        {"country": "FRA", "period": "2021", "value": 2.0, "status": "A"},
+        {"country": "FRA", "period": "2022", "value": None, "status": ""},
+        {"country": "DEU", "period": "2020", "value": None, "status": ""},
+    ]
+    result = {(r["country"], r["period"]): r for r in _fill_interior_gaps(rows, "A")}
+    assert [r["value"] for r in result.values()].count(None) == 4  # nothing is filled
+    assert result[("FRA", "2018")]["missing_reason"] == "before_first_observation"
+    assert result[("FRA", "2020")]["missing_reason"] == "interior_gap"
+    assert result[("FRA", "2020")]["status"] == "missing"
+    assert result[("FRA", "2022")]["missing_reason"] == "after_latest_observation"
+    assert result[("DEU", "2020")]["missing_reason"] == "no_data_in_range"
+    assert "missing_reason" not in result[("FRA", "2019")]

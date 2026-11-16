@@ -27,11 +27,44 @@ export interface Selection {
   transform: string;
   base_period?: string;
 }
+export type MissingReason =
+  | "before_first_observation"
+  | "after_latest_observation"
+  | "interior_gap"
+  | "no_observation_day"
+  | "no_data_in_range"
+  | "provider_unavailable";
 export interface Observation {
   country: string;
   period: string;
   value: number | null;
   status?: string;
+  missing_reason?: MissingReason;
+  quality_flag?: QualityFlag;
+  quality_note?: string;
+}
+export type QualityFlag = "provider_placeholder" | "carried_forward" | "model_backfill";
+const qualityFlagLabels: Record<QualityFlag, string> = {
+  provider_placeholder: "Flagged: provider placeholder, not a measurement",
+  carried_forward: "Flagged: copied from the previous year",
+  model_backfill: "Flagged: model backfill, not observed",
+};
+/** Status cell text: why a value is missing, why it is flagged, or its provider status. */
+export function statusLabel(row: Observation): string {
+  if (row.value === null) return missingLabel(row);
+  if (row.quality_flag) return qualityFlagLabels[row.quality_flag] ?? "Flagged value";
+  return row.status || "Observed";
+}
+const missingReasonLabels: Record<MissingReason, string> = {
+  before_first_observation: "Missing: before the series starts",
+  after_latest_observation: "Missing: after the latest published value",
+  interior_gap: "Missing: gap in the source series",
+  no_observation_day: "No observation on this day",
+  no_data_in_range: "Missing: no data in this range",
+  provider_unavailable: "Missing: source unavailable",
+};
+export function missingLabel(row: Observation): string {
+  return row.missing_reason ? missingReasonLabels[row.missing_reason] : "Missing observation";
 }
 export interface Lineage {
   country: string;
