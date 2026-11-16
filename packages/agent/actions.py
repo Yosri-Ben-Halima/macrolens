@@ -162,6 +162,10 @@ def plan(args: ChangeView, catalog, app_state, message):
 _ALIASES = [
     ("hicp_annual_rate", r"(?:monthly\s+)?(?:hicp|harmoni[sz]ed(?:\s+consumer\s+prices?)?)(?:\s+(?:annual\s+)?inflation(?:\s+rate)?)?|monthly inflation"),
     # Monthly OECD series come before their annual namesakes, and retail before "trade", so the specific name wins.
+    ("gdp_growth_qoq", r"(?:quarter[-\s]on[-\s]quarter|q/?o/?q|from\s+the\s+previous\s+quarter)(?:\s+(?:gdp|growth))*"),
+    ("gdp_growth_quarterly", r"quarterly\s+(?:gdp\s+growth|gdp|growth)|gdp\s+growth\s+(?:by\s+quarter|quarterly)"),
+    ("exports_pct_gdp_quarterly", r"quarterly\s+exports?"),
+    ("house_prices", r"house\s+prices?|home\s+prices?|property\s+prices?|housing\s+(?:market|prices?)"),
     ("cpi_monthly", r"monthly\s+(?:cpi|consumer\s+prices?)(?:\s+inflation)?"),
     ("unemployment_monthly", r"monthly\s+unemploy\w*(?:\s+rate)?|unemploy\w*(?:\s+rate)?\s+(?:by\s+month|monthly)"),
     ("consumer_confidence", r"consumer\s+(?:confidence|sentiment)|household\s+(?:confidence|sentiment)"),

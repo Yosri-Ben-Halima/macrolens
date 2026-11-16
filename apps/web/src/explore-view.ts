@@ -19,7 +19,8 @@ export interface ExploreView {
 
 /** The view Explore opens with for a selection: its variable first, plus one other variable for context. */
 export function viewFromSelection(catalog: Catalog, selection: Selection, chartType: ChartType = "line"): ExploreView {
-  const second = catalog.indicators.find(item => item.id !== selection.indicator_id)?.id;
+  const selected = catalog.indicators.find(item => item.id === selection.indicator_id);
+  const second = familyHeads(catalog).find(item => item.id !== selection.indicator_id && familyOf(item) !== (selected && familyOf(selected)))?.id;
   const variables = [...new Set([selection.indicator_id, second].filter((id): id is string => !!id))];
   const start = selection.start_period ? Number(selection.start_period.slice(0, 4)) : null;
   const end = selection.end_period ? Number(selection.end_period.slice(0, 4)) : null;
@@ -60,17 +61,68 @@ export function chartTypeOf(view: ExploreView, id: string): ChartType {
   return view.chartTypes[id] ?? "line";
 }
 
+/** First (or last) period of a year at a frequency: 2024, 2024-Q1 / 2024-Q4, 2024-01 / 2024-12. */
+export function yearBound(year: number, frequency: string, end = false): string {
+  if (frequency === "M") return `${year}-${end ? "12" : "01"}`;
+  if (frequency === "Q") return `${year}-Q${end ? 4 : 1}`;
+  return String(year);
+}
+
+const frequencyOrder: Record<string, number> = { A: 0, Q: 1, M: 2 };
+const familyOf = (indicator: Indicator) => indicator.family ?? indicator.id;
+
+/** One entry per concept for the Variables picker: the variant that names its family (the annual one). */
+export function familyHeads(catalog: Catalog): Indicator[] {
+  return catalog.indicators.filter(item => familyOf(item) === item.id);
+}
+
+/** Every frequency of the concept a variable belongs to, coarsest first. */
+export function variantsOf(catalog: Catalog, id: string): Indicator[] {
+  const indicator = catalog.indicators.find(item => item.id === id);
+  if (!indicator) return [];
+  return catalog.indicators
+    .filter(item => familyOf(item) === familyOf(indicator))
+    .sort((a, b) => (frequencyOrder[a.frequency] ?? 9) - (frequencyOrder[b.frequency] ?? 9));
+}
+
+/** The picker shows families; a shown variable keeps its current frequency when the family stays selected. */
+export function pickerValue(catalog: Catalog, variables: string[]): string[] {
+  return [...new Set(variables.map(id => {
+    const indicator = catalog.indicators.find(item => item.id === id);
+    return indicator ? familyOf(indicator) : id;
+  }))];
+}
+
+export function variablesFromPicker(catalog: Catalog, variables: string[], families: string[]): string[] {
+  return families.map(family => variables.find(id => {
+    const indicator = catalog.indicators.find(item => item.id === id);
+    return indicator && familyOf(indicator) === family;
+  }) ?? family);
+}
+
+/** Swap a plot to another frequency of the same concept, in place. Its transform resets: transforms differ by series. */
+export function switchVariant(view: ExploreView, from: string, to: string): ExploreView {
+  if (from === to || view.variables.includes(to)) return view;
+  const variables = view.variables.map(id => (id === from ? to : id));
+  const transforms = { ...view.transforms };
+  delete transforms[from];
+  const chartTypes = { ...view.chartTypes };
+  if (chartTypes[from]) chartTypes[to] = chartTypes[from];
+  const expanded = view.expanded ? { ...view.expanded, [to]: !!view.expanded[from] } : view.expanded;
+  return { ...view, variables, transforms, chartTypes, expanded, focus: view.focus === from ? to : view.focus };
+}
+
 /** One plot's data request: its variable, the covered countries, the years and its transform. */
 export function plotSelection(indicator: Indicator, countries: string[], years: [number, number], transform = "level", base?: string): Selection {
   const covered = countries.filter(code => indicator.countries.includes(code));
-  const start_period = indicator.frequency === "M" ? `${years[0]}-01` : String(years[0]);
+  const start_period = yearBound(years[0], indicator.frequency);
   // Default index base: the first period inside the range where every selected country has started reporting.
   const defaultBase = [start_period, ...covered.flatMap(code => indicator.availability?.[code]?.start ?? [])].sort().at(-1);
   return {
     indicator_id: indicator.id,
     countries: covered,
     start_period,
-    end_period: indicator.frequency === "M" ? `${years[1]}-12` : String(years[1]),
+    end_period: yearBound(years[1], indicator.frequency, true),
     transform,
     base_period: transform === "index_100" ? base ?? defaultBase : undefined,
   };

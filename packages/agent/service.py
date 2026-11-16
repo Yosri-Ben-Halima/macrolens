@@ -32,6 +32,8 @@ from packages.agent.narrative import render as render_section
 from packages.agent.narrative import schema as narrative_schema
 from packages.agent.publications import search_publications
 from packages.data.catalog import ALL_COUNTRIES
+from packages.data.periods import ANY_PERIOD, conform, year_bound
+from packages.data.periods import matches as period_matches
 
 # Some models (Claude, for example) call one tool per round; the round limit leaves room for every allowed call
 # up to the call cap, plus the answer. MAX_CALLS and the time budget still bound the work.
@@ -68,7 +70,7 @@ def provider():
     model = os.getenv("AGENT_MODEL") or (os.getenv("GROQ_MODEL") if name == "groq" else None) or default_model
     return name, endpoint, key_env, model
 _PROMPTS = Path(__file__).with_name("prompts")
-_PERIOD = re.compile(r"^\d{4}(-(?:0[1-9]|1[0-2]))?$")
+_PERIOD = ANY_PERIOD
 
 
 class _Arguments(BaseModel):
@@ -149,7 +151,7 @@ def _find_indicators(indicators, query):
     def score(item):
         # Name matches outweigh matches in the longer definition text.
         name = " ".join((item["id"].replace("_", " "), item["label"])).casefold()
-        frequency = "monthly month" if item.get("frequency") == "M" else "annual yearly year"
+        frequency = {"M": "monthly month", "Q": "quarterly quarter"}.get(item.get("frequency"), "annual yearly year")
         detail = " ".join((item.get("definition", ""), frequency)).casefold()
         return sum(2 * (word in name) + (word in detail) for word in words)
 
@@ -170,8 +172,8 @@ def _validate_selection(args, catalog):
     if args.transform not in indicator["allowed_transforms"]:
         raise ValueError("This transform is not supported for the indicator.")
     for period in (args.start_period, args.end_period, args.base_period):
-        if period and (not _PERIOD.fullmatch(period) or (len(period) == 7) != (indicator["frequency"] == "M") or int(period[:4]) < 1):
-            raise ValueError("Periods must match source frequency: YYYY for annual, YYYY-MM for monthly.")
+        if period and not period_matches(period, indicator["frequency"]):
+            raise ValueError("Periods must match source frequency: YYYY for annual, YYYY-Qn for quarterly, YYYY-MM for monthly.")
     if args.start_period and args.end_period and args.start_period > args.end_period:
         raise ValueError("Start period must precede end period.")
     if args.transform == "index_100" and not args.base_period:
@@ -275,11 +277,11 @@ class _Run:
         if self.followup_year:
             frequency = next(item["frequency"] for item in self.catalog["indicators"] if item["id"] == self.context["indicator_id"])
             self.context = {**self.context,
-                            "start_period": self.followup_year + ("-01" if frequency == "M" else ""),
-                            "end_period": self.followup_year + ("-12" if frequency == "M" else "")}
+                            "start_period": year_bound(self.followup_year, frequency),
+                            "end_period": year_bound(self.followup_year, frequency, end=True)}
         if self.since_year:
             frequency = next(item["frequency"] for item in self.catalog["indicators"] if item["id"] == self.context["indicator_id"])
-            self.context = {**self.context, "start_period": self.since_year + ("-01" if frequency == "M" else "")}
+            self.context = {**self.context, "start_period": year_bound(self.since_year, frequency)}
             if self.context.get("end_period") and self.context["end_period"] < self.context["start_period"]:
                 self.context["end_period"] = None
         self.message = message
@@ -356,13 +358,14 @@ class _Run:
             if supplied.get("base_period") is not None:
                 raise ValueError("A base period is only valid for index 100.")
             inherited["base_period"] = None
-        for field, suffix in (("start_period", "-01"), ("end_period", "-12")):
+        for field in ("start_period", "end_period"):
             period = inherited.get(field)
-            if period:
-                inherited[field] = period[:4] + suffix if indicator["frequency"] == "M" and len(period) == 4 else period[:4] if indicator["frequency"] == "A" and field not in supplied else period
+            # Inherited periods follow this indicator's frequency; a supplied bare year is widened to it.
+            if period and (field not in supplied or len(period) == 4):
+                inherited[field] = conform(period, indicator["frequency"], end=field == "end_period")
         selection = Selection.model_validate(inherited)
         _validate_selection(selection, self.catalog)
-        if self.since_year and selection.start_period != self.since_year + ("-01" if indicator["frequency"] == "M" else ""):
+        if self.since_year and selection.start_period != year_bound(self.since_year, indicator["frequency"]):
             raise ValueError("Preserve the start year explicitly requested with 'since'.")
         if self.followup_year and selection.model_dump() != defaults:
             raise ValueError("The follow-up changes only the year; preserve its resolved country, indicator and transform.")
@@ -377,10 +380,10 @@ class _Run:
         if len(years) == 2 and years[0] <= years[1] and (not selection.start_period or not selection.end_period or selection.start_period[:4] != years[0] or selection.end_period[:4] != years[1]):
             raise ValueError(f"The question explicitly requests {years[0]}–{years[1]}; set start_period and end_period accordingly.")
         if not years and re.search(r"interpret|this chart|current (?:selection|chart)", self.message, re.I):
-            for field, suffix in (("start_period", "-01"), ("end_period", "-12")):
+            for field in ("start_period", "end_period"):
                 expected = defaults.get(field)
                 if expected:
-                    expected = expected[:4] + suffix if indicator["frequency"] == "M" and len(expected) == 4 else expected[:4] if indicator["frequency"] == "A" else expected
+                    expected = conform(expected, indicator["frequency"], end=field == "end_period")
                 if field in supplied and getattr(selection, field) != expected:
                     raise ValueError("Preserve the resolved analysis interval unless the question changes it.")
         if args.chart_type and not re.search(r"chart|plot|graph|\bbars?\b", self.message, re.I):
@@ -969,12 +972,12 @@ async def _economy_checklist(run, messages):
             continue
         context_args = _selection(run.context).model_dump()
         context_args.update(indicator_id=indicator_id, transform="level", base_period=None)
-        # The UI selection may be monthly (HICP); align its range to this indicator's frequency.
+        # The UI selection may be monthly or quarterly; align its range to this indicator's frequency.
         frequency = next(item["frequency"] for item in run.catalog["indicators"] if item["id"] == indicator_id)
-        for field, month in (("start_period", "-01"), ("end_period", "-12")):
+        for field in ("start_period", "end_period"):
             period = context_args.get(field)
             if period:
-                context_args[field] = period[:4] if frequency == "A" else period if len(period) == 7 else period + month
+                context_args[field] = conform(period, frequency, end=field == "end_period")
         years = re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", run.message)
         if len(years) == 2:
             context_args.update(start_period=years[0], end_period=years[1])

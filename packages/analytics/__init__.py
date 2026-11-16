@@ -4,6 +4,8 @@ from collections import defaultdict
 from math import isfinite
 from statistics import mean, stdev
 
+from packages.data.periods import previous
+
 
 def _finite(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
@@ -15,14 +17,7 @@ def _usable(row):
 
 
 def _previous(period, frequency, annual):
-    if frequency == "A":
-        return str(int(period) - 1)
-    if frequency != "M":
-        raise ValueError("Only annual and monthly observations are supported.")
-    year, month = map(int, period.split("-"))
-    if annual:
-        return f"{year - 1:04d}-{month:02d}"
-    return f"{year - (month == 1):04d}-{12 if month == 1 else month - 1:02d}"
+    return previous(period, frequency, same_period_last_year=annual)
 
 
 def transform_observations(observations, transform, frequency="A", base_period=None, allowed_transforms=None):

@@ -29,15 +29,18 @@ def _wb(identifier, label, definition, category, unit, code, level=False):
     }
 
 
-def _oecd(identifier, label, definition, category, unit, flow, key, unit_measure, countries, level=False):
-    """One OECD SDMX monthly series per country; ``key`` starts with the REF_AREA slot ``{country}``."""
+def _oecd(
+    identifier, label, definition, category, unit, flow, key, unit_measure, countries,
+    level=False, frequency="M", family=None,
+):
+    """One OECD SDMX series per country; ``{country}`` in ``key`` is the REF_AREA slot."""
     return {
         "id": identifier,
         "label": label,
         "definition": definition,
         "category": category,
         "unit": unit,
-        "frequency": "M",
+        "frequency": frequency,
         "source": "oecd",
         "source_code": f"{flow}/{key}",
         "oecd_flow": flow,
@@ -47,6 +50,7 @@ def _oecd(identifier, label, definition, category, unit, flow, key, unit_measure
         "countries": countries.split(),
         "allowed_transforms": LEVEL_TRANSFORMS if level else ["level"],
         "kind": "level" if level else "rate",
+        "family": family or identifier,
     }
 
 
@@ -126,6 +130,7 @@ INDICATORS = [
         "PT_LF_SUB",
         "AUS AUT BEL BGR CAN CHL COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IRL ISL ISR ITA JPN KOR "
         "LTU LUX LVA MEX NLD NOR POL PRT ROU SVK SVN SWE TUR USA",
+        family="unemployment",
     ),
     _oecd(
         "cpi_monthly",
@@ -140,6 +145,7 @@ INDICATORS = [
         "PA",
         "ARG AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND "
         "IRL ISL ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR POL PRT RUS SAU SVK SVN SWE TUR USA ZAF",
+        family="inflation_cpi",
     ),
     _oecd(
         "yield_10y",
@@ -205,7 +211,77 @@ INDICATORS = [
         "AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND IRL "
         "ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT ROU RUS SVK SVN SWE TUR USA ZAF",
     ),
+    _oecd(
+        "gdp_growth_quarterly",
+        "GDP growth, quarterly",
+        "Real GDP growth from the same quarter a year earlier, seasonally adjusted, OECD quarterly national "
+        "accounts. The quarterly view of annual GDP growth.",
+        "Growth",
+        "percent change from same quarter previous year",
+        "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1",
+        "Q.Y.{country}.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.T0102",
+        "PC",
+        "ARG AUS AUT BEL BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HUN IDN IND IRL ISL "
+        "ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT RUS SAU SVK SVN SWE TUR USA ZAF",
+        frequency="Q",
+        family="gdp_growth",
+    ),
+    _oecd(
+        "gdp_growth_qoq",
+        "GDP growth, quarter on quarter",
+        "Real GDP growth from the previous quarter, seasonally adjusted and not annualised, OECD quarterly "
+        "national accounts.",
+        "Growth",
+        "percent change from previous quarter",
+        "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1",
+        "Q.Y.{country}.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102",
+        "PC",
+        "ARG AUS AUT BEL BRA CAN CHE CHL CHN COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HUN IDN IND IRL ISL "
+        "ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT RUS SAU SVK SVN SWE TUR USA ZAF",
+        frequency="Q",
+    ),
+    {
+        **_oecd(
+            "exports_pct_gdp_quarterly",
+            "Exports of goods and services, quarterly",
+            "Exports of goods and services as a share of GDP, both at current prices in national currency and "
+            "seasonally adjusted. MacroLens divides the two OECD quarterly national-accounts series; OECD does "
+            "not publish the ratio itself.",
+            "Trade",
+            "percent of GDP",
+            "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,1.1",
+            "Q.Y.{country}.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102",
+            "XDC",
+            "ARG AUS AUT BEL BGR BRA CAN CHE CHL COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND IRL "
+            "ISL ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT ROU RUS SVK SVN SWE TUR USA ZAF",
+            frequency="Q",
+            family="exports_pct_gdp",
+        ),
+        "oecd_ratio": {
+            "numerator": {"oecd_key": "Q.Y.{country}.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102", "oecd_unit_measure": "XDC"},
+            "denominator": {"oecd_key": "Q.Y.{country}.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0102", "oecd_unit_measure": "XDC"},
+        },
+    },
+    _oecd(
+        "house_prices",
+        "House prices",
+        "Nominal residential property price index, seasonally adjusted, 2015 = 100, OECD analytical house price "
+        "database.",
+        "Housing",
+        "index, 2015 = 100",
+        "OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0",
+        "{country}.Q.HPI.IX",
+        "IX",
+        "AUS AUT BEL BGR BRA CAN CHE CHL CHN COL CZE DEU DNK ESP EST FIN FRA GBR GRC HRV HUN IDN IND IRL ISL "
+        "ISR ITA JPN KOR LTU LUX LVA MEX NLD NOR NZL POL PRT ROU RUS SAU SVK SVN SWE TUR USA ZAF",
+        level=True,
+        frequency="Q",
+    ),
 ]
+
+for _indicator in INDICATORS:
+    # Variants of one concept at different frequencies share a family; the annual one names it.
+    _indicator.setdefault("family", _indicator["id"])
 
 
 @cache

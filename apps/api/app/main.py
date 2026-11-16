@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(ROOT / ".env")
 load_dotenv(ROOT / "macrolens-engineering" / ".env")
 logger = logging.getLogger("macrolens")
-PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]))?$")
+PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]))?$")
 
 
 class Selection(BaseModel):
@@ -51,7 +51,11 @@ class Selection(BaseModel):
             if period is not None and not PERIOD.fullmatch(period):
                 raise ValueError("Periods must be YYYY or YYYY-MM")
         if self.start_period and self.end_period:
-            if len(self.start_period) != len(self.end_period) or self.start_period > self.end_period:
+            if (
+                len(self.start_period) != len(self.end_period)
+                or ("Q" in self.start_period) != ("Q" in self.end_period)
+                or self.start_period > self.end_period
+            ):
                 raise ValueError("Choose an ascending period range with one frequency")
         if self.transform == "index_100" and not self.base_period:
             raise ValueError("Choose an observed base period for index_100")

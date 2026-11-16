@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Modal from "./Modal";
 import type { Evidence, Lineage, Series } from "./types";
-import { safeUrl, sourceName, transformLabels, unitFor } from "./types";
+import { frequencyLabel, safeUrl, sourceName, transformLabels, unitFor } from "./types";
 
 
 function delivery(lines: Lineage[]) {
@@ -64,7 +64,7 @@ export default function SourceInspector({
             <dt>Unit</dt>
             <dd>{unitFor(data)}</dd>
             <dt>Frequency</dt>
-            <dd>{data.indicator.frequency === "M" ? "Monthly" : "Annual"}</dd>
+            <dd>{frequencyLabel(data.indicator.frequency)}</dd>
             <dt>Transformation</dt>
             <dd>{transformLabels[data.transform] ?? data.transform}</dd>
             <dt>Countries</dt>
