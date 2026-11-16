@@ -4,6 +4,7 @@ import type {
   WhitespaceData,
 } from "lightweight-charts";
 import type { Series } from "./types";
+import { sourceName } from "./types";
 
 export function periodToTime(period: string): UTCTimestamp {
   const match = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(period);
@@ -59,4 +60,26 @@ export function prepareChartData(series: Series) {
     return { country, data, segments };
   });
   return { timeline, countries };
+}
+
+/**
+ * One line per country for an exported PNG: the colour its series is drawn in (the same order as the
+ * on-screen legend), its name, and its provenance. Without the colour a multi-country image cannot be read.
+ */
+export function exportSourceLines(series: Series, countryLabel: (code: string) => string, colors: readonly string[]) {
+  return series.lineage.map((line) => {
+    const index = series.countries.indexOf(line.country);
+    return {
+      color: colors[(index < 0 ? 0 : index) % colors.length],
+      text: `${countryLabel(line.country)} · ${sourceName(line.source)} · ${line.source_code} · ${line.data_mode}${line.is_fallback ? " fallback" : ""} · retrieved ${line.retrieved_at.slice(0, 10)}`,
+    };
+  });
+}
+
+/**
+ * Provider warnings worth showing in the interface. The standard note that missing observations stay gaps is
+ * dropped: the chart already shows gaps as breaks, and Ask still receives the full warning list from the API.
+ */
+export function displayWarnings(warnings: string[]): string[] {
+  return warnings.filter((warning) => !warning.startsWith("Missing observations remain gaps"));
 }

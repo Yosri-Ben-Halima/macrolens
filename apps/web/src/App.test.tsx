@@ -113,9 +113,10 @@ describe("merged exploration workspace", () => {
     await waitFor(() => expect(within(plot).getByText(/Data notes/)).toBeInTheDocument());
     await user.click(within(plot).getByText(/Data notes/));
     expect(within(plot).getByText("Some observations are estimates.")).toBeInTheDocument();
-    await user.click(within(plot).getByText(/Compare countries/));
-    await waitFor(() => expect(within(plot).getByText(/France minus Germany/)).toHaveTextContent("10 pp"));
-    expect(within(plot).getByText(/France: 100/)).toHaveTextContent("Germany: 90");
+    await user.click(within(plot).getByRole("button", { name: "Data & comparison" }));
+    const dialog = screen.getByRole("dialog", { name: "GDP growth · data & comparison" });
+    await waitFor(() => expect(within(dialog).getByText(/France minus Germany/)).toHaveTextContent("10 pp"));
+    expect(within(dialog).getByText(/France: 100/)).toHaveTextContent("Germany: 90");
   });
   it("shows two separate variable plots and no separate Compare tab", async () => {
     render(<App />);
@@ -143,27 +144,39 @@ describe("merged exploration workspace", () => {
     fireEvent.change(screen.getByRole("slider", { name: "Maximum year" }), { target: { value: "2023" } });
     await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "population" && context.start_period === "2020" && context.end_period === "2023" && context.countries.includes("DEU"))).toBe(true));
     const population = screen.getByRole("region", { name: "Population plot" });
+    // A variable published in one form only offers no transformation choice.
+    expect(within(screen.getByRole("region", { name: "GDP growth plot" })).queryByLabelText("GDP growth transformation")).not.toBeInTheDocument();
     await user.selectOptions(within(population).getByLabelText("Population transformation"), "index_100");
     await user.type(screen.getByLabelText("Ask about your selection"), "Explain population");
     await user.click(screen.getByRole("button", { name: "Send question" }));
     expect(vi.mocked(api.ask).mock.calls[0][1]).toMatchObject({ indicator_id: "population", countries: ["FRA", "DEU"], start_period: "2020", end_period: "2023", transform: "index_100" });
   });
-  it("opens source inspection and country comparison inside the relevant variable plot", async () => {
+  it("opens source inspection and country comparison from the variable plot's header", async () => {
     const user = userEvent.setup(); render(<App />);
     const plot = await screen.findByRole("region", { name: "Population plot" });
-    await waitFor(() => expect(within(plot).getByRole("button", { name: "Sources & calculations" })).toBeInTheDocument());
-    await user.click(within(plot).getByText(/Compare countries/));
+    await waitFor(() => expect(within(plot).getByRole("button", { name: "Sources & calculations" })).toBeEnabled());
+    expect(within(plot).queryByText(/View underlying data|Compare countries/)).not.toBeInTheDocument();
+    expect(within(plot).getByRole("link", { name: "Export Population chart data as CSV" })).toHaveAttribute("href", expect.stringContaining("/api/v1/series/population/export.csv?"));
+    await user.click(within(plot).getByRole("button", { name: "Data & comparison" }));
     await waitFor(() => expect(api.compare).toHaveBeenCalled());
+    await user.click(screen.getByRole("button", { name: "Close data and comparison" }));
+    expect(screen.queryByRole("dialog", { name: /data & comparison/ })).not.toBeInTheDocument();
     await user.click(within(plot).getByRole("button", { name: "Sources & calculations" }));
     expect(screen.getByRole("dialog", { name: "Sources & calculations" })).toBeInTheDocument();
-    expect(screen.getByText("WB.TEST")).toBeInTheDocument();
+    const sources = screen.getByRole("dialog", { name: "Sources & calculations" });
+    expect(within(sources).getByRole("heading", { name: /WB\.TEST/ })).toBeInTheDocument();
+    expect(within(sources).getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(within(sources).queryByText(/Inspect complete evidence/)).not.toBeInTheDocument();
+    expect(within(sources).queryByRole("table")).not.toBeInTheDocument();
   });
   it("retains source gaps in each variable's underlying table", async () => {
     const user = userEvent.setup(); render(<App />);
     const plot = await screen.findByRole("region", { name: "GDP growth plot" });
-    await waitFor(() => expect(within(plot).getByText(/View underlying data/)).toBeInTheDocument());
-    await user.click(within(plot).getByText(/View underlying data/));
-    expect(within(plot).getByText("Missing observation")).toBeInTheDocument();
+    await waitFor(() => expect(within(plot).getByRole("button", { name: "Data & comparison" })).toBeEnabled());
+    await user.click(within(plot).getByRole("button", { name: "Data & comparison" }));
+    const dialog = screen.getByRole("dialog", { name: "GDP growth · data & comparison" });
+    expect(within(dialog).getByRole("table", { name: "GDP growth · source observations" })).toBeInTheDocument();
+    expect(within(dialog).getByText("Missing observation")).toBeInTheDocument();
   });
   it("previews only chart-referenced evidence and adds generated variables to Explore", async () => {
     const user = userEvent.setup();

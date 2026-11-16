@@ -31,3 +31,5 @@
 .explore-range-sliders input:focus-visible::-moz-range-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
 .explore-range-sliders .explore-range-min.on-top { z-index: 2; }
 .explore-range-bounds { display: flex; justify-content: space-between; font-size: 11px; color: #53647c; font-variant-numeric: tabular-nums; }
+.explore-select-all { font-weight: 600; border-bottom: 1px solid #e0e6ee; border-radius: 4px 4px 0 0; margin-bottom: 2px; }
+:root[data-theme="dark"] .explore-select-all { border-bottom-color: #2a4258; }
