@@ -36,6 +36,8 @@ def _number(value):
 def _value(value, unit):
     if unit.startswith("percent") and unit != "percentage points":
         return f"{_number(value)}%"
+    if unit.startswith("index,"):
+        return f"{_number(value)} ({unit})"
     if unit == "persons":
         for scale, name in ((1e9, "billion"), (1e6, "million")):
             if abs(value) >= scale:

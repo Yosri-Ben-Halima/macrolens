@@ -6,6 +6,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 from apps.api.app.main import create_app
+from packages.data.catalog import INDICATORS
 
 
 def client():
@@ -18,7 +19,7 @@ def test_snapshot_dashboard_is_ready_without_upstream_or_ai(monkeypatch):
         assert api.get("/health/live").status_code == 200
         assert api.get("/health/ready").status_code == 200
         catalog = api.get("/api/v1/catalog").json()
-        assert len(catalog["indicators"]) == 7
+        assert len(catalog["indicators"]) == len(INDICATORS) == 14
         response = api.get("/api/v1/overview?country=FRA")
         assert response.status_code == 200
         overview = response.json()
@@ -87,7 +88,7 @@ def test_fixture_ask_is_labelled_and_preserves_selection(monkeypatch):
 def test_api_unknown_routes_are_not_spa_and_ready_ignores_groq():
     with client() as api:
         assert api.get("/api/v1/does-not-exist").status_code == 404
-        assert api.get("/api/v1/runtime/capabilities").json()["providers"] == ["world_bank", "ecb"]
+        assert api.get("/api/v1/runtime/capabilities").json()["providers"] == ["world_bank", "ecb", "oecd"]
 
 
 def test_whitespace_only_questions_and_oversized_bodies_are_rejected():

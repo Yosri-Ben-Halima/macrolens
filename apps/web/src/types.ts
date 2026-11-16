@@ -249,3 +249,5 @@ export type NextStep =
   | { kind: "question"; label: string }
   | { kind: "view"; label: string; action: import("./agent-actions").AppAction; changes: { label: string; after: string }[] }
   | { kind: "sources"; label: string; evidence_id: string };
+const sourceNames: Record<string, string> = { world_bank: "World Bank", ecb: "ECB", oecd: "OECD" };
+export const sourceName = (source: string) => sourceNames[source] ?? source;

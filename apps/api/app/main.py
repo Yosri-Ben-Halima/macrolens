@@ -309,7 +309,7 @@ def create_app(service=None):
         agent = agent_capabilities()
         mode = agent["agent_mode"]
         return {**agent, "ai_enabled": mode in ("fixture", "live"), "agent_mode": mode,
-                "snapshot_version": data.snapshot_version, "providers": ["world_bank", "ecb"]}
+                "snapshot_version": data.snapshot_version, "providers": ["world_bank", "ecb", "oecd"]}
 
     @app.post("/api/v1/ask")
     async def ask(payload: AskRequest, request: Request):
