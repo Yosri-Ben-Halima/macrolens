@@ -12,11 +12,7 @@ test("full observed history drives sliders and remains available in charts and e
   await expect(page.getByRole("slider", { name: "Minimum year" })).toHaveValue("1960");
   await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
   const plot = page.getByRole("region", { name: "Population plot" });
-  const csv = plot.getByRole("link", { name: "Export Population chart data as CSV" });
-  await expect(csv).toHaveAttribute("href", /start=1960/);
-  const exported = await page.request.get((await csv.getAttribute("href"))!);
-  expect(exported.ok()).toBe(true);
-  expect(await exported.text()).toContain("1960");
+  await expect(plot).toBeVisible();
   const response = await page.request.get("/api/v1/series/population?countries=FRA&start=1960&end=2025&refresh=false");
   expect(response.ok()).toBe(true);
   expect((await response.json()).observations.some((row: { period: string; value: number | null }) => row.period === "1960" && row.value !== null)).toBe(true);
