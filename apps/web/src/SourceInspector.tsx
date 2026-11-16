@@ -26,8 +26,8 @@ function groupSources(lines: Lineage[]) {
 }
 
 /**
- * Sources & calculations: an overview of what is plotted and where it comes from. Values and tables live in the
- * plot's "Data & comparison" view; only Ask evidence keeps its exact inputs, folded, so answers stay auditable.
+ * Sources & calculations: an overview of what is plotted and where it comes from. Values live in the chart;
+ * only Ask evidence keeps its exact inputs, folded, so answers stay auditable.
  */
 export default function SourceInspector({
   series,

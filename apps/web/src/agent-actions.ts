@@ -12,7 +12,6 @@ export interface AppAction {
     chart_types?: Record<string, "line" | "bar">;
     transforms?: Record<string, string>;
     focus?: string;
-    compare_open?: Record<string, boolean>;
   };
   overview_country?: string;
   theme?: "light" | "dark";
@@ -48,7 +47,6 @@ export function applyExplore(view: ExploreView, change: NonNullable<AppAction["e
     range,
     transforms: { ...view.transforms, ...Object.fromEntries(Object.entries(change.transforms ?? {}).map(([id, value]) => [id, { value }])) },
     chartTypes: { ...view.chartTypes, ...(change.chart_types ?? {}) },
-    compareOpen: { ...view.compareOpen, ...(change.compare_open ?? {}) },
     focus,
   };
 }
