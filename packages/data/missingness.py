@@ -1,8 +1,7 @@
 """Classify missing observations in a provider series.
 
 Each expected period in the requested window gets either a value or a
-``MissingReason``. No values are invented here; see ``gap_filling`` for the
-opt-in interpolation policy.
+``MissingReason``. No values are invented here.
 
 Pass the provider's full history up to the requested end when you can. The
 classifier only sees the window it is given, so a null at the end of a short

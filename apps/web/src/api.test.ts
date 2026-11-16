@@ -178,6 +178,16 @@ describe("streamed Ask transport", () => {
       message: "Please wait before trying again. Retry in 17 seconds.",
     });
   });
+  it("reports a proxy's HTML error page as a connection problem", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: async () => { throw new SyntaxError("Unexpected token '<'"); },
+    }));
+    await expect(request("/api/v1/catalog")).rejects.toMatchObject({
+      code: "NETWORK_ERROR", message: "Cannot reach MacroLens. Check the API connection and retry.",
+    });
+  });
   it("delivers app_action events and rejects malformed ones", async () => {
     const change = { action: { page: "explore", explore: { countries: ["FRA", "DEU"] } }, omitted: [], changes: [{ label: "Countries", after: "France, Germany" }] };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(responseFor([

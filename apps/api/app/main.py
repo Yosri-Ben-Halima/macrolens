@@ -19,7 +19,6 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from packages.analytics import compare
 from packages.data.catalog import ALL_COUNTRIES
 from packages.data.service import DataService, DomainError
 
@@ -161,6 +160,14 @@ def create_app(service=None):
     app.state.data = data
     rate_windows = OrderedDict()
     active_asks = set()
+    on_render = bool(os.getenv("RENDER"))
+
+    def client_id(request):
+        # On Render every request arrives from its proxy; Cloudflare in front sets True-Client-IP.
+        # Elsewhere that header is client-controlled, so only the socket address counts.
+        if on_render and request.headers.get("true-client-ip"):
+            return request.headers["true-client-ip"]
+        return request.client.host if request.client else "local"
 
     def failure(request, code, message, status, retryable=False):
         return JSONResponse(status_code=status, content={"error": {
@@ -174,8 +181,7 @@ def create_app(service=None):
         started = time.monotonic()
         if request.url.path.startswith("/api/"):
             category = "ask" if request.url.path in ("/api/v1/ask", "/api/v1/ask/stream") else "data"
-            # Forwarded headers are not trusted for per-process classroom-demo throttling.
-            identity = (request.client.host if request.client else "local", category)
+            identity = (client_id(request), category)
             window = rate_windows.setdefault(identity, deque())
             rate_windows.move_to_end(identity)
             while len(rate_windows) > 1000:
@@ -271,14 +277,6 @@ def create_app(service=None):
                      refresh: bool = False):
         return await selected(query_selection(indicator_id, countries, start, end, transform, base_period), refresh)
 
-    @app.post("/api/v1/analytics/transform")
-    async def transform(selection: Selection):
-        return await selected(selection)
-
-    @app.post("/api/v1/analytics/compare")
-    async def comparison(selection: Selection):
-        return compare(await selected(selection))
-
     @app.get("/api/v1/runtime/capabilities")
     def capabilities():
         from packages.agent.service import capabilities as agent_capabilities
@@ -292,7 +290,7 @@ def create_app(service=None):
     async def ask(payload: AskRequest, request: Request):
         from packages.agent.service import answer
 
-        identity = request.client.host if request.client else "local"
+        identity = client_id(request)
         if identity in active_asks:
             return failure(request, "ASK_IN_PROGRESS", "Wait for your current analysis to finish", 429, True)
         active_asks.add(identity)
@@ -308,7 +306,7 @@ def create_app(service=None):
     async def ask_stream(payload: AskRequest, request: Request):
         from packages.agent.service import stream_answer
 
-        identity = request.client.host if request.client else "local"
+        identity = client_id(request)
         if identity in active_asks:
             return failure(request, "ASK_IN_PROGRESS", "Wait for your current analysis to finish", 429, True)
         active_asks.add(identity)

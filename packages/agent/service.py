@@ -518,8 +518,8 @@ class _Run:
                     data = {"kind": "catalog", "indicators": _find_indicators(self.catalog["indicators"], query)}
                     self.discovery_answer = bool(re.search(r"available|which|source|what.*measure", self.message, re.I))
                 else:
-                    aliases = {"us": "USA", "usa": "USA", "uk": "GBR", "britain": "GBR"}
-                    items = [item for item in self.catalog["countries"] if query and (query in item["label"].casefold() or item["code"].casefold() == query or item["code"] == aliases.get(query))][:10]
+                    alias = app_actions.COUNTRY_ALIASES.get(query)
+                    items = [item for item in self.catalog["countries"] if query and (query in item["label"].casefold() or item["code"].casefold() == query or item["code"] == alias)][:10]
                     data = {"kind": "countries", "countries": items}
                 eid = f"E{len(self.evidence) + 1}"
                 self.evidence.append({"evidence_id": eid, "purpose": "discovery", "data": data})

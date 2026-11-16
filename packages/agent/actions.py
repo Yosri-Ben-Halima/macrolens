@@ -56,7 +56,7 @@ def plan(args: ChangeView, catalog, app_state, message):
     omitted, changes = [], []
     action = {}
     # Models sometimes pass a country's name ("Tunisia") where a code is expected; names and common short forms are accepted.
-    by_name = {label.casefold(): code for code, label in countries.items()} | {word: code for word, code in _COUNTRY_ALIASES.items() if code in countries}
+    by_name = {label.casefold(): code for code, label in countries.items()} | {word: code for word, code in COUNTRY_ALIASES.items() if code in countries}
 
     def code_of(value):
         if value in countries:
@@ -176,7 +176,7 @@ _ALIASES = [
     ("population", r"population|\bpeople\b"),
     ("exports_pct_gdp", r"exports?|\btrade\b"),
 ]
-_COUNTRY_ALIASES = {"us": "USA", "usa": "USA", "u.s.": "USA", "america": "USA", "uk": "GBR", "britain": "GBR", "england": "GBR"}
+COUNTRY_ALIASES = {"us": "USA", "usa": "USA", "u.s.": "USA", "america": "USA", "uk": "GBR", "britain": "GBR", "england": "GBR"}
 
 
 def parse(message, catalog, app_state=None):
@@ -199,7 +199,7 @@ def parse(message, catalog, app_state=None):
         match = re.search(r"\b" + re.escape(item["label"]) + r"\b", text, re.I)
         if match:
             places.setdefault(item["code"], match.start())
-    for word, code in _COUNTRY_ALIASES.items():
+    for word, code in COUNTRY_ALIASES.items():
         # Short forms (US, UK) only count in capitals, so the word "us" is not a country.
         match = re.search(r"(?<![\w.])" + re.escape(word if len(word) > 3 else word.upper()) + r"(?![\w])", text, re.I if len(word) > 3 else 0)
         if match:
