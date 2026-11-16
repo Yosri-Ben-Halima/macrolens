@@ -75,7 +75,6 @@ class PlotState(BaseModel):
     transform: Literal["level", "pct_change", "yoy", "index_100"] = "level"
     base_period: str | None = Field(default=None, max_length=7)
     chart: Literal["line", "bar"] = "line"
-    compare_open: bool = False
     error: str | None = Field(default=None, max_length=160)
 
 

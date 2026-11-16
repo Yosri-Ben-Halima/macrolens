@@ -4,7 +4,7 @@ import type { ExploreView } from "./explore-view";
 
 const view: ExploreView = {
   variables: ["gdp_growth", "inflation_cpi"], countries: ["FRA"], range: null,
-  transforms: {}, chartTypes: {}, compareOpen: {}, focus: "gdp_growth",
+  transforms: {}, chartTypes: {}, focus: "gdp_growth",
 };
 
 describe("applying an Ask view change", () => {

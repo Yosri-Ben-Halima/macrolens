@@ -13,7 +13,7 @@ STATE = {
     "theme": "dark",
     "explore": {
         "countries": ["FRA", "DEU"], "more_countries": 0, "years": [2010, 2024], "focus": "unemployment",
-        "plots": [{"variable": "unemployment", "chart": "bar", "compare_open": True},
+        "plots": [{"variable": "unemployment", "chart": "bar"},
                   {"variable": "gdp_growth", "transform": "index_100", "base_period": "2010"}],
     },
     "sources": {"open": False},

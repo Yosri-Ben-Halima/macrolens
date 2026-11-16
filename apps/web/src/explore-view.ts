@@ -11,7 +11,6 @@ export interface ExploreView {
   range: [number, number] | null;
   transforms: Record<string, { value: string; base?: string }>;
   chartTypes: Record<string, ChartType>;
-  compareOpen: Record<string, boolean>;
   /** Plots the user widened to the full row with a taller chart. */
   expanded?: Record<string, boolean>;
   focus: string;
@@ -30,7 +29,6 @@ export function viewFromSelection(catalog: Catalog, selection: Selection, chartT
     range: start !== null || end !== null ? [start ?? 0, end ?? 9999] : null,
     transforms: { [selection.indicator_id]: { value: selection.transform, base: selection.base_period } },
     chartTypes: { [selection.indicator_id]: chartType },
-    compareOpen: {},
     focus: selection.indicator_id,
   };
 }
