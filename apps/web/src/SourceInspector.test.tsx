@@ -38,6 +38,8 @@ it("keeps plot sources to an overview and one block per provider series, but kee
   const data = series("gdp_growth", ["FRA", "DEU"]);
   const names: Record<string, string> = { FRA: "France", DEU: "Germany" };
   const { unmount } = render(<SourceInspector series={null} close={vi.fn()} countryName={code => names[code] ?? code} evidence={{ evidence_id: "plot", data }} />);
+  // The indicator's definition lives here, not on the chart card.
+  expect(screen.getByText("An observed economic series.")).toBeInTheDocument();
   expect(screen.getAllByRole("heading", { name: /WB\.TEST/ })).toHaveLength(1);
   expect(screen.getAllByText("France, Germany").length).toBeGreaterThan(0);
   expect(screen.getByText("Bundled snapshot (provider unavailable)")).toBeInTheDocument();

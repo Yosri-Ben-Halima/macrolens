@@ -128,7 +128,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   function chartHeader(id: OverviewChart, data: Series, title: string) {
     const expanded = layout.expanded.includes(id);
     return <header className="dashboard-card-heading"><DragHandle label={`${title} chart`} {...drag.handleProps(id)} /><h2>{title}</h2><span>{data.observations[0]?.period} — {data.observations.at(-1)?.period}</span>
-      <CardActions label={`${title} chart`} expanded={expanded} onToggleExpand={() => setLayout(current => ({ ...current, expanded: expanded ? current.expanded.filter(item => item !== id) : [...current.expanded, id] }))} onExport={() => (id === "focus" ? focusExport : growthExport).current?.()} exportDisabled={!data.observations.some(row => row.value != null)} csvHref={`/api/v1/series/${data.indicator.id}/export.csv?countries=${country}`} />
+      <CardActions label={`${title} chart`} expanded={expanded} onToggleExpand={() => setLayout(current => ({ ...current, expanded: expanded ? current.expanded.filter(item => item !== id) : [...current.expanded, id] }))} onExport={() => (id === "focus" ? focusExport : growthExport).current?.()} exportDisabled={!data.observations.some(row => row.value != null)} />
       <button className="icon-button" aria-label={`Open ${title} in Explore`} data-tip="Open in Explore" onClick={() => onExplore(data.indicator.id)}><ArrowUpRight size={13} /></button>
       <button className="icon-button card-sources" aria-label={`Inspect ${title} sources`} data-tip="Sources & calculations" aria-haspopup="dialog" onClick={() => onInspect(data)}><BookOpen size={13} /></button>
     </header>;
