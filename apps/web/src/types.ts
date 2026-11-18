@@ -156,6 +156,13 @@ export interface ChatMessage {
   content: string;
   context?: Selection;
 }
+export interface ModelChart {
+  chart_id: string;
+  title: string;
+  description: string;
+  evidence_ids: string[];
+  spec: Record<string, unknown> & { datasets: Record<string, Record<string, unknown>[]> };
+}
 export interface AskResult {
   request_context?: Selection;
   resolved_context?: Selection;
@@ -170,6 +177,8 @@ export interface AskResult {
         missing_value_policy: "gap";
       })
     | null;
+  /** Charts the agent described in Vega-Lite; the server attached the verified rows as spec.datasets. */
+  charts?: ModelChart[];
   tool_trace: { name: string; ok: boolean }[];
   next_steps?: NextStep[];
   fallback: boolean;

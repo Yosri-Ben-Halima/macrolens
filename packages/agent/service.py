@@ -18,6 +18,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, model_validator
 
 from packages.agent import actions as app_actions
+from packages.agent import charts
 from packages.agent import claims as comparisons
 from packages.agent import next_steps as suggestions
 from packages.agent.facts import build_facts
@@ -115,9 +116,11 @@ class Publications(_Arguments):
 
 
 _TOOLS = {"find_indicators": Discovery, "resolve_countries": Discovery, "analyze_series": Analyze,
-          "find_publications": Publications, "change_view": app_actions.ChangeView}
+          "find_publications": Publications, "change_view": app_actions.ChangeView,
+          "make_chart": charts.MakeChart}
 _DESCRIPTIONS = {
     "change_view": app_actions.DESCRIPTION,
+    "make_chart": charts.DESCRIPTION,
     "find_indicators": "Discover indicator definitions, sources, units, frequencies and coverage.",
     "resolve_countries": "Resolve names or aliases to up to ten registered ISO3 country codes.",
     "analyze_series": "Get verified observations, trend/recovery and shared-period gaps. Omitted fields inherit resolved scope. chart_type creates a chart only when explicitly requested.",
@@ -249,7 +252,7 @@ def _instructions(message, countries, economy=False):
         skills.append("economy")
     elif re.search(r"interpret|explain (?:this|the) chart|what.*chart.*(?:show|mean)", text):
         skills.append("interpretation")
-    if re.search(r"chart|plot|graph", text):
+    if charts.requested(message):
         skills.append("charts")
     if re.search(r"compar|differ|gap|versus|\bvs\b", text):
         skills.append("comparisons")
@@ -332,6 +335,8 @@ class _Run:
         self.proposed_steps = []
         self.wants_action = app_actions.wants_view_change(message)
         self.actions = []
+        self.wants_chart = charts.requested(message)
+        self.charts = []
         self.repaired = False
         self.check_failures = []
         self.stream_shape = {"events": 0, "content_chunks": 0, "tool_chunks": 0, "finish_reasons": []}
@@ -425,6 +430,17 @@ class _Run:
                     await self.emit("app_action", action=action, omitted=omitted, changes=changes)
                     result = {"applied": changes, "omitted": omitted,
                               "note": "The view has changed. Say briefly what was left out, if anything. Analyse only if the user asked for analysis."}
+            elif name == "make_chart":
+                if not self.wants_chart:
+                    raise ValueError("The user did not ask for a chart.")
+                if len(self.charts) >= charts.MAX_CHARTS:
+                    raise ValueError("Two charts were already drawn in this answer.")
+                labels = {item["code"]: item["label"] for item in self.catalog["countries"]}
+                chart = {"chart_id": f"C{len(self.charts) + 1}", **charts.prepare(charts.MakeChart.model_validate(raw), self.evidence, labels)}
+                self.charts.append(chart)
+                result = {"chart_id": chart["chart_id"], "shown": True,
+                          "rows": sum(len(rows) for rows in chart["spec"]["datasets"].values()),
+                          "note": "The chart is shown with your answer. Say in words what it shows; place figures only as fact markers, never counts read off the chart."}
             elif name == "analyze_series":
                 selection, chart_type = self.resolve(raw)
                 if len(self.indicators | {selection.indicator_id}) > 3:
@@ -605,7 +621,7 @@ def _argument_error(error):
     return ("Invalid tool arguments. " + "; ".join(problems))[:300]
 
 
-def _schemas(publications=False, actions=False):
+def _schemas(publications=False, actions=False, chart=False):
     def clean(value):
         if isinstance(value, dict):
             # "X or null" doubles the schema for every optional field; omitting a field already means null.
@@ -617,7 +633,8 @@ def _schemas(publications=False, actions=False):
         return [clean(item) for item in value] if isinstance(value, list) else value
     return [{"type": "function", "function": {"name": name, "description": _DESCRIPTIONS[name],
              "parameters": clean(schema.model_json_schema())}} for name, schema in _TOOLS.items()
-            if (publications or name != "find_publications") and (actions or name != "change_view")]
+            if (publications or name != "find_publications") and (actions or name != "change_view")
+            and (chart or name != "make_chart")]
 
 
 def _messages(message, context, conversation, run):
@@ -1021,7 +1038,7 @@ async def _model_loop(run, message, context, conversation, client):
             {scope["indicator_id"] for scope in run.selections.values()})
         # The economy checklist is complete; spend its remaining budget on synthesis.
         ready = ((economy_complete or run.direct_summary or run.followup_year or run.since_followup) and not run.explanation) or (run.explanation and run.context_searched and run.selections)
-        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action)
+        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action, chart=run.wants_chart)
         compose = narrative_schema(run.facts, run.evidence) if run.evidence or repaired or ready else None
         body = _body(messages, tools, require_tool, compose=compose)
         run.max_request_bytes = max(run.max_request_bytes, len(_json(body).encode()))
@@ -1152,7 +1169,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
     steps = suggestions.build(run.proposed_steps, run, message, fallback)
     return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,
-            "chart_spec": run.chart, "app_actions": run.actions, "next_steps": steps, "tool_trace": run.trace, "fallback": fallback,
+            "chart_spec": run.chart, "charts": run.charts, "app_actions": run.actions, "next_steps": steps, "tool_trace": run.trace, "fallback": fallback,
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,
