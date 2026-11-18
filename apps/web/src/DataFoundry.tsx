@@ -124,7 +124,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
             const chosen = variables.find(item => item.id === indicator.id);
             const mismatch = chosen && PER_YEAR[indicator.frequency] < PER_YEAR[interval];
             return <div key={indicator.id} className={`foundry-variable${chosen ? " chosen" : ""}${mismatch ? " mismatch" : ""}`}>
-              <button type="button" aria-pressed={!!chosen} onClick={() => toggle(indicator.id)}>
+              <button type="button" aria-pressed={!!chosen} disabled={!chosen && variables.length >= MAX_VARIABLES} title={!chosen && variables.length >= MAX_VARIABLES ? `Up to ${MAX_VARIABLES} variables per dataset` : undefined} onClick={() => toggle(indicator.id)}>
                 <span className="foundry-variable-category">{indicator.category}</span>
                 <strong>{indicator.label}</strong>
                 <span className="foundry-variable-meta">{FREQUENCY[indicator.frequency] ?? indicator.frequency} · {sourceName(indicator.source)} · {indicator.countries.length} countries</span>
