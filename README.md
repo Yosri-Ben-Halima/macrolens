@@ -4,7 +4,15 @@ Explore official macroeconomic data, compare countries, inspect calculations and
 
 ## Run locally
 
-Requires Python 3.12+, uv and Node 22.12+.
+On Linux, one command installs everything without sudo and starts the app at [localhost:8000](http://localhost:8000):
+
+```bash
+./install.sh
+```
+
+It needs only `curl` or `wget`. It installs uv if missing, lets uv fetch Python 3.12, and downloads Node 22 into `.node/` when the system Node is missing or older than 22.12. Run it again to restart; use `PORT=9000 ./install.sh` if port 8000 is taken. To enable the assistant, add `OPENROUTER_API_KEY` to the `.env` it creates.
+
+Manual setup requires Python 3.12+, uv and Node 22.12+.
 
 ```powershell
 uv sync --locked
