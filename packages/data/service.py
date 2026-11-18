@@ -193,7 +193,9 @@ class DataService:
                     ) from error
                 mode, fallback = "snapshot", True
                 warnings.append("Official provider refresh failed; showing the verified bundled snapshot.")
-        rows = [r for r in payload["observations"] if r["country"] in countries]
+        # Index by country once: per-country list scans were O(countries x rows), seconds for all 217.
+        order = {country: index for index, country in enumerate(countries)}
+        rows = [r for r in payload["observations"] if r["country"] in order]
         rows = annotate(_fill_interior_gaps(rows, indicator["frequency"]), indicator_id)
         try:
             transformed, calculation, transform_warnings = transform_observations(
@@ -208,7 +210,12 @@ class DataService:
             )
 
         transformed = [row for row in transformed if visible(row["period"])]
-        transformed.sort(key=lambda row: (countries.index(row["country"]), row["period"]))
+        transformed.sort(key=lambda row: (order[row["country"]], row["period"]))
+        source_periods_by, rows_by = {}, {}
+        for r in rows:
+            source_periods_by.setdefault(r["country"], []).append(r["period"])
+        for r in transformed:
+            rows_by.setdefault(r["country"], []).append(r)
         if calculation:
             calculation["inputs"] = [r for r in calculation["inputs"] if visible(r["period"])]
         # Transform warnings from the lookback outside the visible window are not selection warnings.
@@ -227,7 +234,7 @@ class DataService:
         coverage = {}
         lineage = []
         for country in countries:
-            source_periods = [r["period"] for r in rows if r["country"] == country]
+            source_periods = source_periods_by.get(country, [])
             if source_periods and start_period and start_period < min(source_periods):
                 warnings.append(
                     f"{country}: requested start {start_period} precedes available source coverage {min(source_periods)}."
@@ -236,7 +243,7 @@ class DataService:
                 warnings.append(
                     f"{country}: requested end {end_period} follows the latest available source period {max(source_periods)}."
                 )
-            country_rows = [r for r in transformed if r["country"] == country]
+            country_rows = rows_by.get(country, [])
             observed = [r for r in country_rows if r["value"] is not None]
             coverage[country] = {
                 "start": country_rows[0]["period"] if country_rows else None,
