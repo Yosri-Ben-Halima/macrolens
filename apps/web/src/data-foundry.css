@@ -34,7 +34,7 @@
 .foundry-variable.mismatch { border-color: var(--foundry-warn); box-shadow: 0 0 0 1px var(--foundry-warn); }
 .foundry-variable-transform { display: flex; gap: 5px; padding: 0 8px 8px; }
 .foundry-variable-transform select, .foundry-variable-transform input { min-width: 0; flex: 1; font-size: 10px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; }
-.foundry-variable-transform input { flex: 0 0 52px; }
+.foundry-variable-transform input { flex: 0 0 9ch; }
 
 .foundry-presets { display: flex; flex-wrap: wrap; gap: 5px; }
 .foundry-presets button, .foundry-segment button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: 11px; color: var(--muted); }
