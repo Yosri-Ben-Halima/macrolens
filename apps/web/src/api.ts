@@ -6,6 +6,8 @@ import type {
   Catalog,
   ChatMessage,
   Comparison,
+  FoundryRecipe,
+  FoundryReport,
   Overview,
   Selection,
   Series,
@@ -274,8 +276,28 @@ export async function streamAsk(
     reader.releaseLock();
   }
 }
+async function foundryBuild(recipe: FoundryRecipe, format: "csv" | "parquet", signal?: AbortSignal) {
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/foundry/build?format=${format}`, {
+      signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recipe),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError("Cannot reach MacroLens. Check the API connection and retry.");
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw responseError(response, data.error, "The dataset could not be built.");
+  }
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1];
+  return { blob: await response.blob(), filename: name ?? `macrolens-dataset.${format}`, rows: Number(response.headers.get("X-Dataset-Rows") ?? 0) };
+}
 export const api = {
   streamAsk,
+  foundryBuild,
+  foundryCheck: (recipe: FoundryRecipe, signal?: AbortSignal) =>
+    request<FoundryReport>("/api/v1/foundry/check", signal, recipe),
   catalog: (signal?: AbortSignal) =>
     request<Catalog>("/api/v1/catalog", signal),
   capabilities: (signal?: AbortSignal) =>

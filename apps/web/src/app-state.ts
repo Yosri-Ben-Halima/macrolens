@@ -2,7 +2,7 @@ import { chartTypeOf, type ExploreView } from "./explore-view";
 
 /** What the user has on screen, sent with every question. Settings only, never figures. */
 export interface AppState {
-  page: "overview" | "explore" | "about";
+  page: "overview" | "explore" | "foundry" | "about";
   theme: "light" | "dark";
   explore?: {
     countries: string[];
@@ -18,7 +18,7 @@ export interface AppState {
 export const MAX_NAMED_COUNTRIES = 12;
 
 export function buildAppState(input: {
-  page: "Overview" | "Explore" | "About";
+  page: "Overview" | "Explore" | "Foundry" | "About";
   dark: boolean;
   view: ExploreView | null;
   range: [number, number] | null;

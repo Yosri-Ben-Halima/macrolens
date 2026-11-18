@@ -1,0 +1,79 @@
+import csv
+import io
+
+import pyarrow.parquet as pq
+from fastapi.testclient import TestClient
+
+from apps.api.app.main import create_app
+
+RECIPE = {
+    "variables": [{"id": "gdp_growth"}, {"id": "population", "transform": "index_100", "base_period": "2015"}],
+    "countries": ["FRA", "DEU"],
+    "start_year": 2015, "end_year": 2020,
+}
+
+
+def client():
+    return TestClient(create_app())
+
+
+def test_check_is_ready_and_build_matches_series_values():
+    with client() as api:
+        report = api.post("/api/v1/foundry/check", json=RECIPE).json()
+        assert report["verdict"] == "ready", report["checks"]
+        assert report["stats"]["rows"] == 2 * 2 * 6
+        series = api.get("/api/v1/series/gdp_growth?countries=FRA&start=2015&end=2020").json()
+        response = api.post("/api/v1/foundry/build?format=csv", json=RECIPE)
+        assert response.status_code == 200 and "attachment" in response.headers["content-disposition"]
+        rows = list(csv.DictReader(io.StringIO(response.text)))
+        gdp = {r["period"]: float(r["value"]) for r in rows if r["variable"] == "gdp_growth" and r["country"] == "FRA"}
+        assert gdp == {o["period"]: o["value"] for o in series["observations"]}
+        assert {float(r["value"]) for r in rows if r["variable"] == "population" and r["period"] == "2015"} == {100.0}
+        assert all(r["source_url"].startswith("https://") for r in rows)
+
+
+def test_monthly_interval_blocks_annual_variables_and_build_refuses():
+    recipe = {**RECIPE, "variables": [{"id": "gdp_growth"}, {"id": "hicp_annual_rate"}], "interval": "M"}
+    with client() as api:
+        report = api.post("/api/v1/foundry/check", json=recipe).json()
+        assert report["verdict"] == "blocked"
+        assert next(c for c in report["checks"] if c["id"] == "interval")["status"] == "fail"
+        assert api.post("/api/v1/foundry/build", json=recipe).json()["error"]["code"] == "DATASET_BLOCKED"
+
+
+def test_annual_interval_averages_only_complete_monthly_years():
+    recipe = {"variables": [{"id": "hicp_annual_rate"}], "countries": ["FRA"], "start_year": 2015,
+              "end_year": 2016, "layout": "long"}
+    with client() as api:
+        report = api.post("/api/v1/foundry/check", json=recipe).json()
+        monthly = api.get("/api/v1/series/hicp_annual_rate?countries=FRA&start=2015-01&end=2015-12").json()
+        values = [o["value"] for o in monthly["observations"]]
+        row = next(r for r in report["preview"] if r["period"] == "2015")
+        assert abs(row["value"] - sum(values) / 12) < 1e-9 and row["aggregation"] == "mean of 12 monthly values"
+
+
+def test_wide_parquet_carries_schema_and_provenance():
+    recipe = {**RECIPE, "countries": ["FRA", "USA"], "variables": [*RECIPE["variables"], {"id": "hicp_annual_rate"}],
+              "layout": "wide", "missing": "drop"}
+    with client() as api:
+        report = api.post("/api/v1/foundry/check", json=recipe).json()
+        assert report["verdict"] == "warnings"  # USA has no HICP
+        assert next(c for c in report["checks"] if c["id"] == "countries")["status"] == "warn"
+        response = api.post("/api/v1/foundry/build?format=parquet", json=recipe)
+        table = pq.read_table(io.BytesIO(response.content))
+        assert table.column_names == ["country", "country_name", "period", "gdp_growth",
+                                      "population__index_100", "hicp_annual_rate"]
+        assert set(table.column("country").to_pylist()) == {"FRA"}  # USA rows are incomplete and dropped
+        assert b"lineage" in table.schema.metadata[b"macrolens"]
+
+
+def test_invalid_recipes_are_rejected():
+    with client() as api:
+        for recipe in [
+            {**RECIPE, "start_year": 2021, "end_year": 2020},
+            {**RECIPE, "variables": [{"id": "population", "transform": "index_100"}]},
+            {**RECIPE, "variables": []},
+        ]:
+            assert api.post("/api/v1/foundry/check", json=recipe).status_code == 422
+        report = api.post("/api/v1/foundry/check", json={**RECIPE, "variables": [{"id": "gdp_growth", "transform": "yoy"}]}).json()
+        assert report["verdict"] == "blocked"

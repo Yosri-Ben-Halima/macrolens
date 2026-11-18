@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from packages.analytics import compare
+from packages.data import foundry
 from packages.data.catalog import ALL_COUNTRIES
 from packages.data.service import DataService, DomainError
 
@@ -101,7 +102,7 @@ class SourcesState(BaseModel):
 class AppState(BaseModel):
     """What the user has on screen: settings only, never figures."""
     model_config = ConfigDict(extra="forbid")
-    page: Literal["overview", "explore", "about"]
+    page: Literal["overview", "explore", "foundry", "about"]
     theme: Literal["light", "dark"] = "light"
     explore: ExploreState | None = None
     overview: OverviewState | None = None
@@ -111,6 +112,36 @@ class AppState(BaseModel):
     def small(self):
         if len(self.model_dump_json(exclude_none=True)) > 2000:
             raise ValueError("App state is too large.")
+        return self
+
+
+class FoundryVariable(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=1, max_length=80)
+    transform: Literal["level", "pct_change", "yoy", "index_100"] = "level"
+    base_period: str | None = Field(default=None, pattern=r"^\d{4}$")
+
+
+class FoundryRecipe(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    variables: list[FoundryVariable] = Field(min_length=1, max_length=7)
+    countries: list[str] = Field(min_length=1, max_length=len(ALL_COUNTRIES))
+    start_year: int = Field(ge=1900, le=2100)
+    end_year: int = Field(ge=1900, le=2100)
+    interval: Literal["A", "M"] = "A"
+    layout: Literal["long", "wide"] = "long"
+    missing: Literal["keep", "drop"] = "keep"
+
+    @model_validator(mode="after")
+    def validate_recipe(self):
+        if len({v.id for v in self.variables}) != len(self.variables):
+            raise ValueError("Choose each variable once")
+        if len(set(self.countries)) != len(self.countries):
+            raise ValueError("Choose distinct countries")
+        if self.start_year > self.end_year:
+            raise ValueError("Start year must not follow end year")
+        if any(v.transform == "index_100" and not v.base_period for v in self.variables):
+            raise ValueError("Index 100 needs a base year")
         return self
 
 
@@ -302,6 +333,26 @@ def create_app(service=None):
     async def comparison(selection: Selection):
         return compare(await selected(selection))
 
+    @app.post("/api/v1/foundry/check")
+    async def foundry_check(recipe: FoundryRecipe):
+        report, _ = await foundry.assemble(data, recipe.model_dump())
+        return report
+
+    @app.post("/api/v1/foundry/build")
+    async def foundry_build(recipe: FoundryRecipe, format: Literal["csv", "parquet"] = "csv"):
+        report, rows = await foundry.assemble(data, recipe.model_dump())
+        if report["verdict"] == "blocked":
+            failed = " ".join(item["detail"] for item in report["checks"] if item["status"] == "fail")
+            raise DomainError("DATASET_BLOCKED", f"The feasibility check blocks this dataset. {failed}", 422)
+        name = f"macrolens-dataset-{recipe.start_year}-{recipe.end_year}.{format}"
+        headers = {"Content-Disposition": f'attachment; filename="{name}"',
+                   "X-Dataset-Rows": str(len(rows))}
+        if format == "csv":
+            return Response(foundry.to_csv(report["columns"], rows), media_type="text/csv; charset=utf-8",
+                            headers=headers)
+        return Response(foundry.to_parquet(report["columns"], rows, report),
+                        media_type="application/vnd.apache.parquet", headers=headers)
+
     @app.get("/api/v1/runtime/capabilities")
     def capabilities():
         from packages.agent.service import capabilities as agent_capabilities
@@ -373,7 +424,7 @@ def create_app(service=None):
     def spa(path: str, request: Request):
         if path.startswith(("api/", "health/")):
             return failure(request, "NOT_FOUND", "Unknown API endpoint", 404)
-        if path not in ("", "explore", "compare", "about"):
+        if path not in ("", "explore", "compare", "foundry", "about"):
             return failure(request, "NOT_FOUND", "Unknown page", 404)
         if (static / "index.html").is_file():
             return FileResponse(static / "index.html")

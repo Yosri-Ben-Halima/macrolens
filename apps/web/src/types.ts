@@ -216,3 +216,24 @@ export type NextStep =
   | { kind: "question"; label: string }
   | { kind: "view"; label: string; action: import("./agent-actions").AppAction; changes: { label: string; after: string }[] }
   | { kind: "sources"; label: string; evidence_id: string };
+
+/** Data Foundry recipe and feasibility report (packages/data/foundry.py). */
+export interface FoundryRecipe {
+  variables: { id: string; transform: string; base_period?: string }[];
+  countries: string[];
+  start_year: number;
+  end_year: number;
+  interval: "A" | "M";
+  layout: "long" | "wide";
+  missing: "keep" | "drop";
+}
+export interface FoundryCheck { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string }
+export interface FoundryReport {
+  verdict: "ready" | "warnings" | "blocked";
+  checks: FoundryCheck[];
+  stats: { rows: number; columns: number; grid_cells: number; observed_cells: number; completeness: number; periods: number } | null;
+  coverage: { variable: string; country: string; supported: boolean; observed: number; expected: number; first: string | null; last: string | null }[];
+  columns: { name: string; type: string; unit?: string; description: string }[];
+  preview: Record<string, string | number | boolean | null>[];
+  lineage: { variable: string; label: string; source: string; source_code: string; source_url: string; retrieved_at: string; data_mode: string; is_fallback: boolean; unit: string; frequency: string }[];
+}

@@ -1,0 +1,150 @@
+.foundry { display: grid; gap: 16px; --foundry-glow: #39d5e5; --foundry-warn: #c27a12; --foundry-fail: #c2412d; --foundry-ok: #0b8f6b; }
+
+/* Hero */
+.foundry-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 22px 24px; border-radius: 14px; color: #f2f8ff; background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, #0b5a78 100%); }
+.foundry-hero-glow { position: absolute; inset: -60% -10% auto auto; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, #39d5e555 0%, transparent 65%); animation: foundry-drift 9s ease-in-out infinite alternate; pointer-events: none; }
+.foundry-hero-mark { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #ffffff14; color: var(--foundry-glow); box-shadow: inset 0 0 0 1px #ffffff22, 0 0 24px #39d5e540; }
+.foundry-hero h2 { position: relative; margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+.foundry-hero p { position: relative; margin: 5px 0 0; max-width: 68ch; font-size: 12px; line-height: 1.55; color: #c9dcee; }
+.foundry-steps { position: relative; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.foundry-steps li { counter-increment: step; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px; font-size: 11px; color: #b8cde2; background: #ffffff10; }
+.foundry-steps li::before { content: counter(step); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 700; background: #ffffff1c; }
+.foundry-steps li.done { color: #fff; }
+.foundry-steps li.done::before { content: "✓"; background: var(--foundry-glow); color: #0c2e46; }
+
+.foundry-grid { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.foundry-recipe, .foundry-bay { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.foundry-recipe { display: grid; gap: 12px; position: sticky; top: 14px; }
+
+/* Recipe steps */
+.foundry-step { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.foundry-step:first-child { margin-top: 0; }
+.foundry-step h3 { margin: 0; font-size: 13px; letter-spacing: -0.01em; }
+.foundry-step p { margin: 1px 0 0; font-size: 10px; color: var(--muted); }
+.foundry-step-number { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--emerald), #39b5d0); }
+
+.foundry-variables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.foundry-variable { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.foundry-variable > button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 9px 10px; text-align: left; background: none; border: 0; border-radius: 10px; }
+.foundry-variable strong { font-size: 12px; line-height: 1.25; }
+.foundry-variable-category { font-size: 9px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--emerald); }
+.foundry-variable-meta { font-size: 9px; color: var(--muted); }
+.foundry-variable:hover { transform: translateY(-1px); }
+.foundry-variable.chosen { border-color: var(--emerald); box-shadow: 0 0 0 1px var(--emerald), 0 6px 18px -10px var(--emerald); background: linear-gradient(180deg, var(--mint), var(--surface)); }
+.foundry-variable.mismatch { border-color: var(--foundry-warn); box-shadow: 0 0 0 1px var(--foundry-warn); }
+.foundry-variable-transform { display: flex; gap: 5px; padding: 0 8px 8px; }
+.foundry-variable-transform select, .foundry-variable-transform input { min-width: 0; flex: 1; font-size: 10px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; }
+.foundry-variable-transform input { flex: 0 0 52px; }
+
+.foundry-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.foundry-presets button, .foundry-segment button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: 11px; color: var(--muted); }
+.foundry-presets button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--surface); }
+
+.foundry-segment { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 10px; background: var(--mint); }
+.foundry-segment button { border: 0; border-radius: 7px; background: transparent; }
+.foundry-segment button[aria-pressed="true"] { background: var(--surface); color: var(--forest); font-weight: 600; box-shadow: 0 1px 4px #0b1e3022; }
+.foundry-shape { display: grid; gap: 10px; }
+.foundry-shape > div, .foundry-forge > div { display: grid; gap: 5px; }
+
+.foundry-run { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 11px; font-weight: 650; color: #fff; background: linear-gradient(120deg, #172d4b, #087e9b 60%, #23b8cf); box-shadow: 0 10px 24px -14px #087e9b; }
+.foundry-run::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff40 50%, transparent 70%); transform: translateX(-100%); animation: foundry-shine 3.2s ease-in-out infinite; }
+
+/* Inspection bay */
+.foundry-bay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; transition: opacity .2s ease; }
+.foundry-bay.is-stale > :not(.foundry-stale):not(.foundry-forge):not(.foundry-error) { opacity: .55; }
+.foundry-empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 60px 20px; }
+.foundry-empty h3 { margin: 10px 0 0; font-size: 16px; }
+.foundry-empty p { margin: 0; max-width: 42ch; font-size: 12px; color: var(--muted); line-height: 1.55; }
+.foundry-orbit { position: relative; display: grid; place-items: center; width: 110px; height: 110px; color: var(--emerald); }
+.foundry-orbit span { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed var(--line); animation: foundry-spin 14s linear infinite; }
+.foundry-orbit span:nth-child(2) { inset: 14px; border-style: solid; border-color: transparent var(--emerald) transparent transparent; animation-duration: 3.5s; }
+.foundry-orbit span:nth-child(3) { inset: 28px; background: radial-gradient(circle, var(--mint), transparent 70%); border: 0; }
+
+.foundry-verdict { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; color: #fff; }
+.foundry-verdict div { display: grid; gap: 2px; }
+.foundry-verdict strong { font-size: 14px; }
+.foundry-verdict span { font-size: 11px; opacity: .85; }
+.verdict-ready { background: linear-gradient(120deg, #075f4a, var(--foundry-ok) 55%, #2dc49a); }
+.verdict-warnings { background: linear-gradient(120deg, #7a4a07, var(--foundry-warn) 60%, #e3a33b); }
+.verdict-blocked { background: linear-gradient(120deg, #7c2116, var(--foundry-fail) 60%, #e0664f); }
+
+.foundry-checks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.foundry-checks li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); border-left-width: 3px; opacity: 0; animation: foundry-rise .35s ease forwards; }
+.foundry-checks li > svg { margin-top: 1px; }
+.foundry-checks strong { font-size: 12px; }
+.foundry-checks p { margin: 2px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.check-pass { border-left-color: var(--foundry-ok) !important; } .check-pass > svg { color: var(--foundry-ok); }
+.check-warn { border-left-color: var(--foundry-warn) !important; } .check-warn > svg { color: var(--foundry-warn); }
+.check-fail { border-left-color: var(--foundry-fail) !important; } .check-fail > svg { color: var(--foundry-fail); }
+
+.foundry-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.foundry-stat { flex: 1 1 96px; min-width: 0; display: grid; align-content: center; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--mint); }
+.foundry-stat strong { font-size: 20px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--forest); }
+.foundry-stat span { font-size: 10px; color: var(--muted); }
+.foundry-ring { --fill: 0deg; display: grid; place-content: center; text-align: center; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(closest-side, var(--surface) 76%, transparent 77%), conic-gradient(var(--emerald) var(--fill), var(--line) 0); }
+.foundry-ring span { font-size: 18px; font-weight: 700; letter-spacing: -0.03em; }
+.foundry-ring small { font-size: 9px; color: var(--muted); }
+
+.foundry-panel { border: 1px solid var(--line); border-radius: 11px; padding: 0 12px; }
+.foundry-panel > summary { cursor: pointer; padding: 11px 0; font-size: 12px; font-weight: 650; }
+.foundry-panel > summary span { margin-left: 6px; font-weight: 400; font-size: 10px; color: var(--muted); }
+.foundry-panel[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.foundry-panel > :last-child:not(summary) { margin-bottom: 12px; }
+
+.foundry-heatmap-scroll { overflow-x: auto; }
+.foundry-heatmap { width: auto !important; border-collapse: separate; border-spacing: 2px; font-size: 9px; }
+.foundry-heatmap th { background: none; font-weight: 550; color: var(--muted); white-space: nowrap; }
+.foundry-heatmap thead th { writing-mode: vertical-rl; transform: rotate(180deg); padding: 2px 0; height: 34px; }
+.foundry-heatmap tbody th { text-align: right; padding-right: 6px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.foundry-heatmap td { width: 15px; min-width: 15px; height: 15px; border-radius: 3px; background: color-mix(in srgb, var(--emerald) var(--share), var(--mint)); transition: transform .12s ease; }
+.foundry-heatmap td:hover { transform: scale(1.35); box-shadow: 0 0 0 1px var(--forest); }
+.foundry-heatmap td.unsupported { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px); }
+.foundry-legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 9px; color: var(--muted); }
+.foundry-legend i { width: 70px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--mint), var(--emerald)); }
+.foundry-legend b { width: 12px; height: 8px; border-radius: 2px; margin-left: 10px; background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 5px); }
+.foundry-note { font-size: 10px; color: var(--muted); margin: 6px 0 0; }
+
+.foundry-schema { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.foundry-schema li { display: grid; grid-template-columns: minmax(120px, auto) 46px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 11px; }
+.foundry-schema code { font-size: 11px; color: var(--emerald); }
+.foundry-schema em { font-style: normal; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.foundry-schema span { color: var(--muted); }
+
+.foundry-preview { font-size: 10px; border-collapse: collapse; width: 100%; }
+.foundry-preview th, .foundry-preview td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.foundry-preview th { background: none; font-family: ui-monospace, monospace; font-weight: 550; color: var(--muted); }
+.foundry-gap { font-size: 9px; padding: 1px 5px; border-radius: 4px; background: var(--mint); color: var(--muted); }
+
+.foundry-lineage { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.foundry-lineage li { display: grid; gap: 1px; font-size: 11px; }
+.foundry-lineage span { font-size: 10px; color: var(--muted); }
+
+.foundry-forge { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 12px; background: linear-gradient(120deg, var(--mint), var(--surface)); border: 1px solid var(--line); }
+.foundry-forge-button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border: 0; border-radius: 11px; font-weight: 650; color: #fff; background: linear-gradient(120deg, #075f4a, var(--foundry-ok) 60%, #2dc49a); box-shadow: 0 10px 22px -14px var(--foundry-ok); }
+.foundry-built { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; color: var(--foundry-ok); animation: foundry-rise .3s ease; }
+.foundry-stale { margin: 0; padding: 9px 12px; border-radius: 9px; font-size: 11px; background: #fff3dc; color: #7a4a07; }
+.foundry-error { margin: 0; padding: 9px 12px; border-radius: 9px; font-size: 11px; background: #fff0ed; color: #803524; }
+
+:root[data-theme="dark"] .foundry-stale { background: #3a2a10; color: #f2c27a; }
+:root[data-theme="dark"] .foundry-error { background: #3b1a14; color: #f3a597; }
+:root[data-theme="dark"] .foundry-step-number { color: #0d1926; }
+
+@keyframes foundry-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes foundry-spin { to { transform: rotate(360deg); } }
+@keyframes foundry-shine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes foundry-drift { to { transform: translate(-60px, 40px) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .foundry *, .foundry *::before, .foundry *::after { animation: none !important; opacity: 1 !important; transition: none !important; }
+}
+
+@media (max-width: 1100px) {
+  .foundry-grid { grid-template-columns: minmax(0, 1fr); }
+  .foundry-recipe { position: static; }
+}
+@media (max-width: 640px) {
+  .foundry-hero { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
+  .foundry-hero-mark { display: none; }
+  .foundry-variables { grid-template-columns: minmax(0, 1fr); }
+  .foundry-schema li { grid-template-columns: minmax(0, 1fr) auto; }
+  .foundry-schema span { grid-column: 1 / -1; }
+}
