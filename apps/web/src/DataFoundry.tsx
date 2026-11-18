@@ -5,7 +5,7 @@ import YearRange from "./YearRange";
 import { api } from "./api";
 import { viewBounds } from "./explore-view";
 import type { Catalog, FoundryRecipe, FoundryReport } from "./types";
-import { formatValue, sourceName, transformLabels } from "./types";
+import { formatValue, sourceName, transformLabels, validBase } from "./types";
 import "./data-foundry.css";
 
 type Variable = { id: string; transform: string; base?: string };
@@ -67,6 +67,13 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
     setVariables(current => current.map(item => item.id === id ? { id, transform, base } : item));
   }
   async function runCheck() {
+    // Say which format a base period needs instead of surfacing the API's pattern error.
+    const badBase = recipe.variables.find(item => item.base_period !== undefined && !validBase(frequencyOf(item.id), item.base_period));
+    if (badBase) {
+      const frequency = frequencyOf(badBase.id);
+      setError(`${catalog.indicators.find(item => item.id === badBase.id)?.label ?? badBase.id}: the index base must be a ${FREQUENCY[frequency]?.toLowerCase() ?? ""} period such as ${firstPeriod(frequency, years[0])}.`);
+      return;
+    }
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -126,7 +133,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
                 <select aria-label={`${indicator.label} transform`} value={chosen.transform} onChange={event => setTransform(indicator.id, event.target.value, chosen.base)}>
                   {indicator.allowed_transforms.map(value => <option key={value} value={value}>{transformLabels[value] ?? value}</option>)}
                 </select>
-                {chosen.transform === "index_100" && <input aria-label={`${indicator.label} base year`} maxLength={7} placeholder="Base" value={chosen.base ?? firstPeriod(indicator.frequency, years[0])} onChange={event => setTransform(indicator.id, "index_100", event.target.value)} />}
+                {chosen.transform === "index_100" && <input aria-label={`${indicator.label} base year`} aria-invalid={!validBase(indicator.frequency, chosen.base ?? firstPeriod(indicator.frequency, years[0]))} maxLength={7} placeholder="Base" value={chosen.base ?? firstPeriod(indicator.frequency, years[0])} onChange={event => setTransform(indicator.id, "index_100", event.target.value)} />}
               </div>}
             </div>;
           })}

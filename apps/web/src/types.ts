@@ -285,3 +285,6 @@ export interface FoundryReport {
   preview: Record<string, string | number | boolean | null>[];
   lineage: { variable: string; label: string; source: string; source_code: string; source_url: string; retrieved_at: string; data_mode: string; is_fallback: boolean; unit: string; frequency: string }[];
 }
+const BASE_FORMAT: Record<string, RegExp> = { A: /^\d{4}$/, Q: /^\d{4}-Q[1-4]$/, M: /^\d{4}-(0[1-9]|1[0-2])$/ };
+/** An index base period written in the variable's own frequency (YYYY, YYYY-Qn or YYYY-MM). */
+export const validBase = (frequency: string, base: string) => BASE_FORMAT[frequency]?.test(base) ?? false;
