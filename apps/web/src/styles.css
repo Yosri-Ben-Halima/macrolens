@@ -1730,3 +1730,35 @@ td small {
     scroll-behavior: auto !important;
   }
 }
+.model-chart {
+  margin: 15px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line, #e8edf2);
+  border-radius: 8px;
+}
+.model-chart figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.model-chart-plot {
+  width: 100%;
+  min-height: 200px;
+}
+.model-chart-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  margin-top: 6px;
+}
+.model-chart-spec summary {
+  cursor: pointer;
+  font-size: 10px;
+}
+.model-chart-spec pre {
+  max-height: 200px;
+  overflow: auto;
+  font-size: 10px;
+}

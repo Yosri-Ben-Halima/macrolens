@@ -43,6 +43,7 @@ import type { AppState } from "./app-state";
 import type { ActionOutcome, ViewChange } from "./agent-actions";
 import "./assistant-stream.css";
 const Chart = lazy(() => import("./Chart"));
+const VegaChart = lazy(() => import("./VegaChart"));
 export interface AssistantProps {
   available?: boolean;
   appState?: AppState;
@@ -699,6 +700,11 @@ export default function Assistant({
                         </button>
                       </div>
                     )}
+                    {result?.charts?.map((chart) => (
+                      <Suspense key={chart.chart_id} fallback={<p>Preparing chart…</p>}>
+                        <VegaChart chart={chart} />
+                      </Suspense>
+                    ))}
                     {!turn.busy && !!result?.next_steps?.length && (
                       <div className="next-steps" aria-label="Suggested next steps">
                         {result.next_steps.map((step) => (
