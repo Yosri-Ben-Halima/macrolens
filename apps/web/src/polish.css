@@ -26,12 +26,6 @@
 .change-chip span { font-size: 1em; }
 
 /* Ask panel: larger, brighter supporting text on the petrol rail. */
-.assistant-title span,
-.assistant-mode,
-.context-box > span,
-.context-box .context-label,
-.ask-form .composer-actions > span,
-.ask-form > p { font-size: 11px; color: #f2fbfd; }
 
 /* Page footer */
 .footer, .footer button { font-size: 11px; }
