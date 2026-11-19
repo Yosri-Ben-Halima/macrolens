@@ -19,3 +19,10 @@
 .explore-select-hint { padding-top: 8px; border-top: 1px solid #e0e6ee; }
 .explore-select-all { font-weight: 600; border-bottom: 1px solid #e0e6ee; border-radius: 4px 4px 0 0; margin-bottom: 2px; }
 :root[data-theme="dark"] .explore-select-all { border-bottom-color: #2a4258; }
+.explore-flag { width: 1.25em; height: .94em; flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px #152b461f; }
+/* Overview banner: compact single-country picker, label kept for screen readers. */
+.snapshot-country .explore-multiselect { width: 210px; }
+.snapshot-country .explore-control-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.snapshot-country .explore-select-trigger { min-height: 28px; padding: 3px 8px; font-size: 12px; }
+.snapshot-country .explore-select-panel { z-index: 60; }
+@media (max-width: 650px) { .snapshot-country .explore-multiselect { width: 160px; } }
