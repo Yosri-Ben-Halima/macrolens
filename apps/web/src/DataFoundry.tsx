@@ -198,8 +198,8 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
                 <tbody>{report.lineage.map(source => <tr key={source.variable}><th scope="row">{source.label}</th>{heatCountries.map(code => {
                   const item = cell(source.variable, code);
                   const share = item && item.expected ? item.observed / item.expected : 0;
-                  return <td key={code} className={item?.supported ? "" : "unsupported"} style={{ "--share": `${Math.round(share * 100)}%` } as CSSProperties}
-                    title={item?.supported ? `${source.label} · ${countryName(code)}: ${item.observed}/${item.expected} observed${item.first ? ` (${item.first}–${item.last})` : ""}` : `${source.label} is not published for ${countryName(code)}`} />;
+                  return <td key={code} className={!item?.supported ? "unsupported" : share < .6 ? "sparse" : ""} style={{ "--share": `${Math.round(share * 100)}%` } as CSSProperties}
+                    title={item?.supported ? `${source.label} · ${countryName(code)}: ${item.observed}/${item.expected} observed${item.first ? ` (${item.first}–${item.last})` : ""}` : `${source.label} is not published for ${countryName(code)}`}>{item?.supported ? `${Math.round(share * 100)}%` : "—"}</td>;
                 })}</tr>)}</tbody>
               </table>
             </div>

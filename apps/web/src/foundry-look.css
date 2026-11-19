@@ -1,0 +1,122 @@
+/* Overview and Explore in the Data Foundry look: glowing gradient heroes, 14px cards that rise in,
+   emerald focus glow, segmented pills and gradient actions. ":root:is(*, [data-theme])" outranks the
+   per-theme rules elsewhere so one rule serves light and dark. */
+
+/* Heroes: Overview's headline strip and Explore's page heading. */
+.snapshot-strip, .page-heading.page-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, #0b5a78 100%);
+  box-shadow: 0 18px 40px -26px #0b5a78;
+}
+:root:is(*, [data-theme]) .snapshot-strip, :root:is(*, [data-theme]) .page-heading.page-hero { border-radius: 14px; }
+.snapshot-strip::before, .page-heading.page-hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -70% -8% auto auto; width: 460px; height: 460px; border-radius: 50%;
+  background: radial-gradient(circle, #39d5e550 0%, transparent 65%); animation: look-drift 9s ease-in-out infinite alternate; pointer-events: none;
+}
+.page-heading.page-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; color: #f2f8ff; }
+.page-heading.page-hero h1 { color: #fff; }
+.page-heading.page-hero p { color: #c9dcee; margin-top: 5px; }
+:root:is(*, [data-theme]) .page-heading.page-hero .mobile-ask { flex: none; gap: 6px; padding: 9px 14px; border: 1px solid #ffffff2e; border-radius: 999px; background: #ffffff1a; color: #fff; }
+.page-heading.page-hero::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, #ffffff12 50%, transparent 65%); transform: translateX(-100%); animation: look-shine 6s ease-in-out infinite;
+}
+
+/* Cards: same radius, surface and depth as Foundry's recipe and bay. */
+:root:is(*, [data-theme]) :is(.variable-plot, .dashboard-chart-card, .dashboard-category, .explore-filters) {
+  border-radius: 14px; background: var(--surface); border-color: var(--line);
+  box-shadow: 0 1px 2px #0b1e300a, 0 10px 28px -22px #0b1e3040;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:root:is(*, [data-theme]) :is(.variable-plot, .dashboard-chart-card):hover { box-shadow: 0 1px 2px #0b1e300f, 0 16px 34px -20px #0b5a7859; }
+:root:is(*, [data-theme]) .dashboard-category:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -20px #0b5a7859; }
+/* The focused plot glows like a chosen Foundry variable. */
+:root:is(*, [data-theme]) .variable-plot.active-plot {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 1px var(--emerald), 0 14px 30px -18px var(--emerald);
+  background: linear-gradient(180deg, var(--mint), var(--surface) 140px);
+}
+:root:is(*, [data-theme]) .dashboard-category h2 { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--emerald); }
+
+/* Cards rise in on load, one after another. Backwards fill only, so drag and focus styles are untouched afterwards. */
+:is(.variable-grid, .dashboard-charts, .dashboard-categories) > * { animation: look-rise .45s ease backwards; }
+:is(.variable-grid, .dashboard-charts, .dashboard-categories) > :nth-child(2) { animation-delay: .06s; }
+:is(.variable-grid, .dashboard-charts, .dashboard-categories) > :nth-child(3) { animation-delay: .12s; }
+:is(.variable-grid, .dashboard-charts, .dashboard-categories) > :nth-child(n+4) { animation-delay: .18s; }
+
+/* Segmented controls (frequency, line/bars) as Foundry pills in a tinted track. */
+:root:is(*, [data-theme]) .variable-plot .chart-type-switch { gap: 3px; padding: 3px; height: 36px; border: 0; border-radius: 10px; background: var(--mint); overflow: visible; }
+:root:is(*, [data-theme]) .variable-plot .chart-type-switch button { border-radius: 7px; color: var(--muted); background: transparent; transition: background .15s ease, color .15s ease; }
+:root:is(*, [data-theme]) .variable-plot .chart-type-switch button:hover { color: var(--forest); }
+:root:is(*, [data-theme]) .variable-plot .chart-type-switch button[aria-pressed="true"] { background: var(--surface); color: var(--forest); font-weight: 600; box-shadow: 0 1px 4px #0b1e3026; }
+
+/* "Use in Ask" becomes a pill; once chosen it carries Foundry's run gradient. */
+:root:is(*, [data-theme]) .variable-plot .plot-focus { height: 36px; border-radius: 999px; border-color: var(--line); background: var(--surface); color: var(--forest); }
+:root:is(*, [data-theme]) .variable-plot .plot-focus.selected { border-color: transparent; color: #fff; background: linear-gradient(120deg, #172d4b, #087e9b 60%, #23b8cf); box-shadow: 0 8px 20px -12px #087e9b; }
+
+/* Range buttons as Foundry preset pills. */
+:root:is(*, [data-theme]) .chart-ranges { gap: 4px; }
+:root:is(*, [data-theme]) .chart-ranges button { border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+:root:is(*, [data-theme]) .chart-ranges button:hover:not(:disabled) { border-color: var(--emerald); color: var(--forest); background: var(--surface); }
+:root:is(*, [data-theme]) .chart-ranges button[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--surface); }
+
+/* Explore's filter bar counts and the Overview metric chips pick up the emerald accent. */
+:root:is(*, [data-theme]) :is(.explore-select-count, .explore-selection-count) { background: var(--mint); color: var(--emerald); font-weight: 650; }
+
+@keyframes look-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes look-drift { to { transform: translate(-70px, 40px) scale(1.1); } }
+@keyframes look-shine { 0%, 70% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .snapshot-strip::before, .page-heading.page-hero::before, .page-heading.page-hero::after,
+  :is(.variable-grid, .dashboard-charts, .dashboard-categories) > * { animation: none; }
+}
+@media (max-width: 650px) {
+  .page-heading.page-hero { padding: 18px 16px; }
+}
+
+/* Site motion: pages and their parts arrive with a short rise, controls answer hover and press. */
+.page-heading, .macro-dashboard, .explore-workspace, .foundry, .about-panel { animation: look-rise .4s ease backwards; }
+.snapshot-metric { animation: look-rise .45s ease backwards; transition: transform .18s ease, background-color .18s ease; }
+.snapshot-metric:nth-child(2) { animation-delay: .05s; } .snapshot-metric:nth-child(3) { animation-delay: .1s; }
+.snapshot-metric:nth-child(4) { animation-delay: .15s; } .snapshot-metric:nth-child(5) { animation-delay: .2s; }
+.snapshot-metric:nth-child(n+6) { animation-delay: .25s; }
+.snapshot-metric:hover { transform: translateY(-2px); }
+.change-chip { animation: look-pop .35s .3s ease backwards; }
+
+/* Navigation: the active tab glows; others brighten on hover. */
+.topbar nav a { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .15s ease; }
+.topbar nav a.active { box-shadow: 0 6px 16px -8px #087e9b; }
+.topbar nav a:not(.active):hover { transform: translateY(-1px); }
+
+/* Every button gives a small press. */
+button:not(:disabled), .icon-button { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+button:not(:disabled):active { transform: scale(.97); }
+.icon-button:not(:disabled):hover { transform: translateY(-1px); }
+
+/* Ask: topic chips lift, suggestions slide their arrow forward. */
+.assistant-topics button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px #0b1e3080; }
+.suggestions button svg { transition: transform .18s ease; }
+.suggestions button:hover svg { transform: translateX(3px); }
+
+@keyframes look-pop { from { opacity: 0; transform: scale(.85); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-heading, .macro-dashboard, .explore-workspace, .foundry, .about-panel, .snapshot-metric, .change-chip { animation: none; }
+  button:not(:disabled):active, .icon-button:not(:disabled):hover, .snapshot-metric:hover, .topbar nav a:not(.active):hover, .assistant-topics button:not(:disabled):hover { transform: none; }
+}
+
+/* Foundry coverage map: even cells that print their observed share, upright country codes, no inherited table lines. */
+:root:is(*, [data-theme]) .foundry-heatmap { border-spacing: 4px; font-size: 10px; }
+:root:is(*, [data-theme]) .foundry-heatmap :is(th, td) { border: 0; padding: 0; background-clip: padding-box; }
+:root:is(*, [data-theme]) .foundry-heatmap thead th { writing-mode: horizontal-tb; transform: none; height: auto; padding: 0 0 2px; text-align: center; font-size: 10px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
+:root:is(*, [data-theme]) .foundry-heatmap tbody th { padding: 0 12px 0 0; max-width: 190px; font-size: 11px; font-weight: 600; color: var(--forest); text-align: right; }
+:root:is(*, [data-theme]) .foundry-heatmap td {
+  width: 54px; min-width: 54px; height: 30px; border-radius: 8px; text-align: center; vertical-align: middle;
+  font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--surface);
+  background: color-mix(in srgb, var(--emerald) var(--share), var(--mint));
+  animation: look-pop .3s ease backwards; transition: transform .12s ease, box-shadow .12s ease;
+}
+:root:is(*, [data-theme]) .foundry-heatmap td.sparse { color: var(--forest); background: color-mix(in srgb, #c27a12 calc(100% - var(--share)), var(--mint)); }
+:root:is(*, [data-theme]) .foundry-heatmap td.unsupported { color: var(--muted); background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px); }
+:root:is(*, [data-theme]) .foundry-heatmap td:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--emerald); }
+:root:is(*, [data-theme]) .foundry-legend i { width: 90px; background: linear-gradient(90deg, #c27a12, var(--mint) 50%, var(--emerald)); }
+@media (prefers-reduced-motion: reduce) { .foundry-heatmap td { animation: none; } }
