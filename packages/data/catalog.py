@@ -47,7 +47,8 @@ def _oecd(
         "oecd_key": key,
         "oecd_unit_measure": unit_measure,
         # Reviewed against the OECD responses of 2026-11-16; aggregates (EA20, G7, OECD...) are not countries.
-        "countries": countries.split(),
+        # Only economies in countries.json; the OECD lists may name excluded ones.
+        "countries": [code for code in countries.split() if code in ALL_COUNTRIES],
         "allowed_transforms": LEVEL_TRANSFORMS if level else ["level"],
         "kind": "level" if level else "rate",
         "family": family or identifier,
@@ -292,7 +293,10 @@ def _catalog():
         manifest = json.loads(Path(__file__).with_name("snapshots").joinpath("manifest.json").read_text(encoding="utf-8"))
         availability = {bundle["indicator_id"]: bundle.get("availability", {}) for bundle in manifest["bundles"]}
         for indicator in result["indicators"]:
-            indicator["availability"] = availability.get(indicator["id"], {})
+            # shortcut: snapshots may still hold rows for excluded economies until rebuilt; hide them here.
+            indicator["availability"] = {
+                code: span for code, span in availability.get(indicator["id"], {}).items() if code in indicator["countries"]
+            }
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return result

@@ -400,10 +400,6 @@
       "label": "Isle of Man"
     },
     {
-      "code": "ISR",
-      "label": "Israel"
-    },
-    {
       "code": "ITA",
       "label": "Italy",
       "ecb_code": "IT"
@@ -628,6 +624,10 @@
     {
       "code": "PLW",
       "label": "Palau"
+    },
+    {
+      "code": "PSE",
+      "label": "Palestine"
     },
     {
       "code": "PAN",
@@ -883,10 +883,6 @@
     {
       "code": "VIR",
       "label": "Virgin Islands (U.S.)"
-    },
-    {
-      "code": "PSE",
-      "label": "West Bank and Gaza"
     },
     {
       "code": "YEM",

@@ -9,6 +9,10 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1] / "packages" / "data"
+# Display names that differ from the World Bank name; the code stays the provider's.
+LABELS = {"PSE": "Palestine"}
+# Economies the product does not cover.
+EXCLUDED = {"ISR"}
 
 
 def sync_countries():
@@ -26,9 +30,9 @@ def sync_countries():
     areas = {row["REF_AREA"] for row in csv.DictReader(io.StringIO(ecb.text))}
     countries = []
     for country in records:
-        if country["region"]["id"] == "NA":
+        if country["region"]["id"] == "NA" or country["id"] in EXCLUDED:
             continue  # Regional/income aggregates are not countries or economies.
-        entry = {"code": country["id"], "label": country["name"]}
+        entry = {"code": country["id"], "label": LABELS.get(country["id"], country["name"])}
         if country["iso2Code"] in areas:
             entry["ecb_code"] = country["iso2Code"]
         countries.append(entry)
