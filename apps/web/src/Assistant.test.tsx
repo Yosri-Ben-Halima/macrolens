@@ -36,7 +36,6 @@ const props = () => ({
   revision: 0,
   capabilities: { ai_enabled: true, agent_mode: "live" as const },
   openChart: vi.fn(),
-  selectIndicator: vi.fn(),
   inspect: vi.fn(),
   close: vi.fn(),
 });

@@ -43,7 +43,6 @@ import { safeUrl, transformLabels } from "./types";
 import type { AppState } from "./app-state";
 import type { ActionOutcome, ViewChange } from "./agent-actions";
 import "./ask-panel.css";
-import { familyHeads, variantsOf } from "./explore-view";
 const Chart = lazy(() => import("./Chart"));
 const VegaChart = lazy(() => import("./VegaChart"));
 export interface AssistantProps {
@@ -54,7 +53,6 @@ export interface AssistantProps {
   revision: number;
   capabilities: Capabilities | null;
   openChart: (selection: Selection, type: "line" | "bar") => void;
-  selectIndicator: (id: string) => void;
   inspect: (evidence: Evidence) => void;
   close: () => void;
   /** Counts the user's own view changes; Ask's change is cancelled if it moved after the question was sent. */
@@ -103,26 +101,6 @@ const toolLabels: Record<string, string> = {
   change_view: "Updating your view",
   compose_answer: "Writing the answer",
 };
-const topicNames: Record<string, string> = {
-  gdp_growth: "GDP",
-  gdp_per_capita: "Income",
-  inflation_cpi: "Inflation",
-  hicp_annual_rate: "HICP",
-  unemployment: "Labor market",
-  population: "Population",
-  exports_pct_gdp: "Trade",
-  unemployment_monthly: "Labor market",
-  cpi_monthly: "Inflation",
-  yield_10y: "Bond yields",
-  industrial_production: "Industry",
-  retail_volume: "Retail",
-  consumer_confidence: "Consumer mood",
-  business_confidence: "Business mood",
-  gdp_growth_quarterly: "GDP",
-  gdp_growth_qoq: "GDP q/q",
-  exports_pct_gdp_quarterly: "Trade",
-  house_prices: "Housing",
-};
 
 const stepLabel = (activity: Activity) =>
   activity.kind === "status" ? activity.message : toolLabels[activity.name ?? ""] ?? "Working";
@@ -139,7 +117,6 @@ export default function Assistant({
   revision,
   capabilities,
   openChart,
-  selectIndicator,
   inspect,
   close,
   viewVersion = 0,
@@ -465,21 +442,7 @@ export default function Assistant({
           <div className="assistant-welcome">
             <div className="assistant-intro">
               <h3>Hi, I’m MacroLens.</h3>
-              <p>
-                Choose a topic, compare countries, and follow every answer to its
-                source.
-              </p>
-            </div>
-            <div className="assistant-topics" aria-label="Macroeconomic topics">
-              {familyHeads(catalog).map((item) => (
-                <button
-                  key={item.id}
-                  aria-pressed={variantsOf(catalog, item.id).some((variant) => variant.id === selection.indicator_id)}
-                  onClick={() => selectIndicator(item.id)}
-                >
-                  {topicNames[item.id] ?? item.label}
-                </button>
-              ))}
+              <p>Ask about the data above, or start with one of these.</p>
             </div>
             <div className="suggestions">
               <button
