@@ -1,0 +1,236 @@
+<style>
+  .dir { margin: 0 0 28px; }
+  .dir-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; cursor: pointer; padding: 6px 10px; border-radius: 10px; border: 2px solid transparent; }
+  .dir-head.selected { border-color: #087e9b; background: #087e9b10; }
+  .dir-head h3 { margin: 0; font-size: 16px; } .dir-head span { font-size: 12px; color: #5b6b7c; }
+  .strip { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 14px; }
+  .stage { flex: none; display: grid; gap: 6px; }
+  .stage > em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #5b6b7c; text-transform: uppercase; }
+  .panel { width: 290px; height: 610px; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; font: 11px/1.45 Inter, system-ui, sans-serif; box-shadow: 0 16px 36px -26px #0b5a78; text-align: left; position: relative; }
+  .panel * { box-sizing: border-box; }
+  .hdr { display: flex; align-items: center; gap: 9px; padding: 12px; flex: none; }
+  .hdr b { font-size: 13px; } .hdr small { display: block; font-size: 9.5px; opacity: .75; }
+  .mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; flex: none; }
+  .x { margin-left: auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; }
+  .body { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 9px; padding: 10px 12px; position: relative; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10px; white-space: nowrap; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .q { align-self: flex-end; max-width: 80%; padding: 7px 10px; border-radius: 12px 12px 4px 12px; }
+  .src { display: inline-flex; gap: 4px; align-items: center; padding: 3px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 600; }
+  .cite { font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 4px; vertical-align: 1px; }
+  .tools { font-size: 9.5px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #0b8f6b; flex: none; }
+  .dot.live { background: #23b8cf; box-shadow: 0 0 0 3px #23b8cf33; }
+  .steps { display: grid; gap: 3px; font-size: 9.5px; padding-left: 12px; }
+  .caret { display: inline-block; width: 6px; height: 11px; background: currentColor; opacity: .6; vertical-align: -1px; margin-left: 2px; }
+  .composer { padding: 9px 10px 10px; flex: none; }
+  .box { display: flex; align-items: flex-end; gap: 7px; padding: 8px 8px 8px 11px; border-radius: 11px; }
+  .box span { flex: 1; font-size: 11px; opacity: .6; padding-bottom: 3px; }
+  .send { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; color: #fff; background: linear-gradient(120deg, #172d4b, #087e9b 60%, #23b8cf); flex: none; }
+  .send.stop { background: #c2412d; font-size: 10px; }
+  .fine { font-size: 8.5px; opacity: .6; margin-top: 5px; text-align: center; }
+  .suggest { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 10px; font-size: 10.5px; }
+  .hello b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .receipt { display: grid; gap: 3px; padding: 8px 10px; border-radius: 10px; font-size: 10px; }
+  .receipt b { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+  .chart { height: 74px; border-radius: 9px; position: relative; overflow: hidden; }
+  .chart svg { position: absolute; inset: 8px 8px 20px; width: calc(100% - 16px); height: calc(100% - 28px); }
+  .chart span { position: absolute; left: 9px; bottom: 5px; font-size: 9.5px; font-weight: 600; }
+  .fold { padding: 7px 10px; border-radius: 10px; font-size: 10.5px; display: flex; justify-content: space-between; opacity: .85; }
+  .jump { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #fff; background: #13273b; box-shadow: 0 6px 16px -6px #0b1e30; }
+  .err { display: grid; gap: 6px; padding: 10px; border-radius: 10px; font-size: 10.5px; }
+  .err .btn { justify-self: start; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+
+  /* A: clean card */
+  .a { background: #fff; color: #152b46; border: 1px solid #dfe3e7; }
+  .a .hdr { background: linear-gradient(120deg, #13273f, #172d4b 45%, #0b5a78); color: #fff; }
+  .a .mark { background: #ffffff1c; color: #39d5e5; } .a .x { background: #ffffff14; }
+  .a .ctx { display: flex; gap: 5px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid #e6edf3; background: #f6f9fc; flex: none; }
+  .a .ctx .chip { background: #fff; border: 1px solid #dfe3e7; }
+  .a .ctx .chip.edit { border-style: dashed; color: #087e9b; }
+  .a .q { background: #e6eef6; color: #13273b; }
+  .a .tools, .a .steps { color: #626a72; }
+  .a .cite { background: #e6f5fa; color: #087e9b; }
+  .a .src { background: #f2f6fa; color: #24526b; border: 1px solid #dfe3e7; }
+  .a .follow .chip, .a .topics .chip { border: 1px solid #cfe6ee; color: #087e9b; background: #fff; }
+  .a .topics .chip.on { background: #13273b; border-color: #13273b; color: #fff; }
+  .a .suggest { border: 1px solid #dfe3e7; color: #152b46; }
+  .a .composer { border-top: 1px solid #e6edf3; }
+  .a .box { border: 1px solid #ccd8e4; }
+  .a .receipt { background: #f0faf6; border: 1px solid #c8eadc; color: #075f4a; }
+  .a .chart { background: #f6f9fc; border: 1px solid #dfe3e7; color: #24526b; }
+  .a .fold { background: #f6f9fc; border: 1px solid #e6edf3; }
+  .a .err { background: #fff0ed; border: 1px solid #f3c9bf; color: #803524; } .a .err .btn { background: #fff; border: 1px solid #f3c9bf; }
+
+  /* B: dark glass */
+  .b { background: linear-gradient(170deg, #13273f 0%, #172d4b 45%, #0b5a78 100%); color: #e8f2fb; }
+  .b .mark { background: #ffffff14; color: #39d5e5; box-shadow: inset 0 0 0 1px #ffffff22; } .b .x { background: #ffffff10; }
+  .b .ctx { margin: 0 12px; padding: 8px 10px; border-radius: 10px; background: #ffffff0f; box-shadow: inset 0 0 0 1px #ffffff1a; display: grid; gap: 2px; flex: none; }
+  .b .ctx small { font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #39d5e5; font-weight: 700; }
+  .b .q { background: #39d5e5; color: #0c2e46; font-weight: 500; }
+  .b .card { display: grid; gap: 7px; padding: 10px; border-radius: 11px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff17; }
+  .b .tools, .b .steps { color: #b8cde2; }
+  .b .cite { background: #39d5e533; color: #9fe6f5; }
+  .b .src { background: #ffffff12; color: #dff6fb; }
+  .b .follow .chip, .b .topics .chip { background: #ffffff10; color: #dff6fb; box-shadow: inset 0 0 0 1px #ffffff22; }
+  .b .topics .chip.on { background: #39d5e5; color: #0c2e46; }
+  .b .suggest { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1c; }
+  .b .box { background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff26; }
+  .b .composer { background: #0b1e3033; }
+  .b .receipt { background: #0b8f6b2e; box-shadow: inset 0 0 0 1px #2dc49a55; color: #bff3e2; }
+  .b .chart { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1c; color: #dff6fb; }
+  .b .fold { background: #ffffff0a; }
+  .b .err { background: #c2412d2e; box-shadow: inset 0 0 0 1px #e0664f66; color: #ffd9d1; } .b .err .btn { background: #ffffff14; }
+  .b .jump { background: #39d5e5; color: #0c2e46; }
+
+  /* C: context first, timeline */
+  .c { background: #f6f9fc; color: #152b46; border: 1px solid #dfe3e7; }
+  .c .hdr { background: #fff; border-bottom: 1px solid #e6edf3; }
+  .c .mark { background: linear-gradient(135deg, #004284, #39b5d0); color: #fff; } .c .x { background: #f2f6fa; color: #536b82; }
+  .c .ctx { margin: 10px 12px 0; padding: 9px 10px; border-radius: 11px; background: linear-gradient(120deg, #13273f, #172d4b 45%, #0b5a78); color: #fff; display: grid; gap: 5px; flex: none; }
+  .c .ctx .k { font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #9fe6f5; font-weight: 700; }
+  .c .ctx .chip { background: #ffffff1a; color: #fff; }
+  .c .rail { border-left: 2px solid #dfe3e7; margin-left: 5px; padding-left: 12px; display: grid; gap: 10px; }
+  .c .turn { position: relative; display: grid; gap: 6px; }
+  .c .turn::before { content: ""; position: absolute; left: -18px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid #087e9b; }
+  .c .turn.live::before { background: #23b8cf; border-color: #23b8cf; box-shadow: 0 0 0 3px #23b8cf33; }
+  .c .qtext { font-weight: 650; font-size: 11.5px; }
+  .c .card { display: grid; gap: 7px; padding: 10px; border-radius: 11px; background: #fff; border: 1px solid #dfe3e7; }
+  .c .tools, .c .steps { color: #626a72; }
+  .c .cite { background: #e6f5fa; color: #087e9b; }
+  .c .src { background: #f2f6fa; color: #24526b; }
+  .c .follow .chip, .c .topics .chip { background: #e6eef6; color: #13273b; }
+  .c .topics .chip.on { background: #13273b; color: #fff; }
+  .c .suggest { background: #fff; border: 1px solid #dfe3e7; }
+  .c .composer { background: #fff; border-top: 1px solid #e6edf3; }
+  .c .box { background: #f6f9fc; border: 1px solid #ccd8e4; }
+  .c .receipt { background: #f0faf6; border: 1px solid #c8eadc; color: #075f4a; }
+  .c .chart { background: #fff; border: 1px solid #dfe3e7; color: #24526b; }
+  .c .fold { background: transparent; padding: 0; opacity: .7; }
+  .c .err { background: #fff0ed; border: 1px solid #f3c9bf; color: #803524; } .c .err .btn { background: #fff; border: 1px solid #f3c9bf; }
+
+  /* Hybrid: B look, A context strip */
+  .h { background: linear-gradient(170deg, #13273f 0%, #172d4b 45%, #0b5a78 100%); color: #e8f2fb; }
+  .h .mark { background: #ffffff14; color: #39d5e5; box-shadow: inset 0 0 0 1px #ffffff22; }
+  .h .x { background: #ffffff10; }
+  .h .ctx { margin: 0 12px; padding: 8px 10px; border-radius: 10px; background: #ffffff0f; box-shadow: inset 0 0 0 1px #ffffff1a; display: grid; gap: 2px; flex: none; }
+  .h .ctx small { font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #39d5e5; font-weight: 700; }
+  .h .q { background: #39d5e5; color: #0c2e46; font-weight: 500; }
+  .h .card { display: grid; gap: 7px; padding: 10px; border-radius: 11px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff17; }
+  .h .tools, .h .steps { color: #b8cde2; }
+  .h .cite { background: #39d5e533; color: #9fe6f5; }
+  .h .src { background: #ffffff12; color: #dff6fb; }
+  .h .follow .chip, .h .topics .chip { background: #ffffff10; color: #dff6fb; box-shadow: inset 0 0 0 1px #ffffff22; }
+  .h .topics .chip.on { background: #39d5e5; color: #0c2e46; }
+  .h .suggest { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1c; }
+  .h .box { background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff26; }
+  .h .composer { background: #0b1e3033; }
+  .h .receipt { background: #0b8f6b2e; box-shadow: inset 0 0 0 1px #2dc49a55; color: #bff3e2; }
+  .h .chart { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1c; color: #dff6fb; }
+  .h .fold { background: #ffffff0a; }
+  .h .err { background: #c2412d2e; box-shadow: inset 0 0 0 1px #e0664f66; color: #ffd9d1; }
+  .h .err .btn { background: #ffffff14; }
+  .h .jump { background: #39d5e5; color: #0c2e46; }
+  .h { background: linear-gradient(170deg, #13273f 0%, #172d4b 45%, #0b5a78 100%); color: #e8f2fb; }
+  .h .ctx { margin: 0; padding: 8px 12px; border-radius: 0; display: flex; gap: 5px; flex-wrap: wrap; background: #ffffff0a; box-shadow: none; border-top: 1px solid #ffffff14; border-bottom: 1px solid #ffffff14; }
+  .h .ctx .chip { background: #ffffff12; color: #eaf6fb; box-shadow: inset 0 0 0 1px #ffffff22; }
+  .h .ctx .chip.edit { background: transparent; color: #39d5e5; box-shadow: inset 0 0 0 1px #39d5e566; border: 0; }
+  .h .card > div:not(.tools):not(.steps):not(.chips):not(.receipt):not(.chart):not(.err) { color: #f2f8ff; font-size: 11.5px; line-height: 1.55; }
+
+  .receipt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .h .undo { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 8px; font-size: 10.5px; font-weight: 650; color: #0c2e46; background: #bff3e2; box-shadow: 0 4px 12px -6px #2dc49a; cursor: pointer; }
+  .thinking { display: flex; justify-content: center; margin: -2px 0 8px; }
+  .ring { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 38px; height: 38px; border-radius: 50%;
+    background: #ffffff10; box-shadow: inset 0 0 0 1px #39d5e555, 0 0 18px -4px #39d5e5aa; animation: ring-glow 1.6s ease-in-out infinite; }
+  .ring i { width: 5px; height: 5px; border-radius: 50%; background: #39d5e5; animation: dot-bounce 1.1s ease-in-out infinite; }
+  .ring i:nth-child(2) { animation-delay: .15s; } .ring i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+  @keyframes ring-glow { 50% { box-shadow: inset 0 0 0 1px #39d5e5aa, 0 0 24px -2px #39d5e5cc; } }
+  @media (prefers-reduced-motion: reduce) { .ring, .ring i { animation: none; } .ring i { opacity: .8; } }
+  .trace { font-size: 9.5px; color: #b8cde2; }
+  .trace summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+  .trace summary::-webkit-details-marker { display: none; }
+  .trace summary::after { content: "▸"; margin-left: 2px; transition: transform .15s; }
+  .trace[open] summary::after { transform: rotate(90deg); }
+  .trace ol { margin: 7px 0 2px; padding: 0 0 0 12px; display: grid; gap: 4px; border-left: 1px solid #ffffff22; list-style: none; }
+  .trace li { display: flex; gap: 4px; flex-wrap: wrap; } .trace li b { color: #9fe6f5; font-weight: 650; }
+  .trace li em { margin-left: auto; font-style: normal; opacity: .7; }
+  .trace li { align-items: baseline; }
+  .trace li .ok { color: #2dc49a; font-weight: 700; }
+  .trace li span:nth-child(2) { display: grid; } .trace li b { color: #eaf6fb !important; font-weight: 600; } .trace li small { font-size: 9px; opacity: .75; }
+  .h .steps .now { color: #9fe6f5; }
+</style>
+
+<h2>B with A’s context strip</h2>
+<p class="subtitle">The dark glass panel from B, with A’s context row: chips for country, variable and period, and a Change button, in a band under the header. Click “Reasoning” in stages 3 and 4 to expand it. Answer text is a touch larger and brighter than in B, for reading on dark. Same five stages as before; numbers are placeholders.</p>
+
+<div id="rows"></div>
+
+<script>
+(function () {
+  const ctxChips = ['France', 'GDP growth · As published', '1976–2025'];
+  const answer = `France's GDP growth averaged about <b>1.8%</b> since 1976 <span class="cite">E1</span>, slowing from above 3% in the late 1970s. The sharpest fall was <b>−7.4% in 2020</b> <span class="cite">E1</span>, then a 6.9% rebound in 2021.`;
+  const partial = `France's GDP growth averaged about <b>1.8%</b> since 1976 <span class="cite">E1</span>, slowing from above 3% in the late<span class="caret"></span>`;
+  const topics = ['GDP', 'Inflation', 'Labor market', 'Income', 'Population', 'Trade', 'HICP', 'Bond yields', 'Industry', 'Retail', 'Consumer mood', 'Business mood', 'GDP q/q', 'Housing'];
+  const spark = `<svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="#087e9b" stroke-width="1.6" points="0,12 8,10 16,14 24,11 32,15 40,13 48,16 56,14 64,15 72,13 80,29 86,6 92,15 100,17"/><polyline fill="none" stroke="#c27a12" stroke-width="1.6" points="0,14 8,13 16,15 24,12 32,17 40,15 48,19 56,15 64,16 72,15 80,27 86,9 92,16 100,18"/></svg>`;
+
+  const header = d => `<div class="hdr"><div class="mark">✦</div><div><b>Ask MacroLens</b><small>Reason from the data</small></div><div class="x">⇥</div></div>`;
+  const context = (d, chips = ctxChips) => (d === 'a' || d === 'h')
+    ? `<div class="ctx">${chips.map(c => `<span class="chip">${c}</span>`).join('')}<span class="chip edit">✎ Change</span></div>`
+    : d === 'b'
+      ? `<div class="ctx"><small>Context</small><div>${chips.join(' · ')}</div></div>`
+      : `<div class="ctx"><span class="k">Asking about</span><div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>`;
+  const composer = (stop = false) => `<div class="composer">${stop ? '<div class="thinking" role="status" aria-label="MacroLens is answering"><span class="ring"><i></i><i></i><i></i></span></div>' : ''}<div class="box"><span>${stop ? 'Ask a follow-up…' : 'Ask about your selection…'}</span><div class="send${stop ? ' stop' : ''}">${stop ? '■' : '➤'}</div></div><div class="fine">Answers cite public data. Check sources before drawing conclusions.</div></div>`;
+
+  // One question and its answer block, laid out per direction.
+  function turn(d, q, inner, live = false) {
+    if (d === 'c') return `<div class="turn${live ? ' live' : ''}"><div class="qtext">${q}</div>${inner.tools}<div class="card">${inner.body}</div>${inner.after || ''}</div>`;
+    const bubble = `<div class="q">${q}</div>`;
+    const block = (d === 'b' || d === 'h') ? `<div class="card">${inner.tools}${inner.body}</div>${inner.after || ''}` : `${inner.tools}${inner.body}${inner.after || ''}`;
+    return bubble + block;
+  }
+  const wrapTurns = (d, html) => d === 'c' ? `<div class="rail">${html}</div>` : html;
+
+  const stages = {
+    before: d => `${header(d)}${context(d)}<div class="body">
+      <div class="hello"><b>Hi, I'm MacroLens.</b>Pick a topic or ask anything about the data on screen. Every answer links to its source.</div>
+      <div class="chips topics">${topics.map((t, i) => `<span class="chip${i === 0 ? ' on' : ''}">${t}</span>`).join('')}</div>
+      <div class="suggest">Summarize this trend <span>→</span></div>
+      <div class="suggest">Explain the latest observation <span>→</span></div>
+      <div class="suggest">Build a chart from this selection <span>＋</span></div>
+    </div>${composer()}`,
+
+    streaming: d => `${header(d)}${context(d)}<div class="body">${wrapTurns(d, turn(d, 'Summarize this trend', {
+      tools: `<div class="tools"><span class="dot live"></span>Reasoning · step 3 of 4</div><div class="steps"><span>✓ Searching the catalog</span><span>✓ Fetching data · France, 1976–2025</span><span class="now">◌ Analysing the trend…</span></div>`,
+      body: `<div>${partial}</div>`,
+    }, true))}</div>${composer(true)}`,
+
+    answered: d => `${header(d)}${context(d)}<div class="body">${wrapTurns(d, turn(d, 'Summarize this trend', {
+      tools: `<details class="trace"><summary><span class="dot"></span>Reasoning · 4 steps</summary><ol><li><span class="ok">✓</span><span><b>Searching the catalog</b><small>GDP growth · World Bank</small></span><em>0.2s</em></li><li><span class="ok">✓</span><span><b>Fetching data</b><small>France, 1976–2025</small></span><em>0.9s</em></li><li><span class="ok">✓</span><span><b>Analysing the trend</b><small>average, lows, highs, latest</small></span><em>0.4s</em></li><li><span class="ok">✓</span><span><b>Writing the answer</b><small>with 2 citations</small></span><em>1.1s</em></li></ol></details>`,
+      body: `<div>${answer}</div><div class="chips"><span class="src">↗ Inspect source · World Bank</span></div>`,
+      after: `<div class="chips follow"><span class="chip">Compare with Germany</span><span class="chip">Show as index</span></div>`,
+    }))}</div>${composer()}`,
+
+    thread: d => `${header(d)}${context(d, ['France, Germany', 'GDP growth', '1976–2025'])}<div class="body">${wrapTurns(d,
+      (d === 'c' ? `<div class="turn"><div class="fold">Summarize this trend · answered</div></div>` : `<div class="fold"><span>Summarize this trend</span><span>▸</span></div>`) +
+      turn(d, 'Compare with Germany', {
+        tools: `<details class="trace"><summary><span class="dot"></span>Reasoning · 5 steps</summary><ol><li><span class="ok">✓</span><span><b>Updating your view</b><small>added Germany</small></span><em>0.1s</em></li><li><span class="ok">✓</span><span><b>Fetching data</b><small>Germany, 1976–2025</small></span><em>0.8s</em></li><li><span class="ok">✓</span><span><b>Comparing countries</b><small>shared period 1976–2025</small></span><em>0.3s</em></li><li><span class="ok">✓</span><span><b>Building a chart</b><small>France vs Germany</small></span><em>0.2s</em></li><li><span class="ok">✓</span><span><b>Writing the answer</b><small>with 1 citation</small></span><em>0.9s</em></li></ol></details>`,
+        body: `<div class="receipt"><b>View changed</b><div class="receipt-row"><span>Countries: France → France, Germany</span><span class="undo">↶ Undo</span></div></div><div>Germany grew a little faster on average, but fell less in 2020 <span class="cite">E2</span>.</div><div class="chart">${spark}<span>GDP growth · FRA vs DEU · Open in Explore →</span></div><div class="chips"><span class="src">↗ Inspect source · World Bank</span></div>`,
+      }))}<div class="jump">↓ Jump to latest</div></div>${composer()}`,
+
+    failed: d => `${header(d)}${context(d)}<div class="body">${wrapTurns(d, turn(d, 'Summarize this trend', {
+      tools: `<div class="tools"><span class="dot" style="background:#c2412d"></span>Stopped while fetching data</div>`,
+      body: `<div class="err"><b>The data provider didn't respond.</b>Nothing was calculated, so there's no partial answer to rely on.<span class="btn">↻ Retry</span></div>`,
+    }))}</div>${composer()}`,
+  };
+
+  const names = { h: 'B look · A context strip', a: 'A · Clean card', b: 'B · Dark glass', c: 'C · Context first, timeline' };
+  const blurbs = { h: 'Dark glass panel; context as a chip row under the header with a Change button', a: 'White panel, gradient header, context as chips', b: 'Whole panel on the banner gradient, frosted cards', c: 'Light panel, gradient context card, answers on a timeline' };
+  const labels = { before: '1 · Before asking', streaming: '2 · Answering', answered: '3 · Answered', thread: '4 · Longer thread', failed: '5 · Failed request' };
+  document.getElementById('rows').innerHTML = ['h'].map(d => `
+    <section class="dir">
+      <div class="dir-head" data-choice="${d}" onclick="toggleSelect(this)"><h3>${names[d]}</h3><span>${blurbs[d]}</span></div>
+      <div class="strip">${Object.keys(stages).map(s => `<div class="stage"><em>${labels[s]}</em><div class="panel ${d}">${stages[s](d)}</div></div>`).join('')}</div>
+    </section>`).join('');
+})();
+</script>
