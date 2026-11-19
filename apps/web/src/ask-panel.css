@@ -50,16 +50,14 @@
 .assistant-unavailable { margin: 0 0 12px; padding: 8px 10px; border-radius: 10px; background: #d39b0026; color: #ffe7a8; }
 
 /* Before the first question */
-.assistant-intro h3 { font-size: 15px; font-weight: 650; color: #fff; }
+.assistant-intro h3 { font-size: 16px; font-weight: 650; color: #fff; }
 .assistant-intro p { margin-top: 4px; color: var(--ask-muted); font-size: 12.5px; }
-.assistant-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
-.assistant-topics button { padding: 5px 11px; border: 0; border-radius: 999px; background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff22; color: #dff6fb; font-size: 11.5px; transition: transform .18s ease, background .18s ease; }
-.assistant-topics button:hover:not(:disabled) { background: #ffffff1f; transform: translateY(-1px); }
-.assistant-topics button[aria-pressed="true"] { background: var(--ask-cyan); box-shadow: none; color: var(--ask-ink); font-weight: 600; }
-.suggestions { display: flex; flex-direction: column; gap: 7px; }
-.suggestions button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 0; border-radius: 10px; background: var(--ask-glass); box-shadow: inset 0 0 0 1px var(--ask-glass-line); color: var(--ask-text); font-size: 12.5px; text-align: left; }
-.suggestions button:hover:not(:disabled) { background: #ffffff1a; }
-.suggestions button svg { flex: none; color: var(--ask-cyan); transition: transform .18s ease; }
+.assistant-welcome { padding: 6px 2px 0; }
+.suggestions { display: flex; flex-direction: column; margin-top: 16px; border-top: 1px solid #ffffff14; }
+.suggestions button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 2px; border: 0; border-bottom: 1px solid #ffffff14; border-radius: 0; background: none; color: #dbe9f6; font-size: 13px; text-align: left; }
+.suggestions button:hover:not(:disabled) { color: #fff; }
+.suggestions button svg { flex: none; color: #ffffff59; transition: transform .18s ease, color .18s ease; }
+.suggestions button:hover svg { color: var(--ask-cyan); }
 .suggestions button:hover svg { transform: translateX(3px); }
 
 /* A turn */
@@ -163,7 +161,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ask-generating, .ask-generating span { animation: none; }
   .ask-generating span { opacity: .8; }
-  .assistant-topics button:hover:not(:disabled), .suggestions button:hover svg { transform: none; }
+  .suggestions button:hover svg { transform: none; }
 }
 
 /* Phone drawer */

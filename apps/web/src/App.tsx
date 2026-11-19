@@ -127,7 +127,6 @@ export default function App() {
   }
   const assistantProps = {
     catalog, selection, revision, capabilities,
-    selectIndicator: chooseIndicator,
     inspect: (evidence: Evidence) => setInspector(evidence),
     close: () => setAssistantOpen(false),
     onChangeContext: () => {
