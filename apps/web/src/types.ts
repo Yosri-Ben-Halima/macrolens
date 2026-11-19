@@ -264,3 +264,27 @@ export type NextStep =
   | { kind: "sources"; label: string; evidence_id: string };
 const sourceNames: Record<string, string> = { world_bank: "World Bank", ecb: "ECB", oecd: "OECD" };
 export const sourceName = (source: string) => sourceNames[source] ?? source;
+
+/** Data Foundry recipe and feasibility report (packages/data/foundry.py). */
+export interface FoundryRecipe {
+  variables: { id: string; transform: string; base_period?: string }[];
+  countries: string[];
+  start_year: number;
+  end_year: number;
+  interval: "A" | "Q" | "M";
+  layout: "long" | "wide";
+  missing: "keep" | "drop";
+}
+export interface FoundryCheck { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string }
+export interface FoundryReport {
+  verdict: "ready" | "warnings" | "blocked";
+  checks: FoundryCheck[];
+  stats: { rows: number; columns: number; grid_cells: number; observed_cells: number; completeness: number; periods: number } | null;
+  coverage: { variable: string; country: string; supported: boolean; observed: number; expected: number; first: string | null; last: string | null }[];
+  columns: { name: string; type: string; unit?: string; description: string }[];
+  preview: Record<string, string | number | boolean | null>[];
+  lineage: { variable: string; label: string; source: string; source_code: string; source_url: string; retrieved_at: string; data_mode: string; is_fallback: boolean; unit: string; frequency: string }[];
+}
+const BASE_FORMAT: Record<string, RegExp> = { A: /^\d{4}$/, Q: /^\d{4}-Q[1-4]$/, M: /^\d{4}-(0[1-9]|1[0-2])$/ };
+/** An index base period written in the variable's own frequency (YYYY, YYYY-Qn or YYYY-MM). */
+export const validBase = (frequency: string, base: string) => BASE_FORMAT[frequency]?.test(base) ?? false;
