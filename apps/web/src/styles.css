@@ -169,7 +169,6 @@ small,
 [data-theme="dark"] body { background: #0d1926; color: #e4edf7; }
 [data-theme="dark"] .topbar,
 [data-theme="dark"] .topbar nav,
-[data-theme="dark"] .toolbar-search,
 [data-theme="dark"] .chart-panel,
 [data-theme="dark"] .comparison-panel,
 [data-theme="dark"] .about-panel,
@@ -178,15 +177,12 @@ small,
 [data-theme="dark"] .country-options,
 [data-theme="dark"] .country-list label { background: #142332; border-color: #294156; color: #e4edf7; }
 [data-theme="dark"] .topbar nav a,
-[data-theme="dark"] .toolbar-search,
-[data-theme="dark"] .toolbar-search select,
 [data-theme="dark"] .dashboard-card-heading>span,
 [data-theme="dark"] .dashboard-chart-footer,
 [data-theme="dark"] .dashboard-category>header>span,
 [data-theme="dark"] .category-metric small,
 [data-theme="dark"] .muted { color: #aab8c8; }
 [data-theme="dark"] .topbar nav a.active { background: #55cbe2; color: #102438; }
-[data-theme="dark"] .toolbar-search select,
 [data-theme="dark"] select,
 [data-theme="dark"] input,
 [data-theme="dark"] textarea { background-color: #142332; color: #e4edf7; }
@@ -260,16 +256,6 @@ small,
 .topbar nav a.active {
   background: var(--forest);
   color: #fff;
-}
-.help-button {
-  border: 1px solid var(--line);
-  background: #fff;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 7px;
-  color: #6a727a;
 }
 .workspace {
   display: grid;
@@ -1145,12 +1131,6 @@ td small {
   }
   .topbar .brand {
     font-size: 21px;
-  }
-  .help-button {
-    width: 29px;
-    height: 29px;
-    margin-left: auto;
-    order: 1;
   }
   .topbar nav {
     margin: 0;

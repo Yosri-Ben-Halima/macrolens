@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { pickVariable } from "./pick";
 test.beforeEach(async ({ page }, info) => {
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": info.project.name === "mobile" ? "192.0.2.221" : "192.0.2.220" });
   await page.route("**/api/v1/**", async route => {
@@ -35,7 +36,7 @@ test("Explore merges variable plots, country choice, range buttons and sources",
 });
 test("Ask uses the focused plot and opens its generated chart in Explore", async ({ page }, info) => {
   await page.goto("/explore");
-  await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
+  await pickVariable(page, "Population");
   await expect(page.locator(".active-plot").getByRole("button", { name: "Sources & calculations" })).toBeVisible();
   if (info.project.name === "mobile") await page.getByRole("button", { name: "Ask", exact: true }).click();
   const assistant = info.project.name === "mobile" ? page.getByRole("dialog") : page.locator(".desktop-assistant");

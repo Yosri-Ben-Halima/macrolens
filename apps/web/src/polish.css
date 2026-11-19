@@ -73,7 +73,6 @@
   .dashboard-card-heading > span { display: none; }
   .dashboard-card-heading h2 { font-size: 13px; }
   .dashboard-category h2 { font-size: 12px; }
-  .toolbar-search select { font-size: 12px; }
   .dashboard-bottom, .dashboard-bottom > button { font-size: 11px; }
   /* Leave room so the floating Ask button never sits on the last card's controls. */
   .workspace { padding-bottom: 84px; }
@@ -101,6 +100,15 @@
 
 /* Ask can be hidden on desktop: the analysis takes the full width and a floating button brings Ask back. */
 .workspace.ask-hidden { grid-template-columns: minmax(0, 1fr); }
+/* Ask's width, once the user drags its left edge; the main column takes the rest. */
+.workspace.ask-sized:not(.ask-hidden) { grid-template-columns: minmax(0, 1fr) var(--ask-width); }
+.ask-resizer { position: absolute; top: 0; bottom: 0; left: -14px; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; border-radius: 6px; }
+.ask-resizer::after { content: ""; position: absolute; top: 50%; left: 4px; width: 4px; height: 44px; margin-top: -22px; border-radius: 4px; background: #8fa5bb66; transition: background .15s, height .15s, margin .15s; }
+.ask-resizer:hover::after, .ask-resizer:focus-visible::after, .ask-resizer:active::after { height: 80px; margin-top: -40px; background: #087e9b; }
+.ask-resizer:focus-visible { outline: none; }
+/* Chart grids follow the main column's own width (which Ask's size changes): one chart per row once two would be cramped. */
+main.analysis { container-type: inline-size; }
+@container (max-width: 760px) { main.analysis :is(.variable-grid, .dashboard-charts, .dashboard-categories) { grid-template-columns: minmax(0, 1fr); } }
 .ask-hidden .desktop-assistant { display: none; }
 .assistant-hide { margin-left: auto; color: #e6f7fb; }
 .assistant-hide:hover { background: #ffffff1f !important; }
