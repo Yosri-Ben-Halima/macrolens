@@ -41,8 +41,12 @@ jobs:
         working-directory: apps/web
 
   e2e:
-    # shortcut: pinned because Playwright 1.56 has no browser build for ubuntu-latest (26.04); unpin after upgrading Playwright
     runs-on: ubuntu-24.04
+    # Chromium and its system libraries come preinstalled, so no apt downloads (Ubuntu mirrors failed this job repeatedly).
+    # The tag must match @playwright/test in apps/web/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -55,7 +59,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: uv sync --locked
-      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - run: npm ci && npm run build
         working-directory: apps/web
       - run: npm run test:e2e
         working-directory: apps/web
