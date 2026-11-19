@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { pickVariable } from "./pick";
 import type { Page, TestInfo } from "@playwright/test";
 
 test.beforeEach(async ({ page }, info) => {
@@ -16,7 +17,7 @@ test.beforeEach(async ({ page }, info) => {
 
 async function openAsk(page: Page, info: TestInfo, allCountries = false) {
   await page.goto("/explore");
-  await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
+  await pickVariable(page, "Population");
   if (allCountries) {
     await page.getByRole("button", { name: /^Countries/ }).click();
     for (const country of ["Germany", "United States", "United Kingdom", "Tunisia"]) {
