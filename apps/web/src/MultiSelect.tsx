@@ -1,18 +1,21 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import "flag-icons/css/flag-icons.min.css";
 import "./exploration-controls.css";
 
 type MultiSelectProps = {
   label: string;
-  options: { value: string; label: string; disabled?: boolean }[];
+  options: { value: string; label: string; disabled?: boolean; /** ISO alpha-2 code: shows the country flag. */ flag?: string }[];
   value: string[];
   onChange: (next: string[]) => void;
   minSelected?: number;
   /** Adds a "Select all" row that toggles every option the search currently shows. */
   selectAll?: boolean;
+  /** One choice: radio rows, picking closes the panel. */
+  single?: boolean;
 };
 
-export default function MultiSelect({ label, options, value, onChange, minSelected = 1, selectAll = false }: MultiSelectProps) {
+export default function MultiSelect({ label, options, value, onChange, minSelected = 1, selectAll = false, single = false }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -64,8 +67,9 @@ export default function MultiSelect({ label, options, value, onChange, minSelect
       <button type="button" className="explore-select-trigger" ref={trigger}
         aria-labelledby={`${id}-label ${id}-summary`} aria-expanded={open} aria-controls={`${id}-panel`}
         onClick={() => { setQuery(""); setOpen(!open); }}>
+        {single && <Flag code={selected[0]?.flag} />}
         <span id={`${id}-summary`} className="explore-selection-summary" title={summary}>{summary || "Choose options"}</span>
-        <span className="explore-selection-count" aria-label={`${value.length} selected`}>{value.length}</span>
+        {!single && <span className="explore-selection-count" aria-label={`${value.length} selected`}>{value.length}</span>}
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && <div className="explore-select-panel" id={`${id}-panel`}>
@@ -80,15 +84,24 @@ export default function MultiSelect({ label, options, value, onChange, minSelect
           {matching.map((option) => {
             const checked = value.includes(option.value);
             return <label className="explore-select-option" key={option.value}>
-              <input type="checkbox" checked={checked} disabled={option.disabled || (checked && value.length <= minSelected)}
-                onChange={() => onChange(checked ? value.filter((item) => item !== option.value) : [...value, option.value])} />
+              {single
+                ? <input type="radio" name={`${id}-choice`} checked={checked} disabled={option.disabled}
+                  onChange={() => { onChange([option.value]); setOpen(false); trigger.current?.focus(); }} />
+                : <input type="checkbox" checked={checked} disabled={option.disabled || (checked && value.length <= minSelected)}
+                  onChange={() => onChange(checked ? value.filter((item) => item !== option.value) : [...value, option.value])} />}
+              <Flag code={option.flag} />
               <span>{option.label}</span>
             </label>;
           })}
           {matching.length === 0 && <p className="explore-select-empty">No matches. Try another name or code.</p>}
         </div>
-        <p className="explore-select-hint">{value.length} selected{minSelected > 0 ? ` · Keep at least ${minSelected}` : ""}</p>
+        {!single && <p className="explore-select-hint">{value.length} selected{minSelected > 0 ? ` · Keep at least ${minSelected}` : ""}</p>}
       </div>}
     </div>
   );
+}
+
+/** Country flag from the flag-icons sprites; nothing when the code is unknown. */
+function Flag({ code }: { code?: string }) {
+  return code ? <span className={`fi fi-${code.toLowerCase()} explore-flag`} aria-hidden="true" /> : null;
 }

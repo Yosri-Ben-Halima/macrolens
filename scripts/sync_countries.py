@@ -32,7 +32,7 @@ def sync_countries():
     for country in records:
         if country["region"]["id"] == "NA" or country["id"] in EXCLUDED:
             continue  # Regional/income aggregates are not countries or economies.
-        entry = {"code": country["id"], "label": LABELS.get(country["id"], country["name"])}
+        entry = {"code": country["id"], "label": LABELS.get(country["id"], country["name"]), "iso2": country["iso2Code"]}
         if country["iso2Code"] in areas:
             entry["ecb_code"] = country["iso2Code"]
         countries.append(entry)

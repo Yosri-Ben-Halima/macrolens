@@ -5,7 +5,7 @@ import YearRange from "./YearRange";
 import { api } from "./api";
 import { viewBounds } from "./explore-view";
 import type { Catalog, FoundryRecipe, FoundryReport } from "./types";
-import { formatValue, sourceName, transformLabels, validBase } from "./types";
+import { countryOptions, formatValue, sourceName, transformLabels, validBase } from "./types";
 import "./data-foundry.css";
 
 type Variable = { id: string; transform: string; base?: string };
@@ -144,7 +144,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
           {[...Object.entries(PRESETS), ["Euro area", ecb] as [string, string[]], ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
             <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
         </div>
-        <MultiSelect label="Countries" options={catalog.countries.map(item => ({ value: item.code, label: item.label }))} value={countries} onChange={setCountries} />
+        <MultiSelect label="Countries" options={countryOptions(catalog)} value={countries} onChange={setCountries} />
 
         <div className="foundry-step"><span className="foundry-step-number">3</span><div><h3>Duration & interval</h3><p>{years[1] - years[0] + 1} years</p></div></div>
         <YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} />

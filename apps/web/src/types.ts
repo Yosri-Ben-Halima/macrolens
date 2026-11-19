@@ -1,6 +1,8 @@
 export interface Country {
   code: string;
   label: string;
+  /** ISO 3166 alpha-2, for the flag. */
+  iso2?: string;
 }
 export interface Indicator {
   availability?: Record<string, { start: string; end: string }>;
@@ -288,3 +290,6 @@ export interface FoundryReport {
 const BASE_FORMAT: Record<string, RegExp> = { A: /^\d{4}$/, Q: /^\d{4}-Q[1-4]$/, M: /^\d{4}-(0[1-9]|1[0-2])$/ };
 /** An index base period written in the variable's own frequency (YYYY, YYYY-Qn or YYYY-MM). */
 export const validBase = (frequency: string, base: string) => BASE_FORMAT[frequency]?.test(base) ?? false;
+
+/** Country picker rows: code, name and flag. */
+export const countryOptions = (catalog: Catalog) => catalog.countries.map(item => ({ value: item.code, label: item.label, flag: item.iso2 }));

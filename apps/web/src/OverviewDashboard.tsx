@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, Globe2, RefreshCw } from "lucide-react";
+import { ArrowUpRight, BookOpen, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
 import { CardActions, DragHandle } from "./ChartCard";
 import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
-import { formatValue, frequencyLabel, sourceName } from "./types";
+import MultiSelect from "./MultiSelect";
+import { countryOptions, formatValue, frequencyLabel, sourceName } from "./types";
 import { changeSignal, levelSignal, toneStyle } from "./signals";
 import "./signals.css";
 
@@ -141,7 +142,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
 
   return <div className="macro-dashboard">
     <section className="snapshot-strip" aria-label="Economic snapshot">
-      <div className="snapshot-heading"><h1>Macroeconomics</h1><label><Globe2 size={13} /><select aria-label="Overview country" value={country} onChange={event => onCountry(event.target.value)}>{catalog.countries.map(item => <option value={item.code} key={item.code}>{item.label}</option>)}</select></label><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
+      <div className="snapshot-heading"><h1>Macroeconomics</h1><div className="snapshot-country"><MultiSelect single label="Overview country" options={countryOptions(catalog)} value={[country]} onChange={next => onCountry(next[0])} /></div><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="snapshot-metrics">{cards.map(card => <button aria-label={`Select ${card.indicator.label}`} aria-pressed={selection.indicator_id === card.indicator.id} className={`snapshot-metric ${selection.indicator_id === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => onIndicator(card.indicator.id)}>
         <span>{({inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP"} as Record<string,string>)[card.indicator.id] ?? card.indicator.label}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>

@@ -6,7 +6,7 @@ from functools import cache
 from pathlib import Path
 
 _COUNTRY_METADATA = json.loads(Path(__file__).with_name("countries.json").read_text(encoding="utf-8"))
-COUNTRIES = [{"code": c["code"], "label": c["label"]} for c in _COUNTRY_METADATA["countries"]]
+COUNTRIES = [{"code": c["code"], "label": c["label"], "iso2": c["iso2"]} for c in _COUNTRY_METADATA["countries"]]
 ECB_COUNTRIES = {c["code"]: c["ecb_code"] for c in _COUNTRY_METADATA["countries"] if "ecb_code" in c}
 ALL_COUNTRIES = [c["code"] for c in COUNTRIES]
 LEVEL_TRANSFORMS = ["level", "pct_change", "yoy", "index_100"]
