@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickVariable } from "./pick";
 test("global country dropdown supports more than five countries and explains provider coverage", async ({ page }, info) => {
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": info.project.name === "mobile" ? "192.0.2.231" : "192.0.2.230" });
   await page.route("**/api/v1/**", async route => {
@@ -7,7 +8,7 @@ test("global country dropdown supports more than five countries and explains pro
     await route.continue({ url: url.href });
   });
   await page.goto("/explore");
-  await page.getByLabel("Find indicator", { exact: true }).selectOption("population");
+  await pickVariable(page, "Population");
   await page.getByRole("button", { name: /^Countries/ }).click();
   await expect(page.locator(".explore-select-options input")).toHaveCount(217);
   for (const [code, label] of [["DEU", "Germany"], ["CHN", "China"], ["IND", "India"], ["BRA", "Brazil"], ["JPN", "Japan"], ["ZAF", "South Africa"]]) {
