@@ -42,6 +42,7 @@ import { safeUrl, transformLabels } from "./types";
 import type { AppState } from "./app-state";
 import type { ActionOutcome, ViewChange } from "./agent-actions";
 import "./assistant-stream.css";
+import { familyHeads, variantsOf } from "./explore-view";
 const Chart = lazy(() => import("./Chart"));
 const VegaChart = lazy(() => import("./VegaChart"));
 export interface AssistantProps {
@@ -106,10 +107,10 @@ const topicNames: Record<string, string> = {
   yield_10y: "Bond yields",
   industrial_production: "Industry",
   retail_volume: "Retail",
-  consumer_confidence: "Sentiment",
-  business_confidence: "Sentiment",
+  consumer_confidence: "Consumer mood",
+  business_confidence: "Business mood",
   gdp_growth_quarterly: "GDP",
-  gdp_growth_qoq: "GDP",
+  gdp_growth_qoq: "GDP q/q",
   exports_pct_gdp_quarterly: "Trade",
   house_prices: "Housing",
 };
@@ -436,10 +437,10 @@ export default function Assistant({
           </p>
         </div>
         <div className="assistant-topics" aria-label="Macroeconomic topics">
-          {catalog.indicators.map((item) => (
+          {familyHeads(catalog).map((item) => (
             <button
               key={item.id}
-              aria-pressed={item.id === selection.indicator_id}
+              aria-pressed={variantsOf(catalog, item.id).some((variant) => variant.id === selection.indicator_id)}
               onClick={() => selectIndicator(item.id)}
             >
               {topicNames[item.id] ?? item.label}
