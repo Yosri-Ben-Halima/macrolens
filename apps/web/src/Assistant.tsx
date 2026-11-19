@@ -98,16 +98,42 @@ const toolLabels: Record<string, string> = {
   compare_countries: "Comparing countries",
   find_publications: "Checking official reports",
   create_chart: "Building a chart",
+  make_chart: "Building a chart",
   change_view: "Updating your view",
   compose_answer: "Writing the answer",
 };
+// The server's status phases, in the same plain words; an unknown phase keeps the server's message.
+const phaseLabels: Record<string, string> = {
+  checking_context: "Reading your question",
+  waiting_model: "Thinking",
+  retrying_model: "Waiting for the AI provider",
+  checking_answer: "Checking the answer",
+};
 
 const stepLabel = (activity: Activity) =>
-  activity.kind === "status" ? activity.message : toolLabels[activity.name ?? ""] ?? "Working";
-const reasoningLabel = (turn: Turn) => {
-  const count = turn.activities.length;
-  return turn.busy ? `Reasoning · step ${count}` : `Reasoning · ${count} ${count === 1 ? "step" : "steps"}`;
-};
+  activity.kind === "status" ? phaseLabels[activity.name ?? ""] ?? activity.message : toolLabels[activity.name ?? ""] ?? "Working";
+const rank = { complete: 0, failed: 1, stopped: 2, running: 3 } as const;
+interface Step { label: string; state: Activity["state"]; ms?: number }
+/** One line per distinct step, in first-seen order: the agent repeats "Thinking" between tools, and
+ *  calls the server rejected (the agent recovers from them) are hidden unless the request failed. */
+function reasoningSteps(turn: Turn): Step[] {
+  const steps: Step[] = [];
+  let current: Step | undefined;
+  for (const activity of turn.activities) {
+    if (activity.name === "unregistered_tool" || (activity.state === "failed" && !turn.error)) continue;
+    const label = stepLabel(activity);
+    let step = steps.find((item) => item.label === label);
+    if (!step) steps.push(step = { label, state: activity.state });
+    else if (rank[activity.state] > rank[step.state]) step.state = activity.state;
+    if (activity.ms !== undefined) step.ms = (step.ms ?? 0) + activity.ms;
+    current = step;
+  }
+  // Status events arrive already "complete"; while answering, the latest step is the one in progress.
+  if (turn.busy && current) current.state = "running";
+  return steps;
+}
+const reasoningLabel = (turn: Turn, count: number) =>
+  turn.busy ? `Reasoning · step ${count}` : `Reasoning · ${count} ${count === 1 ? "step" : "steps"}`;
 
 export default function Assistant({
   available = true,
@@ -323,6 +349,7 @@ export default function Assistant({
             {
               id: `status-${turn.activities.length}`,
               kind: "status",
+              ...(event.data.phase ? { name: event.data.phase } : {}),
               message: event.data.message,
               state: "complete",
             },
@@ -512,13 +539,14 @@ export default function Assistant({
                 );
             const interrupted = [...turn.activities].reverse().find((activity) => activity.state === "stopped" || activity.state === "failed");
             const stoppedWhile = interrupted ? `Stopped while ${stepLabel(interrupted).toLowerCase()}` : "Stopped";
-            const hasCard = turn.activities.length > 0 || !!markdown || !!result || !!turn.viewChange || turn.stopped || !!turn.error;
+            const steps = reasoningSteps(turn);
+            const hasCard = steps.length > 0 || !!markdown || !!result || !!turn.viewChange || turn.stopped || !!turn.error;
             const older = index < turns.length - 1;
             const content = (
               <>
                 {hasCard && (
                   <div className="answer-card">
-                    {turn.activities.length > 0 && (
+                    {steps.length > 0 && (
                       <details
                         className="tool-trace live-activity"
                         open={activityOpen[turn.id] ?? turn.busy}
@@ -530,23 +558,24 @@ export default function Assistant({
                             [turn.id]: !(previous[turn.id] ?? turn.busy),
                           }));
                         }}>
-                          {reasoningLabel(turn)}
+                          {reasoningLabel(turn, steps.length)}
                         </summary>
                         <ol>
-                          {turn.activities.map((activity) => (
+                          {steps.map((step) => (
                             <li
-                              key={activity.id}
-                              className={`activity-${activity.state}`}
+                              key={step.label}
+                              className={`activity-${step.state}`}
                             >
-                              {activity.state === "running" ? (
+                              {step.state === "running" ? (
                                 <LoaderCircle size={12} className="spin" />
-                              ) : activity.state === "failed" || activity.state === "stopped" ? (
+                              ) : step.state === "failed" || step.state === "stopped" ? (
                                 <Info size={12} />
                               ) : (
                                 <Check size={12} />
                               )}
-                              <span>{stepLabel(activity)}</span>
-                              {activity.ms !== undefined && <time>{(activity.ms / 1000).toFixed(1)}s</time>}
+                              <span>{step.label}</span>
+                              {/* Sub-second steps are local lookups; their time is noise. */}
+                              {step.ms !== undefined && step.ms >= 500 && <time>{(step.ms / 1000).toFixed(1)}s</time>}
                             </li>
                           ))}
                         </ol>
