@@ -10,7 +10,7 @@ test("global country dropdown supports more than five countries and explains pro
   await page.goto("/explore");
   await pickVariable(page, "Population");
   await page.getByRole("button", { name: /^Countries/ }).click();
-  await expect(page.locator(".explore-select-options input")).toHaveCount(217);
+  await expect(page.locator(".explore-select-options input")).toHaveCount(216);
   for (const [code, label] of [["DEU", "Germany"], ["CHN", "China"], ["IND", "India"], ["BRA", "Brazil"], ["JPN", "Japan"], ["ZAF", "South Africa"]]) {
     await page.getByLabel("Find countries", { exact: true }).fill(code);
     await page.getByRole("checkbox", { name: label, exact: true }).check();

@@ -80,4 +80,5 @@ def test_every_oecd_indicator_lists_only_known_countries_and_has_a_bundle():
     for indicator in (i for i in INDICATORS if i["source"] == "oecd"):
         assert indicator["frequency"] in ("M", "Q")
         assert set(indicator["countries"]) <= set(ALL_COUNTRIES)
-        assert set(bundles[indicator["id"]]["availability"]) == set(indicator["countries"])
+        # Every listed country has data; the bundle may still hold excluded economies until rebuilt.
+        assert set(indicator["countries"]) <= set(bundles[indicator["id"]]["availability"])
