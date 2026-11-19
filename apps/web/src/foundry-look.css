@@ -103,3 +103,20 @@ button:not(:disabled):active { transform: scale(.97); }
   .page-heading, .macro-dashboard, .explore-workspace, .foundry, .about-panel, .snapshot-metric, .change-chip { animation: none; }
   button:not(:disabled):active, .icon-button:not(:disabled):hover, .snapshot-metric:hover, .topbar nav a:not(.active):hover, .assistant-topics button:not(:disabled):hover { transform: none; }
 }
+
+/* Foundry coverage map: even cells that print their observed share, upright country codes, no inherited table lines. */
+:root:is(*, [data-theme]) .foundry-heatmap { border-spacing: 4px; font-size: 10px; }
+:root:is(*, [data-theme]) .foundry-heatmap :is(th, td) { border: 0; padding: 0; background-clip: padding-box; }
+:root:is(*, [data-theme]) .foundry-heatmap thead th { writing-mode: horizontal-tb; transform: none; height: auto; padding: 0 0 2px; text-align: center; font-size: 10px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
+:root:is(*, [data-theme]) .foundry-heatmap tbody th { padding: 0 12px 0 0; max-width: 190px; font-size: 11px; font-weight: 600; color: var(--forest); text-align: right; }
+:root:is(*, [data-theme]) .foundry-heatmap td {
+  width: 54px; min-width: 54px; height: 30px; border-radius: 8px; text-align: center; vertical-align: middle;
+  font-size: 10px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--surface);
+  background: color-mix(in srgb, var(--emerald) var(--share), var(--mint));
+  animation: look-pop .3s ease backwards; transition: transform .12s ease, box-shadow .12s ease;
+}
+:root:is(*, [data-theme]) .foundry-heatmap td.sparse { color: var(--forest); background: color-mix(in srgb, #c27a12 calc(100% - var(--share)), var(--mint)); }
+:root:is(*, [data-theme]) .foundry-heatmap td.unsupported { color: var(--muted); background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px); }
+:root:is(*, [data-theme]) .foundry-heatmap td:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--emerald); }
+:root:is(*, [data-theme]) .foundry-legend i { width: 90px; background: linear-gradient(90deg, #c27a12, var(--mint) 50%, var(--emerald)); }
+@media (prefers-reduced-motion: reduce) { .foundry-heatmap td { animation: none; } }
