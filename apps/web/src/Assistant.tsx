@@ -18,6 +18,7 @@ import {
   LoaderCircle,
   MessageCircle,
   PanelRightClose,
+  Pencil,
   Plus,
   RotateCcw,
   Send,
@@ -41,7 +42,7 @@ import type {
 import { safeUrl, transformLabels } from "./types";
 import type { AppState } from "./app-state";
 import type { ActionOutcome, ViewChange } from "./agent-actions";
-import "./assistant-stream.css";
+import "./ask-panel.css";
 import { familyHeads, variantsOf } from "./explore-view";
 const Chart = lazy(() => import("./Chart"));
 const VegaChart = lazy(() => import("./VegaChart"));
@@ -63,6 +64,8 @@ export interface AssistantProps {
   onUndo?: () => void;
   /** Collapses the desktop panel; the drawer on small screens keeps its own close button. */
   onHide?: () => void;
+  /** Opens Explore on its Variables picker, to change what Ask is looking at. */
+  onChangeContext?: () => void;
 }
 interface Activity {
   id: string;
@@ -70,6 +73,9 @@ interface Activity {
   name?: string;
   message: string;
   state: "running" | "complete" | "failed" | "stopped";
+  /** Browser-measured: when the step started, and how long it took. */
+  startedAt?: number;
+  ms?: number;
 }
 interface Turn {
   id: number;
@@ -83,16 +89,19 @@ interface Turn {
   retryAt?: number;
   viewChange?: { change: ViewChange; outcome: ActionOutcome | "undone" };
 }
+// Steps say what Ask is doing, never which tool it called.
 const toolLabels: Record<string, string> = {
-  analyze_series: "Analyze observations",
-  find_indicators: "Find indicators",
-  resolve_countries: "Find countries",
-  find_publications: "Find official context",
-  get_series: "Load observations",
-  compute_summary: "Summarize observations",
-  compare_countries: "Compare countries",
-  create_chart: "Prepare chart",
-  get_indicator_catalog: "Find indicators",
+  find_indicators: "Searching the catalog",
+  get_indicator_catalog: "Searching the catalog",
+  resolve_countries: "Finding countries",
+  get_series: "Fetching data",
+  analyze_series: "Analysing the data",
+  compute_summary: "Summarizing",
+  compare_countries: "Comparing countries",
+  find_publications: "Checking official reports",
+  create_chart: "Building a chart",
+  change_view: "Updating your view",
+  compose_answer: "Writing the answer",
 };
 const topicNames: Record<string, string> = {
   gdp_growth: "GDP",
@@ -115,7 +124,12 @@ const topicNames: Record<string, string> = {
   house_prices: "Housing",
 };
 
-const toolActivityLabel = (count: number) => `Tool activity · ${count} ${count === 1 ? "call" : "calls"}`;
+const stepLabel = (activity: Activity) =>
+  activity.kind === "status" ? activity.message : toolLabels[activity.name ?? ""] ?? "Working";
+const reasoningLabel = (turn: Turn) => {
+  const count = turn.activities.length;
+  return turn.busy ? `Reasoning · step ${count}` : `Reasoning · ${count} ${count === 1 ? "step" : "steps"}`;
+};
 
 export default function Assistant({
   available = true,
@@ -133,6 +147,7 @@ export default function Assistant({
   canUndo = false,
   onUndo,
   onHide,
+  onChangeContext,
 }: AssistantProps) {
   const messageId = useId();
   const [message, setMessage] = useState("");
@@ -347,13 +362,16 @@ export default function Assistant({
               name: event.data.name,
               message: "Running",
               state: "running",
+              startedAt: Date.now(),
             },
           ],
         }));
       if (event.event === "tool_result")
         patch(turnId, (turn) => {
+          const started = turn.activities.find((step) => step.id === event.data.call_id)?.startedAt;
           const activity: Activity = {
             id: event.data.call_id,
+            ...(started === undefined ? {} : { startedAt: started, ms: Date.now() - started }),
             kind: "tool",
             name: event.data.name,
             message: event.data.ok ? "Completed" : "Not completed",
@@ -417,6 +435,15 @@ export default function Assistant({
           <X size={20} />
         </button>
       </div>
+      <div className="ask-context" aria-label="Analysis context">
+        <span className="ask-chip" title={countryNames}><Globe2 size={12} /><span>{countryNames}</span></span>
+        <span className="ask-chip" title={indicator.label}>{indicator.label} · {transformLabels[selection.transform] ?? selection.transform}</span>
+        <span className="ask-chip">
+          {selection.start_period ?? "Earliest"} – {selection.end_period ?? "Latest"}
+          {selection.base_period ? ` · base ${selection.base_period}` : ""}
+        </span>
+        {onChangeContext && <button type="button" className="ask-change" onClick={onChangeContext}><Pencil size={12} /> Change</button>}
+      </div>
       <div
         className="assistant-body"
         ref={bodyRef}
@@ -429,83 +456,72 @@ export default function Assistant({
           }
         }}
       >
-        <div className="assistant-intro">
-          <h3>Hi, I’m MacroLens.</h3>
-          <p>
-            Choose a topic, compare countries, and follow every answer to its
-            source.
-          </p>
-        </div>
-        <div className="assistant-topics" aria-label="Macroeconomic topics">
-          {familyHeads(catalog).map((item) => (
-            <button
-              key={item.id}
-              aria-pressed={variantsOf(catalog, item.id).some((variant) => variant.id === selection.indicator_id)}
-              onClick={() => selectIndicator(item.id)}
-            >
-              {topicNames[item.id] ?? item.label}
-            </button>
-          ))}
-        </div>
-        <div className="context-box">
-          <span className="context-label">
-            <Globe2 size={13} /> Your analysis context
-          </span>
-          <strong>{countryNames}</strong>
-          <span>
-            {indicator.label} ·{" "}
-            {transformLabels[selection.transform] ?? selection.transform}
-          </span>
-          <span>
-            {selection.start_period ?? "Earliest available"} —{" "}
-            {selection.end_period ?? "Latest available"}
-            {selection.base_period ? ` · base ${selection.base_period}` : ""}
-          </span>
-        </div>
         {!available && (
-          <p className="assistant-mode" role="status">
+          <p className="assistant-mode assistant-unavailable" role="status">
             Choose countries covered by a selected variable to continue asking.
           </p>
         )}
-        <div className="suggestions">
-          <button
-            onClick={() =>
-              void ask(
-                `Summarize ${indicator.label} for ${countryNames} using the selected period.`,
-              )
-            }
-            disabled={loading || !available}
-          >
-            Summarize this trend <ArrowRight size={14} />
-          </button>
-          <button
-            onClick={() =>
-              void ask(
-                `Explain the latest available ${indicator.label} observation and its source for ${countryNames}.`,
-              )
-            }
-            disabled={loading || !available}
-          >
-            Explain the latest observation <ArrowRight size={14} />
-          </button>
-          <button
-            onClick={() =>
-              void ask(
-                `Create a line chart of ${indicator.label} for ${countryNames} using the current selection.`,
-              )
-            }
-            disabled={loading || !available}
-          >
-            Build a chart from this selection <Plus size={14} />
-          </button>
-        </div>
-        {capabilities && capabilities.agent_mode !== "live" && (
-          <p className="assistant-mode">
-            <Info size={14} />
-            {capabilities.agent_mode === "fixture"
-              ? "Test fixture mode · deterministic responses"
-              : "Guided data mode · AI is not configured"}
-          </p>
+        {!turns.length && (
+          <div className="assistant-welcome">
+            <div className="assistant-intro">
+              <h3>Hi, I’m MacroLens.</h3>
+              <p>
+                Choose a topic, compare countries, and follow every answer to its
+                source.
+              </p>
+            </div>
+            <div className="assistant-topics" aria-label="Macroeconomic topics">
+              {familyHeads(catalog).map((item) => (
+                <button
+                  key={item.id}
+                  aria-pressed={variantsOf(catalog, item.id).some((variant) => variant.id === selection.indicator_id)}
+                  onClick={() => selectIndicator(item.id)}
+                >
+                  {topicNames[item.id] ?? item.label}
+                </button>
+              ))}
+            </div>
+            <div className="suggestions">
+              <button
+                onClick={() =>
+                  void ask(
+                    `Summarize ${indicator.label} for ${countryNames} using the selected period.`,
+                  )
+                }
+                disabled={loading || !available}
+              >
+                Summarize this trend <ArrowRight size={14} />
+              </button>
+              <button
+                onClick={() =>
+                  void ask(
+                    `Explain the latest available ${indicator.label} observation and its source for ${countryNames}.`,
+                  )
+                }
+                disabled={loading || !available}
+              >
+                Explain the latest observation <ArrowRight size={14} />
+              </button>
+              <button
+                onClick={() =>
+                  void ask(
+                    `Create a line chart of ${indicator.label} for ${countryNames} using the current selection.`,
+                  )
+                }
+                disabled={loading || !available}
+              >
+                Build a chart from this selection <Plus size={14} />
+              </button>
+            </div>
+            {capabilities && capabilities.agent_mode !== "live" && (
+              <p className="assistant-mode">
+                <Info size={13} />
+                {capabilities.agent_mode === "fixture"
+                  ? "Test fixture mode · deterministic responses"
+                  : "Guided data mode · AI is not configured"}
+              </p>
+            )}
+          </div>
         )}
         <div
           className="chat-timeline"
@@ -514,7 +530,7 @@ export default function Assistant({
           aria-live="polite"
           aria-relevant="additions"
         >
-          {turns.map((turn) => {
+          {turns.map((turn, index) => {
             const result = turn.result;
             const evidenceSeries = result?.evidence
               .filter((evidence) =>
@@ -531,248 +547,268 @@ export default function Assistant({
                 .join(
                   `[${evidence.evidence_id}](#evidence-${evidence.evidence_id})`,
                 );
-            return (
-              <section
-                className="chat-turn"
-                key={turn.id}
-                aria-label={`Question: ${turn.question}`}
-              >
-                <div className="question-bubble">{turn.question}</div>
-                {turn.activities.length > 0 && (
-                  <details
-                    className="tool-trace live-activity"
-                    open={activityOpen[turn.id] ?? turn.busy}
-                  >
-                    <summary onClick={(event) => {
-                      event.preventDefault();
-                      setActivityOpen((previous) => ({
-                        ...previous,
-                        [turn.id]: !(previous[turn.id] ?? turn.busy),
-                      }));
-                    }}>
-                      {turn.activities.some((activity) => activity.kind === "tool")
-                        ? toolActivityLabel(turn.activities.filter((activity) => activity.kind === "tool").length)
-                        : "Request status"}{turn.busy ? " · live" : ""}
-                    </summary>
-                    <ol>
-                      {turn.activities.map((activity) => (
-                        <li
-                          key={activity.id}
-                          className={`activity-${activity.state}`}
-                        >
-                          {activity.state === "running" ? (
-                            <LoaderCircle size={12} className="spin" />
-                          ) : activity.state === "failed" ? (
-                            <Info size={12} />
-                          ) : (
-                            <Check size={12} />
-                          )}
-                          <div>
-                            {activity.name && <strong>{toolLabels[activity.name] ?? activity.name.replaceAll("_", " ")}</strong>}
-                            <span>{activity.message}</span>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-                {turn.busy && (
-                  <p className="request-state" role="status">
-                    <LoaderCircle className="spin" size={14} />
-                    {turn.markdown
-                      ? "Receiving answer…"
-                      : "Working with your selected data…"}
-                  </p>
-                )}
-                {turn.viewChange && (
-                  <div className={`view-receipt view-receipt-${turn.viewChange.outcome}`} role="status">
-                    {turn.viewChange.outcome === "stale" ? (
-                      <p className="view-receipt-note"><TriangleAlert size={14} /> You changed the view while this answer was being written, so Ask did not change it.</p>
-                    ) : turn.viewChange.outcome === "nothing" ? (
-                      <p className="view-receipt-note"><Info size={14} /> There was no change by Ask to undo.</p>
-                    ) : (
-                      <>
-                        <div className="view-receipt-head">
-                          <Sparkles size={14} />
-                          {turn.viewChange.outcome === "undone" ? "View restored to how it was" : turn.viewChange.change.action.undo ? "Restored the previous view" : "Changed the view"}
-                          {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && canUndo && turn.id === lastActionTurn && (
-                            <button className="view-undo" onClick={() => { onUndo?.(); patch(turn.id, (current) => current.viewChange ? { ...current, viewChange: { ...current.viewChange, outcome: "undone" } } : current); }}>
-                              <RotateCcw size={13} /> Undo
-                            </button>
-                          )}
-                        </div>
-                        {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && (
-                          <ul>{turn.viewChange.change.changes.map((item) => <li key={item.label}><span>{item.label}</span> {item.after}</li>)}</ul>
-                        )}
-                      </>
-                    )}
-                    {!!turn.viewChange.change.omitted.length && turn.viewChange.outcome !== "stale" && (
-                      <p className="view-receipt-note"><TriangleAlert size={14} /> {turn.viewChange.change.omitted.join(" ")}</p>
-                    )}
-                  </div>
-                )}
-                {(markdown || result) && (
-                  <article
-                    className={`answer${turn.busy ? " answer-streaming" : ""}`}
-                    aria-busy={turn.busy}
-                  >
-                    <span className="answer-label">
-                      <Sparkles size={13} />
-                      {result?.fallback
-                        ? capabilities?.agent_mode === "fixture" ? "Fixture response" : "AI unavailable"
-                        : capabilities?.agent_mode === "fixture"
-                          ? "Fixture response"
-                          : turn.busy
-                            ? "Live answer"
-                            : turn.stopped
-                              ? "Partial answer"
-                              : "Data-backed answer"}
-                    </span>
-                    <div className="markdown" aria-live="off">
-                      <ReactMarkdown
-                        components={{
-                          a: ({ href, children }) =>
-                            href?.startsWith("#evidence-") ? (
-                              <button
-                                className="citation"
-                                onClick={() => {
-                                  const evidence = result?.evidence.find(
-                                    (item) =>
-                                      `#evidence-${item.evidence_id}` === href,
-                                  );
-                                  if (evidence) inspect(evidence);
-                                }}
-                              >
-                                {children}
-                              </button>
-                            ) : (
-                              <a
-                                href={safeUrl(href ?? "")}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                {children}
-                              </a>
-                            ),
-                        }}
+            const interrupted = [...turn.activities].reverse().find((activity) => activity.state === "stopped" || activity.state === "failed");
+            const stoppedWhile = interrupted ? `Stopped while ${stepLabel(interrupted).toLowerCase()}` : "Stopped";
+            const hasCard = turn.activities.length > 0 || !!markdown || !!result || !!turn.viewChange || turn.stopped || !!turn.error;
+            const older = index < turns.length - 1;
+            const content = (
+              <>
+                {hasCard && (
+                  <div className="answer-card">
+                    {turn.activities.length > 0 && (
+                      <details
+                        className="tool-trace live-activity"
+                        open={activityOpen[turn.id] ?? turn.busy}
                       >
-                        {markdown}
-                      </ReactMarkdown>
-                    </div>
-                    {!!result?.warnings.length && (result.fallback ? result.warnings.filter(warning => !result.answer_markdown.includes(warning)).map((warning, index) => (
-                      <p className="small notice" key={index}>{warning}</p>
-                    )) : <details className="answer-data-notes"><summary>Data notes · {result.warnings.length}</summary>{result.warnings.map((warning, index) => <p className="small notice" key={index}>{warning}</p>)}</details>)}
-                    {!!result?.evidence.length && (
-                      <div className="evidence-links">
-                        {result.evidence.map((evidence) => (
-                          <button
-                            key={evidence.evidence_id}
-                            className="citation"
-                            onClick={() => inspect(evidence)}
+                        <summary onClick={(event) => {
+                          event.preventDefault();
+                          setActivityOpen((previous) => ({
+                            ...previous,
+                            [turn.id]: !(previous[turn.id] ?? turn.busy),
+                          }));
+                        }}>
+                          {reasoningLabel(turn)}
+                        </summary>
+                        <ol>
+                          {turn.activities.map((activity) => (
+                            <li
+                              key={activity.id}
+                              className={`activity-${activity.state}`}
+                            >
+                              {activity.state === "running" ? (
+                                <LoaderCircle size={12} className="spin" />
+                              ) : activity.state === "failed" || activity.state === "stopped" ? (
+                                <Info size={12} />
+                              ) : (
+                                <Check size={12} />
+                              )}
+                              <span>{stepLabel(activity)}</span>
+                              {activity.ms !== undefined && <time>{(activity.ms / 1000).toFixed(1)}s</time>}
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                    {(markdown || result) && (
+                      <article
+                        className={`answer${turn.busy ? " answer-streaming" : ""}`}
+                        aria-busy={turn.busy}
+                      >
+                        <span className="answer-label">
+                          <Sparkles size={12} />
+                          {result?.fallback
+                            ? capabilities?.agent_mode === "fixture" ? "Fixture response" : "AI unavailable"
+                            : capabilities?.agent_mode === "fixture"
+                              ? "Fixture response"
+                              : turn.busy
+                                ? "Live answer"
+                                : turn.stopped
+                                  ? "Partial answer"
+                                  : "Data-backed answer"}
+                        </span>
+                        <div className="markdown" aria-live="off">
+                          <ReactMarkdown
+                            components={{
+                              a: ({ href, children }) =>
+                                href?.startsWith("#evidence-") ? (
+                                  <button
+                                    className="citation"
+                                    onClick={() => {
+                                      const evidence = result?.evidence.find(
+                                        (item) =>
+                                          `#evidence-${item.evidence_id}` === href,
+                                      );
+                                      if (evidence) inspect(evidence);
+                                    }}
+                                  >
+                                    {children}
+                                  </button>
+                                ) : (
+                                  <a
+                                    href={safeUrl(href ?? "")}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    {children}
+                                  </a>
+                                ),
+                            }}
                           >
-                            <BookOpen size={12} />
-                            {evidence.evidence_id} · Inspect source
-                          </button>
+                            {markdown}
+                          </ReactMarkdown>
+                        </div>
+                        {!!result?.warnings.length && (result.fallback ? result.warnings.filter(warning => !result.answer_markdown.includes(warning)).map((warning, index) => (
+                          <p className="small notice" key={index}>{warning}</p>
+                        )) : <details className="answer-data-notes"><summary>Data notes · {result.warnings.length}</summary>{result.warnings.map((warning, index) => <p className="small notice" key={index}>{warning}</p>)}</details>)}
+                        {!!result?.evidence.length && (
+                          <div className="evidence-links">
+                            {result.evidence.map((evidence) => (
+                              <button
+                                key={evidence.evidence_id}
+                                className="citation"
+                                onClick={() => inspect(evidence)}
+                              >
+                                <BookOpen size={12} />
+                                {evidence.evidence_id} · Inspect source
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {result?.chart_spec && (
+                          <div className="generated-chart">
+                            {evidenceSeries && (
+                              <Suspense fallback={<p>Preparing chart…</p>}>
+                                <Chart
+                                  series={evidenceSeries}
+                                  catalog={catalog}
+                                  type={result.chart_spec.type}
+                                  compact
+                                />
+                              </Suspense>
+                            )}
+                            <button
+                              className="primary-button"
+                              onClick={() =>
+                                openChart(
+                                  result.chart_spec!,
+                                  result.chart_spec!.type,
+                                )
+                              }
+                            >
+                              Open in Explore <ArrowUpRight size={14} />
+                            </button>
+                          </div>
+                        )}
+                        {result?.charts?.map((chart) => (
+                          <Suspense key={chart.chart_id} fallback={<p>Preparing chart…</p>}>
+                            <VegaChart chart={chart} />
+                          </Suspense>
                         ))}
+                        {result && (
+                          <p className="stream-request-id">
+                            Request {result.request_id}
+                          </p>
+                        )}
+                        {result?.fallback && capabilities?.agent_mode === "live" && (
+                          <button
+                            className="retry-pill"
+                            disabled={loading || !available || (turn.retryAt ?? 0) > now}
+                            onClick={() => void ask(turn.question)}
+                          >
+                            {(turn.retryAt ?? 0) > now
+                              ? `Retry in ${Math.ceil((turn.retryAt! - now) / 1000)}s`
+                              : "Retry question"}
+                          </button>
+                        )}
+                      </article>
+                    )}
+                    {turn.viewChange && (
+                      <div className={`view-receipt view-receipt-${turn.viewChange.outcome}`} role="status">
+                        {turn.viewChange.outcome === "stale" ? (
+                          <p className="view-receipt-note"><TriangleAlert size={14} /> You changed the view while this answer was being written, so Ask did not change it.</p>
+                        ) : turn.viewChange.outcome === "nothing" ? (
+                          <p className="view-receipt-note"><Info size={14} /> There was no change by Ask to undo.</p>
+                        ) : (
+                          <div className="view-receipt-row">
+                            <div>
+                              <span className="view-receipt-eyebrow">View changed</span>
+                              <p className="view-receipt-head">
+                                {turn.viewChange.outcome === "undone" ? "View restored to how it was" : turn.viewChange.change.action.undo ? "Restored the previous view" : "Changed the view"}
+                              </p>
+                              {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && (
+                                <ul>{turn.viewChange.change.changes.map((item) => <li key={item.label}><span>{item.label}</span> {item.after}</li>)}</ul>
+                              )}
+                            </div>
+                            {turn.viewChange.outcome === "applied" && !turn.viewChange.change.action.undo && canUndo && turn.id === lastActionTurn && (
+                              <button className="view-undo" onClick={() => { onUndo?.(); patch(turn.id, (current) => current.viewChange ? { ...current, viewChange: { ...current.viewChange, outcome: "undone" } } : current); }}>
+                                <RotateCcw size={13} /> Undo
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {!!turn.viewChange.change.omitted.length && turn.viewChange.outcome !== "stale" && (
+                          <p className="view-receipt-note"><TriangleAlert size={14} /> {turn.viewChange.change.omitted.join(" ")}</p>
+                        )}
                       </div>
                     )}
-                    {result?.chart_spec && (
-                      <div className="generated-chart">
-                        {evidenceSeries && (
-                          <Suspense fallback={<p>Preparing chart…</p>}>
-                            <Chart
-                              series={evidenceSeries}
-                              catalog={catalog}
-                              type={result.chart_spec.type}
-                              compact
-                            />
-                          </Suspense>
-                        )}
+                    {turn.stopped && (
+                      <p className="stream-stopped" role="status">
+                        {stoppedWhile}
+                      </p>
+                    )}
+                    {turn.error && (
+                      <div className="assistant-error" role="alert">
+                        {interrupted && <strong>{stoppedWhile}</strong>}
+                        <p>{turn.error}</p>
                         <button
-                          className="primary-button"
-                          onClick={() =>
-                            openChart(
-                              result.chart_spec!,
-                              result.chart_spec!.type,
-                            )
-                          }
+                          className="retry-pill"
+                          disabled={loading || !available}
+                          onClick={() => void ask(turn.question)}
                         >
-                          Open in Explore <ArrowUpRight size={14} />
+                          Retry question
                         </button>
                       </div>
                     )}
-                    {result?.charts?.map((chart) => (
-                      <Suspense key={chart.chart_id} fallback={<p>Preparing chart…</p>}>
-                        <VegaChart chart={chart} />
-                      </Suspense>
-                    ))}
-                    {!turn.busy && !!result?.next_steps?.length && (
-                      <div className="next-steps" aria-label="Suggested next steps">
-                        {result.next_steps.map((step) => (
-                          <button
-                            key={`${step.kind}-${step.label}`}
-                            className="next-step"
-                            disabled={loading || !available}
-                            onClick={() => {
-                              if (step.kind === "question") void ask(step.label);
-                              else if (step.kind === "sources") {
-                                const evidence = result.evidence.find((item) => item.evidence_id === step.evidence_id);
-                                if (evidence) inspect(evidence);
-                              } else {
-                                // A clicked view step is the user's own request: apply it now, with Undo.
-                                const change = { action: step.action, omitted: [], changes: step.changes };
-                                const outcome = appAction.current ? appAction.current(change, viewVersion) : "stale";
-                                patch(turn.id, (current) => ({ ...current, viewChange: { change, outcome } }));
-                              }
-                            }}
-                          >
-                            {step.kind === "question" ? <MessageCircle size={12} /> : step.kind === "sources" ? <BookOpen size={12} /> : <ArrowRight size={12} />}
-                            {step.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {result && (
-                      <p className="stream-request-id">
-                        Request {result.request_id}
-                      </p>
-                    )}
-                    {result?.fallback && capabilities?.agent_mode === "live" && (
-                      <button
-                        className="primary-button"
-                        disabled={loading || !available || (turn.retryAt ?? 0) > now}
-                        onClick={() => void ask(turn.question)}
-                      >
-                        {(turn.retryAt ?? 0) > now
-                          ? `Retry in ${Math.ceil((turn.retryAt! - now) / 1000)}s`
-                          : "Retry question"}
-                      </button>
-                    )}
-                  </article>
-                )}
-                {turn.stopped && (
-                  <p className="stream-stopped" role="status">
-                    Stopped
-                  </p>
-                )}
-                {turn.error && (
-                  <div className="assistant-error" role="alert">
-                    <p>{turn.error}</p>
-                    <button
-                      disabled={loading || !available}
-                      onClick={() => void ask(turn.question)}
-                    >
-                      Retry question
-                    </button>
                   </div>
+                )}
+                {!turn.busy && !!result?.next_steps?.length && (
+                  <div className="next-steps" aria-label="Suggested next steps">
+                    {result.next_steps.map((step) => (
+                      <button
+                        key={`${step.kind}-${step.label}`}
+                        className="next-step"
+                        disabled={loading || !available}
+                        onClick={() => {
+                          if (step.kind === "question") void ask(step.label);
+                          else if (step.kind === "sources") {
+                            const evidence = result.evidence.find((item) => item.evidence_id === step.evidence_id);
+                            if (evidence) inspect(evidence);
+                          } else {
+                            // A clicked view step is the user's own request: apply it now, with Undo.
+                            const change = { action: step.action, omitted: [], changes: step.changes };
+                            const outcome = appAction.current ? appAction.current(change, viewVersion) : "stale";
+                            patch(turn.id, (current) => ({ ...current, viewChange: { change, outcome } }));
+                          }
+                        }}
+                      >
+                        {step.kind === "question" ? <MessageCircle size={12} /> : step.kind === "sources" ? <BookOpen size={12} /> : <ArrowRight size={12} />}
+                        {step.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+            return (
+              <section
+                className={`chat-turn${older ? " chat-turn-older" : ""}`}
+                key={turn.id}
+                aria-label={`Question: ${turn.question}`}
+              >
+                {older ? (
+                  <details className="turn-collapsed">
+                    <summary>{turn.question}</summary>
+                    {content}
+                  </details>
+                ) : (
+                  <>
+                    <div className="question-bubble">{turn.question}</div>
+                    {content}
+                  </>
                 )}
               </section>
             );
           })}
         </div>
       </div>
-      {showJump && (
-        <div className="jump-latest-bar">
+      <form
+        className="ask-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void ask(message);
+        }}
+      >
+        {showJump && (
           <button
             type="button"
             className="jump-latest"
@@ -785,16 +821,13 @@ export default function Assistant({
           >
             <ArrowDown size={12} /> Jump to latest
           </button>
-        </div>
-      )}
-      <form
-        className="ask-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void ask(message);
-        }}
-      >
-        <label htmlFor={messageId}>Ask about your selection</label>
+        )}
+        {loading && (
+          <div className="ask-generating" role="status" aria-label="MacroLens is answering">
+            <span /><span /><span />
+          </div>
+        )}
+        <label htmlFor={messageId} className="ask-label">Ask about your selection</label>
         <div className="ask-input">
           <textarea
             id={messageId}
@@ -816,30 +849,31 @@ export default function Assistant({
             }}
             rows={3}
           />
-          <button
-            type="submit"
-            disabled={!available || !message.trim() || loading}
-            aria-label="Send question"
-          >
-            <Send size={17} />
-          </button>
-        </div>
-        <div className="composer-actions">
-          <span>Enter to send · Shift+Enter for a new line</span>
-          {loading && (
+          {/* Separate keys: reusing one element would turn Stop into a submit while its click is still being handled. */}
+          {loading ? (
             <button
+              key="stop"
               className="stop-generation"
               type="button"
               aria-label="Stop generating"
               onClick={() => request.current?.stop()}
             >
-              <Square size={10} /> Stop
+              <Square size={12} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              key="send"
+              type="submit"
+              className="ask-send"
+              disabled={!available || !message.trim()}
+              aria-label="Send question"
+            >
+              <Send size={16} />
             </button>
           )}
         </div>
-        <p>
-          Answers reference public data. Check sources before drawing
-          conclusions.
+        <p className="ask-hint">
+          Enter to send · Shift+Enter for a new line · Check sources before drawing conclusions.
         </p>
       </form>
     </aside>

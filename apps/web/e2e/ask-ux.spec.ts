@@ -45,7 +45,7 @@ test("Ask displays provider cooldown without presenting it as an analysis", asyn
   await ask.getByRole("button", { name: "Send question" }).click();
   await expect(ask.getByText("AI unavailable", { exact: true })).toBeVisible();
   await expect(ask.getByText("Guided fallback", { exact: true })).toHaveCount(0);
-  await expect(ask.locator(".live-activity summary")).toHaveText("Request status");
+  await expect(ask.locator(".live-activity summary")).toContainText("Reasoning");
   await expect(ask.getByRole("button", { name: "Retry question", exact: true })).toBeEnabled({ timeout: 4000 });
   await page.screenshot({ path: "../../docs/evidence/ask-provider-cooldown.png" });
 });
@@ -90,7 +90,7 @@ test("Ask keeps tool activity, follow-ups, sources and reading position", async 
   await input.press("Enter");
   const request = await requestPromise;
   expect(request.postDataJSON().context.countries).toHaveLength(5);
-  await expect(ask.locator(".live-activity summary").first()).toContainText("Tool activity");
+  await expect(ask.locator(".live-activity summary").first()).toContainText("Reasoning");
   await expect(ask.getByRole("button", { name: "Stop generating" })).toBeHidden({ timeout: 15000 });
   // Calculated fixture answers are atomic; model streaming has a separate progressive-provider check.
   await expect(ask.locator(".answer .markdown").first()).not.toBeEmpty();

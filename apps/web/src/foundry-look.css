@@ -94,14 +94,11 @@ button:not(:disabled):active { transform: scale(.97); }
 .icon-button:not(:disabled):hover { transform: translateY(-1px); }
 
 /* Ask: topic chips lift, suggestions slide their arrow forward. */
-.assistant-topics button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px #0b1e3080; }
-.suggestions button svg { transition: transform .18s ease; }
-.suggestions button:hover svg { transform: translateX(3px); }
 
 @keyframes look-pop { from { opacity: 0; transform: scale(.85); } }
 @media (prefers-reduced-motion: reduce) {
   .page-heading, .macro-dashboard, .explore-workspace, .foundry, .about-panel, .snapshot-metric, .change-chip { animation: none; }
-  button:not(:disabled):active, .icon-button:not(:disabled):hover, .snapshot-metric:hover, .topbar nav a:not(.active):hover, .assistant-topics button:not(:disabled):hover { transform: none; }
+  button:not(:disabled):active, .icon-button:not(:disabled):hover, .snapshot-metric:hover, .topbar nav a:not(.active):hover { transform: none; }
 }
 
 /* Foundry coverage map: even cells that print their observed share, upright country codes, no inherited table lines. */
@@ -134,8 +131,6 @@ button:not(:disabled):active { transform: scale(.97); }
 :root:is(*, [data-theme]) .about-panel { border-radius: 14px; }
 
 /* Ask: same gradient family as the heroes, quieter scrollbar. */
-:root:is(*, [data-theme]) .assistant { border-radius: 14px; background: linear-gradient(170deg, #0b5a78 0%, #087a97 38%, #0a6f8d 100%); box-shadow: 0 18px 40px -26px #0b5a78; }
-:root:is(*, [data-theme]) .assistant-body { scrollbar-width: thin; scrollbar-color: #ffffff4d transparent; }
 
 /* About's catalog: long provider codes (OECD dataflow keys) wrap instead of widening the page on phones. */
 .catalog-list > div > span { display: block; overflow-wrap: anywhere; }

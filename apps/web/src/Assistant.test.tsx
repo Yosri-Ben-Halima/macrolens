@@ -67,7 +67,7 @@ describe("live assistant", () => {
     });
     expect(screen.getByText("AI unavailable")).toBeVisible();
     expect(screen.queryByText("Guided fallback")).not.toBeInTheDocument();
-    expect(screen.getByText("Request status")).toBeVisible();
+    expect(screen.getByText("Reasoning · 1 step")).toBeVisible();
     expect(screen.getByRole("button", { name: "Retry in 2s" })).toBeDisabled();
     act(() => vi.advanceTimersByTime(2000));
     expect(screen.getByRole("button", { name: "Retry question" })).toBeEnabled();
@@ -148,8 +148,9 @@ describe("live assistant", () => {
       });
     });
     expect(screen.getByText("Checking the selected country")).toBeVisible();
-    expect(screen.getByText("Load observations")).toBeVisible();
-    expect(screen.getByText("Running")).toBeVisible();
+    expect(screen.getByText("Fetching data")).toBeVisible();
+    expect(screen.getByText("Reasoning · step 2")).toBeVisible();
+    expect(screen.queryByText("get_series")).not.toBeInTheDocument();
     act(() => {
       emit({
         event: "tool_result",
@@ -157,7 +158,7 @@ describe("live assistant", () => {
       });
       emit({ event: "answer_delta", data: { delta: "The latest " } });
     });
-    expect(screen.getByText("Completed")).toBeVisible();
+    expect(screen.getByText(/^\d+\.\ds$/)).toBeVisible();
     expect(await screen.findByText("The latest")).toBeVisible();
     act(() =>
       emit({ event: "answer_delta", data: { delta: "value is 110." } }),
@@ -233,7 +234,7 @@ describe("live assistant", () => {
       resolve(answer);
     });
     rerender(<Assistant {...original} revision={2} />);
-    expect(screen.getByText("Summarize this trend")).toBeVisible();
+    expect(screen.getByText(/^Summarize .* using the selected period\.$/)).toBeVisible();
     expect(screen.getByLabelText("Ask about your selection")).toHaveValue("Keep this draft");
     expect(screen.getByRole("button", { name: /Inspect source/ })).toBeVisible();
   });
@@ -244,18 +245,34 @@ describe("live assistant", () => {
     act(() => emit({ event: "tool_start", data: { call_id: "T1", name: "analyze_series" } }));
     const details = container.querySelector("details")!;
     expect(details.open).toBe(true);
-    expect(screen.getByText("Analyze observations")).toBeVisible();
+    expect(screen.getByText("Analysing the data")).toBeVisible();
     await act(async () => { emit({ event: "result", data: answer }); resolve(answer); });
     expect(details.open).toBe(false);
     await user.click(details.querySelector("summary")!);
     expect(details.open).toBe(true);
-    await user.click(screen.getByRole("button", { name: "Summarize this trend" }));
+    await user.type(screen.getByLabelText("Ask about your selection"), "Again{Enter}");
     act(() => emit({ event: "tool_start", data: { call_id: "T2", name: "find_indicators" } }));
-    const next = container.querySelectorAll("details")[1];
+    expect(screen.getByText("Searching the catalog")).toBeVisible();
+    const next = container.querySelectorAll(".tool-trace")[1] as HTMLDetailsElement;
     await user.click(next.querySelector("summary")!);
     await user.click(next.querySelector("summary")!);
     await act(async () => { emit({ event: "result", data: answer }); resolve(answer); });
     expect(next.open).toBe(true);
+  });
+  it("names steps in plain words, shows the answering indicator and offers Change", async () => {
+    const user = userEvent.setup();
+    const onChangeContext = vi.fn();
+    render(<Assistant {...props()} onChangeContext={onChangeContext} />);
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    expect(onChangeContext).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: "Summarize this trend" }));
+    expect(screen.getByRole("status", { name: "MacroLens is answering" })).toBeInTheDocument();
+    act(() => emit({ event: "tool_start", data: { call_id: "T1", name: "brand_new_tool" } }));
+    expect(screen.getByText("Working")).toBeVisible();
+    expect(screen.queryByText(/brand.new.tool/)).not.toBeInTheDocument();
+    await act(async () => { emit({ event: "result", data: answer }); resolve(answer); });
+    expect(screen.queryByRole("status", { name: "MacroLens is answering" })).not.toBeInTheDocument();
+    expect(screen.getByText("Reasoning · 1 step")).toBeVisible();
   });
   it("keeps history, displayed partial and draft when coverage becomes unavailable", async () => {
     const user = userEvent.setup();
@@ -271,11 +288,12 @@ describe("live assistant", () => {
     rerender(<Assistant {...original} available={false} />);
     expect(signal.aborted).toBe(true);
     expect(screen.getByText("Received partial.")).toBeVisible();
+    // The earlier turn folds to its question; opening it shows its sources.
+    await user.click(screen.getByText(/^Summarize .* using the selected period\.$/));
     expect(screen.getByRole("button", { name: /Inspect source/ })).toBeVisible();
     expect(screen.getByLabelText("Ask about your selection")).toHaveValue("Keep this draft");
     expect(screen.getByLabelText("Ask about your selection")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send question" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Summarize this trend" })).toBeDisabled();
     expect(screen.getByText(/Choose countries covered/)).toBeVisible();
     fireEvent.keyDown(screen.getByLabelText("Ask about your selection"), { key: "Enter" });
     expect(api.streamAsk).toHaveBeenCalledTimes(2);
