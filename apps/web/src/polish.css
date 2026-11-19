@@ -106,6 +106,9 @@
 .ask-resizer::after { content: ""; position: absolute; top: 50%; left: 4px; width: 4px; height: 44px; margin-top: -22px; border-radius: 4px; background: #8fa5bb66; transition: background .15s, height .15s, margin .15s; }
 .ask-resizer:hover::after, .ask-resizer:focus-visible::after, .ask-resizer:active::after { height: 80px; margin-top: -40px; background: #087e9b; }
 .ask-resizer:focus-visible { outline: none; }
+/* Chart grids follow the main column's own width (which Ask's size changes): one chart per row once two would be cramped. */
+main.analysis { container-type: inline-size; }
+@container (max-width: 760px) { main.analysis :is(.variable-grid, .dashboard-charts, .dashboard-categories) { grid-template-columns: minmax(0, 1fr); } }
 .ask-hidden .desktop-assistant { display: none; }
 .assistant-hide { margin-left: auto; color: #e6f7fb; }
 .assistant-hide:hover { background: #ffffff1f !important; }
