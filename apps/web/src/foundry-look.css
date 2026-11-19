@@ -13,7 +13,7 @@
   content: ""; position: absolute; z-index: -1; inset: -70% -8% auto auto; width: 460px; height: 460px; border-radius: 50%;
   background: radial-gradient(circle, #39d5e550 0%, transparent 65%); animation: look-drift 9s ease-in-out infinite alternate; pointer-events: none;
 }
-.page-heading.page-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; color: #f2f8ff; }
+.page-heading.page-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 0; padding: 22px 24px; color: #f2f8ff; }
 .page-heading.page-hero h1 { color: #fff; }
 .page-heading.page-hero p { color: #c9dcee; margin-top: 5px; }
 :root:is(*, [data-theme]) .page-heading.page-hero .mobile-ask { flex: none; gap: 6px; padding: 9px 14px; border: 1px solid #ffffff2e; border-radius: 999px; background: #ffffff1a; color: #fff; }
@@ -120,3 +120,25 @@ button:not(:disabled):active { transform: scale(.97); }
 :root:is(*, [data-theme]) .foundry-heatmap td:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--emerald); }
 :root:is(*, [data-theme]) .foundry-legend i { width: 90px; background: linear-gradient(90deg, #c27a12, var(--mint) 50%, var(--emerald)); }
 @media (prefers-reduced-motion: reduce) { .foundry-heatmap td { animation: none; } }
+
+/* One page-header pattern everywhere: Overview's strip, a gradient hero on Explore and About, and on Data Foundry
+   its own forge hero, so the plain title above it stays for screen readers only. */
+.page-heading.foundry-heading { margin: 0; min-height: 0; }
+/* These headings only hold the floating phone Ask button; animating them would anchor it to the heading while it moves. */
+:is(.overview-heading, .foundry-heading) { animation: none; }
+.page-heading.foundry-heading > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* As on Overview, the phone Ask button floats instead of taking a row above the hero. */
+@media (max-width: 1050px) { .page-heading.foundry-heading .mobile-ask { position: fixed; right: 16px; bottom: 16px; z-index: 6; padding: 11px 16px; border-radius: 10px; box-shadow: 0 4px 15px #12334c22; font-size: 12px; } }
+:root:is(*, [data-theme]) .foundry-hero, :root:is(*, [data-theme]) .foundry-recipe, :root:is(*, [data-theme]) .foundry-bay { border-radius: 14px; }
+:root:is(*, [data-theme]) :is(.about-panel, .foundry-recipe, .foundry-bay) { box-shadow: 0 1px 2px #0b1e300a, 0 10px 28px -22px #0b1e3040; border-color: var(--line); }
+:root:is(*, [data-theme]) .about-panel { border-radius: 14px; }
+
+/* Ask: same gradient family as the heroes, quieter scrollbar. */
+:root:is(*, [data-theme]) .assistant { border-radius: 14px; background: linear-gradient(170deg, #0b5a78 0%, #087a97 38%, #0a6f8d 100%); box-shadow: 0 18px 40px -26px #0b5a78; }
+:root:is(*, [data-theme]) .assistant-body { scrollbar-width: thin; scrollbar-color: #ffffff4d transparent; }
+
+/* About's catalog: long provider codes (OECD dataflow keys) wrap instead of widening the page on phones. */
+.catalog-list > div > span { display: block; overflow-wrap: anywhere; }
+/* About's text used fixed light-theme greys; theme tokens keep it readable in dark mode too. */
+:root:is(*, [data-theme]) :is(.about-panel p, .catalog-list p, .catalog-list > div > span) { color: var(--muted); }
+:root:is(*, [data-theme]) :is(.about-panel h2, .about-panel h3, .catalog-list h4) { color: var(--forest); }
