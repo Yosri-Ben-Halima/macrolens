@@ -146,7 +146,8 @@ describe("live assistant", () => {
         data: { call_id: "T1", name: "get_series" },
       });
     });
-    expect(screen.getByText("Checking the selected country")).toBeVisible();
+    expect(screen.getByText("Reading your question")).toBeVisible();
+    expect(screen.queryByText("Checking the selected country")).not.toBeInTheDocument();
     expect(screen.getByText("Fetching data")).toBeVisible();
     expect(screen.getByText("Reasoning · step 2")).toBeVisible();
     expect(screen.queryByText("get_series")).not.toBeInTheDocument();
@@ -157,7 +158,8 @@ describe("live assistant", () => {
       });
       emit({ event: "answer_delta", data: { delta: "The latest " } });
     });
-    expect(screen.getByText(/^\d+\.\ds$/)).toBeVisible();
+    // A sub-second lookup shows no time.
+    expect(screen.queryByText(/^\d+\.\ds$/)).not.toBeInTheDocument();
     expect(await screen.findByText("The latest")).toBeVisible();
     act(() =>
       emit({ event: "answer_delta", data: { delta: "value is 110." } }),
@@ -272,6 +274,29 @@ describe("live assistant", () => {
     await act(async () => { emit({ event: "result", data: answer }); resolve(answer); });
     expect(screen.queryByRole("status", { name: "MacroLens is answering" })).not.toBeInTheDocument();
     expect(screen.getByText("Reasoning · 1 step")).toBeVisible();
+  });
+  it("lists each reasoning step once and hides calls the agent recovered from", async () => {
+    const user = userEvent.setup();
+    render(<Assistant {...props()} />);
+    await user.click(screen.getByRole("button", { name: "Summarize this trend" }));
+    const thinking = { event: "status", data: { phase: "waiting_model", message: "Analyzing the question and verified facts." } } as const;
+    act(() => {
+      emit({ event: "status", data: { phase: "checking_context", message: "Resolving the question and analysis context." } });
+      emit(thinking);
+      for (const [id, name, ok] of [["T1", "analyze_series", true], ["T2", "analyze_series", true], ["T3", "unregistered_tool", false], ["T4", "make_chart", true]] as const) {
+        emit({ event: "tool_start", data: { call_id: id, name } });
+        emit({ event: "tool_result", data: { call_id: id, name, ok } });
+        emit(thinking);
+      }
+      emit({ event: "status", data: { phase: "checking_answer", message: "Checking the wording against the calculated facts." } });
+    });
+    await act(async () => { emit({ event: "result", data: answer }); resolve(answer); });
+    expect(screen.getByText("Reasoning · 5 steps")).toBeVisible();
+    await user.click(screen.getByText("Reasoning · 5 steps"));
+    expect([...document.querySelectorAll(".tool-trace li span")].map((item) => item.textContent)).toEqual([
+      "Reading your question", "Thinking", "Analysing the data", "Building a chart", "Checking the answer",
+    ]);
+    expect(screen.queryByText("Working")).not.toBeInTheDocument();
   });
   it("keeps history, displayed partial and draft when coverage becomes unavailable", async () => {
     const user = userEvent.setup();
