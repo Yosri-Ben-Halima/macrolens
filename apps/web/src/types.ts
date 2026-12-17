@@ -24,6 +24,8 @@ export const frequencyLabel = (frequency: string) => frequencyLabels[frequency] 
 export interface Catalog {
   indicators: Indicator[];
   countries: Country[];
+  /** Countries with at least `threshold` of their annual World Bank values observed over start-end. */
+  well_covered?: { start: number; end: number; threshold: number; countries: string[] };
 }
 export interface Selection {
   indicator_id: string;

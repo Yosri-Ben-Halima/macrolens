@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import httpx  # noqa: E402
 
-from packages.data.catalog import INDICATORS  # noqa: E402
+from packages.data.catalog import ALL_COUNTRIES, INDICATORS  # noqa: E402
+from packages.data.coverage import well_covered  # noqa: E402
 from packages.data.providers import fetch_oecd, fetch_world_bank  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parents[1] / "packages" / "data" / "snapshots"
@@ -39,6 +40,16 @@ LICENSES = {
 def _write(directory, name, data):
     (directory / name).write_bytes(data)
     return {"file": name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+
+
+def _well_covered(directory, bundles):
+    """The Data Foundry "Well covered" preset, recomputed from the annual World Bank bundles on every build."""
+    annual = {
+        bundle["indicator_id"]: json.loads((directory / bundle["normalized"]["file"]).read_text(encoding="utf-8"))["observations"]
+        for bundle in bundles
+        if bundle["source"] == "world_bank"
+    }
+    return well_covered(annual, ALL_COUNTRIES)
 
 
 async def _fetch(client, indicator):
@@ -105,6 +116,7 @@ async def build_snapshots(directory=OUTPUT, only=None):
                 }
             )
             print(f"{indicator['id']}: {len(result['observations'])} verified observations")
+    manifest["well_covered"] = _well_covered(directory, manifest["bundles"])
     # Publish manifest last, so partially regenerated bundles fail hash verification.
     (directory / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
