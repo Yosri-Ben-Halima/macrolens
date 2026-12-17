@@ -27,7 +27,8 @@ WORLD_BANK_TYPES = {"Report", "Working Paper", "Policy Research Working Paper", 
 ECONOMIC = re.compile(r"monetary|interest rate|bank rate|inflation|\bcpi\b|prices|fomc|econom|growth|\bgdp\b|recession|"
                       r"employment|labou?r market|financial stability|outlook|forecast|projections|fiscal|budget|"
                       r"\bdebt\b|stress test|exchange rate|\btrade\b", re.IGNORECASE)
-NOT_NEWS = re.compile(r"\bdates\b|appoint|nominat|banknote|enforcement|court of directors", re.IGNORECASE)
+NOT_NEWS = re.compile(r"\bdates\b|appoint|nominat|banknote|enforcement|court of directors|insur|securiti[sz]ation|"
+                      r"\bproject\b|taskforce", re.IGNORECASE)
 PER_SOURCE = 6
 
 
@@ -77,7 +78,9 @@ def parse_rss(raw, source, host, today=None):
         except (TypeError, ValueError):
             continue
         if title and url and published.date() <= today:
-            items.append({"source": source, "kind": "Press release", "title": title, "url": url,
+            # Central-bank feeds title speeches and interviews "Speaker: Topic".
+            kind = "Interview" if re.match(r"[^:]{3,60}: Interview", title) else "Speech" if re.match(r"[A-Z][\w.' -]{2,40}: ", title) else "Press release"
+            items.append({"source": source, "kind": kind, "title": title, "url": url,
                           "published_at": published.isoformat()})
     return items
 
@@ -90,6 +93,8 @@ def parse_world_bank(raw, today=None):
             continue
         title = _plain(document.get("display_title"))
         url = _link(document.get("url"), "documents.worldbank.org")
+        # Link the document page itself; the API's /curated/ address only redirects there.
+        url = url and url.replace("/curated/en/", "/en/publication/documents-reports/documentdetail/")
         try:
             published = date.fromisoformat((document.get("docdt") or "")[:10])
         except ValueError:
@@ -127,6 +132,10 @@ class Releases:
                  for item in sorted((item for item in result if is_economic(item["title"])),
                                     key=lambda item: item["published_at"], reverse=True)[:PER_SOURCE]]
         items.sort(key=lambda item: item["published_at"], reverse=True)
+        # The World Bank posts a report and its summary separately; show the title once.
+        seen = set()
+        items = [item for item in items if (key := re.sub(r"\(.*?\)|\W", "", item["title"].lower())) not in seen
+                 and not seen.add(key)]
         return {"items": items[:20], "sources": sources, "retrieved_at": datetime.now(UTC).isoformat()}
 
     async def latest(self):

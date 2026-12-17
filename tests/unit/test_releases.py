@@ -37,7 +37,7 @@ def test_ecb_rejects_entity_declarations():
 def test_world_bank_keeps_publications_only():
     items = parse_world_bank(json.dumps(WB).encode(), TODAY)
     assert [(item["title"], item["url"]) for item in items] == [
-        ("Yemen Economic Monitor", "https://documents.worldbank.org/curated/en/1")]
+        ("Yemen Economic Monitor", "https://documents.worldbank.org/en/publication/documents-reports/documentdetail/1")]
 
 
 async def test_one_source_down_still_returns_the_other_and_caches():
@@ -68,9 +68,18 @@ async def test_one_source_down_still_returns_the_other_and_caches():
     ("Federal Reserve Board and Federal Open Market Committee release economic projections", True),
     ("Yemen Economic Monitor : At a Crossroads", True),
     ("Port Reform Toolkit", False),
+    ("General insurance stress test highlights value of rehearsing crisis response", False),
     ("ECB selects design for new euro banknotes", False),
     ("Monetary Policy Committee dates for 2028", False),
     ("Federal Reserve Board issues enforcement actions with former employee of BancFirst", False),
 ])
 def test_keeps_economic_news_only(title, kept):
     assert is_economic(title) is kept
+
+
+def test_speeches_are_labelled():
+    raw = b"""<rss><channel>
+<item><title>Philip R. Lane: The euro area outlook</title><link>https://www.ecb.europa.eu/a.html</link><pubDate>Mon, 14 Dec 2026 10:00:00 +0100</pubDate></item>
+<item><title>Monetary policy decisions</title><link>https://www.ecb.europa.eu/b.html</link><pubDate>Mon, 14 Dec 2026 10:00:00 +0100</pubDate></item>
+</channel></rss>"""
+    assert [item["kind"] for item in parse_rss(raw, "ECB", "www.ecb.europa.eu", TODAY)] == ["Speech", "Press release"]
