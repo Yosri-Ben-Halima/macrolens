@@ -6,6 +6,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import { api } from "./api";
 import { isoNumeric } from "./iso-numeric";
+import { binOf, binsFor } from "./map-bins";
 import type { Catalog, WorldValues } from "./types";
 import { formatValue } from "./types";
 
@@ -35,41 +36,6 @@ function facing(code: string): Rotation | null {
   const main = parts.reduce((a, b) => geoArea(b as never) > geoArea(a as never) ? b : a);
   const [lon, lat] = geoCentroid(main as never);
   return [-lon, Math.max(-80, Math.min(80, -lat))];
-}
-
-// Discrete classes: three below zero and three above, or five for one-sided data.
-const DIVERGING = ["--map-d0", "--map-d1", "--map-d2", "--map-d3", "--map-d4", "--map-d5"];
-const SEQUENTIAL = ["--map-s0", "--map-s1", "--map-s2", "--map-s3", "--map-s4"];
-
-/** Class colour for a value by rank: thirds on each side of zero when the data has both signs, otherwise quintiles. */
-export function fillFor(value: number | undefined, scale: ReturnType<typeof mapScale>) {
-  if (value == null) return "var(--map-empty)";
-  if (scale.diverging) {
-    const side = value < 0 ? scale.neg : scale.pos;
-    const third = side.length ? Math.ceil(((side.findIndex(item => item >= Math.abs(value)) + 1) / side.length) * 3) - 1 : 0;
-    return `var(${DIVERGING[value < 0 ? 2 - third : 3 + Math.max(third, 0)]})`;
-  }
-  const rank = scale.sorted.findIndex(item => item >= value);
-  return `var(${SEQUENTIAL[Math.min(Math.floor((rank * 5) / scale.sorted.length), 4)]})`;
-}
-
-// Ranking (not distance from zero) spreads the colours, so one outlier cannot wash every other country out.
-export function mapScale(values: number[]) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const pos = sorted.filter(item => item > 0);
-  const neg = sorted.filter(item => item < 0).map(Math.abs).reverse();
-  return { diverging: neg.length > 0 && pos.length > 0, sorted, pos, neg };
-}
-
-/** The legend's colour classes and the values at their edges (one more edge than classes). */
-export function mapClasses(scale: ReturnType<typeof mapScale>) {
-  const upper = (list: number[], share: number) => list[Math.max(Math.ceil(share * list.length) - 1, 0)];
-  if (scale.diverging) {
-    const { neg, pos } = scale;
-    return { colors: DIVERGING, edges: [-neg.at(-1)!, -upper(neg, 2 / 3), -upper(neg, 1 / 3), 0, upper(pos, 1 / 3), upper(pos, 2 / 3), pos.at(-1)!] };
-  }
-  const { sorted } = scale;
-  return { colors: SEQUENTIAL, edges: [sorted[0], ...[1, 2, 3, 4].map(j => upper(sorted, j / 5)), sorted.at(-1)!] };
 }
 
 interface Props {
@@ -219,8 +185,8 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     return () => controller.abort();
   }, [indicatorId]);
   const byCountry = useMemo(() => new Map(data?.values.map(row => [row.country, row]) ?? []), [data]);
-  const scale = useMemo(() => mapScale(data?.values.map(row => row.value) ?? [0]), [data]);
-  const classes = mapClasses(scale);
+  const classes = useMemo(() => binsFor(indicatorId, data?.values.map(row => row.value) ?? []), [indicatorId, data]);
+  const legend = useMemo(() => [...classes].sort((a, b) => a.rank - b.rank), [classes]);
   const name = (code: string) => catalog.countries.find(item => item.code === code)?.label ?? code;
   const unit = data?.indicator.unit ?? "";
   const ranked = useMemo(() => [...(data?.values ?? [])].sort((a, b) => b.value - a.value), [data]);
@@ -245,9 +211,9 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
             const row = shape.code ? byCountry.get(shape.code) : undefined;
             const pickable = !!shape.code && catalog.countries.some(item => item.code === shape.code);
             return <path key={shape.code ?? index} className={`map-country${shape.code === country ? " is-selected" : ""}${pickable ? " is-pickable" : ""}`}
-              style={{ fill: fillFor(row?.value, scale) }}
+              style={{ fill: `var(${binOf(row?.value, classes)?.color ?? "--map-empty"})` }}
               onMouseEnter={() => { if (!drag.current?.moved) setHover(shape.code); }} onClick={() => { if (pickable && !dragged.current) onCountry(shape.code!); }}>
-              <title>{`${shape.code ? name(shape.code) : shape.name}: ${row ? `${formatValue(row.value, unit)} (${row.period})` : "no observation"}`}</title>
+              <title>{`${shape.code ? name(shape.code) : shape.name}: ${row ? `${formatValue(row.value, unit)} (${row.period}) · ${binOf(row.value, classes)?.label}` : "no observation"}`}</title>
             </path>;
           })}
         </svg>
@@ -257,7 +223,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
         </div>
         {focus && <div className="map-readout" aria-live="polite"><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
-        <div className="map-legend"><span className="map-classes">{classes.colors.map(color => <i key={color} style={{ background: `var(${color})` }} />)}{classes.edges.map((edge, index) => <b key={index} style={{ left: `${(index / classes.colors.length) * 100}%` }}>{formatValue(edge, unit)}</b>)}</span><em>No observation shown grey · gaps never interpolated</em></div>
+        <div className="map-legend"><ul className="map-classes">{legend.map(bin => <li key={bin.label}><i style={{ background: `var(${bin.color})` }} />{bin.label}</li>)}</ul><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
     </section>
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>

@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ReleasesPanel, { ago } from "./ReleasesPanel";
-import { clampZoom, fillFor, mapClasses, mapScale, rotateBy } from "./WorldMap";
+import { binOf, binsFor } from "./map-bins";
+import { clampZoom, rotateBy } from "./WorldMap";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -25,18 +26,15 @@ it("says how long ago a release came out", () => {
   expect(ago("2026-12-16T12:00:00Z", now)).toBe("yesterday");
 });
 
-it("colours the map around zero when values have both signs, and greys missing countries", () => {
-  const scale = mapScale([-4, -1, 0.5, 2, 6]);
-  expect(scale.diverging).toBe(true);
-  expect(fillFor(-4, scale)).toBe("var(--map-d0)");
-  expect(fillFor(2, scale)).toBe("var(--map-d4)");
-  expect(fillFor(0.5, scale)).toBe("var(--map-d3)");
-  expect(fillFor(undefined, scale)).toBe("var(--map-empty)");
-  expect(mapClasses(scale).edges).toEqual([-4, -4, -1, 0, 0.5, 2, 6]);
-  expect(mapClasses(mapScale([1, 2, 3, 4, 5])).edges).toEqual([1, 1, 2, 3, 4, 5]);
-  expect(mapScale([1, 2, 3]).diverging).toBe(false);
-  expect(fillFor(5, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s4)");
-  expect(fillFor(1, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s0)");
+it("puts each country in a fixed, named class that does not move with the other countries", () => {
+  const growth = binsFor("gdp_growth", [50, 60]);
+  expect(binOf(-3, growth)?.label).toBe("Deep contraction");
+  expect(binOf(0, growth)?.label).toBe("Weak growth");
+  expect(binOf(5, growth)?.color).toBe("--map-best");
+  expect(binOf(undefined, growth)).toBeUndefined();
+  expect(binOf(2, binsFor("inflation_cpi", []))?.label).toBe("Near 2% target");
+  expect(binOf(-1, binsFor("inflation_cpi", []))?.label).toBe("Deflation");
+  expect(binsFor("unknown", [1, 2, 3, 4, 5]).map(bin => bin.upTo)).toEqual([2, 3, 4, 5, Infinity]);
 });
 
 it("turns the globe with a drag and stops short of the poles", () => {
