@@ -211,3 +211,11 @@ main:has(> .explore-workspace) > .page-hero, main:has(.explore-workspace) > .pag
 :root:is(*, [data-theme]) .variable-plot .plot-focus.selected { box-shadow: none; background: var(--mon-cy); border-color: var(--mon-cy); color: var(--mon-bg); }
 :root:is(*, [data-theme]) .variable-plot :is(.chart-foot, .plot-provenance) { font: 500 10.5px var(--mon-mono); color: var(--mon-mute); }
 :root:is(*, [data-theme]) .variable-plot .plot-provenance { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--mon-line); }
+/* Per-country stats under each Explore chart (mockup D). */
+.series-stats { width: 100%; border-collapse: collapse; margin-top: 8px; font: 500 12px var(--mon-mono); font-variant-numeric: tabular-nums; }
+.series-stats caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.variable-plot .series-stats :is(th, td) { position: static; background: none; padding: 6px 8px; border: 0; border-top: 1px solid var(--mon-line); text-align: right; white-space: nowrap; color: var(--mon-ink); }
+.variable-plot .series-stats thead th { border-top: 0; font: 500 10.5px var(--mon-mono); color: var(--mon-mute); }
+.variable-plot .series-stats :is(thead th, tbody th):first-child { text-align: left; font-weight: 500; }
+.series-stats tbody th i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 1px; vertical-align: 0; }
+.series-stats td small { display: inline; margin: 0 0 0 4px; font-size: 10px; color: var(--mon-mute); }

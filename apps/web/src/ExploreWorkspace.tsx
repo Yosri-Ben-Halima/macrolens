@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from "react";
 import { BookOpen, Info, MessageCircle, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
+import SeriesStats from "./SeriesStats";
 import { displayWarnings } from "./chart-data";
 import { CardActions, DragHandle } from "./ChartCard";
 import { useCardDrag } from "./card-layout";
@@ -27,7 +28,7 @@ interface Props {
   onSourcesOpened?: () => void;
 }
 
-function VariablePlot({ indicator, context, catalog, active, focus, transform, inspect, totalCountries, chartType, setChartType, onError, setByAsk = false, openSources = false, onSourcesOpened, expanded, onToggleExpand, card, variants = [], onFrequency, window = null, onVisible }: {
+function VariablePlot({ indicator, context, catalog, active, focus, transform, inspect, totalCountries, chartType, setChartType, onError, setByAsk = false, openSources = false, onSourcesOpened, expanded, onToggleExpand, card, variants = [], onFrequency, window = null, onVisible, shown = null }: {
   indicator: Indicator; context: Selection; catalog: Catalog; active: boolean;
   /** Other frequencies of the same concept; a switch appears when there is more than one. */
   variants?: Indicator[]; onFrequency?: (id: string) => void;
@@ -39,6 +40,8 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
   expanded: boolean; onToggleExpand: () => void;
   /** Years Ask asked every chart to show; null leaves each chart on its own window. */
   window?: [number, number] | null; onVisible?: (start: string, end: string) => void;
+  /** First and last period on screen, so the stats table describes what the chart shows. */
+  shown?: [string, string] | null;
   card: { className: string; props: HTMLAttributes<HTMLElement> & { draggable: boolean }; handle: Parameters<typeof DragHandle>[0] };
 }) {
   const exportPng = useRef<(() => void) | null>(null);
@@ -82,7 +85,8 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
     {error && <p className="notice" role={data ? "status" : "alert"}>{error} {!data && <button className="text-button" onClick={() => setRetry(n => n + 1)}>Retry data</button>}</p>}
     {!context.countries.length ? <div className="plot-empty">Choose a country covered by this indicator. Your other plots keep their selected countries.</div> : data ? <>
       {!!displayWarnings(data.warnings).length && <details className="plot-data-notes"><summary>Data notes · {displayWarnings(data.warnings).length}</summary>{displayWarnings(data.warnings).map((warning, index) => <p className="notice" key={index}>{warning}</p>)}</details>}
-      {hasChart ? <Chart series={data} catalog={catalog} height={expanded ? 460 : Math.max(300, globalThis.innerHeight - 420)} type={chartType} exportRef={exportPng} window={window} onVisibleChange={onVisible} /> : <div className="plot-empty">No observations for these countries.</div>}
+      {hasChart ? <Chart series={data} catalog={catalog} height={expanded ? 460 : Math.max(260, globalThis.innerHeight - 450 - 29 * Math.min(context.countries.length, 6))} type={chartType} exportRef={exportPng} window={window} onVisibleChange={onVisible} /> : <div className="plot-empty">No observations for these countries.</div>}
+      {hasChart && <SeriesStats series={data} catalog={catalog} range={shown} />}
       <div className="plot-provenance"><span>{sourceName(indicator.source)} · {data.lineage.some(item => item.is_fallback) ? "Snapshot fallback" : data.lineage.some(item => item.data_mode === "snapshot") ? "Verified snapshot" : "Provider data"}</span><button type="button" className="text-button plot-refresh" aria-label={`Refresh ${indicator.label}`} disabled={refreshing || !context.countries.length} onClick={() => setRetry(n => n + 1)}><RefreshCw size={12} className={refreshing ? "spin" : ""} />{refreshing ? "Refreshing" : "Refresh"}</button></div>
     </> : <div className="plot-empty" role="status">Loading observed data…</div>}
   </section>;
@@ -104,6 +108,6 @@ export default function ExploreWorkspace({ catalog, view, onViewChange, onFocus,
   const drag = useCardDrag((id, target) => onViewChange(moveVariable(view, id, target)));
   return <div className="explore-workspace">
     <section className="explore-filters explore-toolbar" aria-label="Explore filters"><div className="explore-selects"><MultiSelect label="Variables" options={familyHeads(catalog).map(item => ({ value: item.id, label: item.label }))} selectAll value={pickerValue(catalog, view.variables)} onChange={next => onViewChange(withVariables(view, variablesFromPicker(catalog, view.variables, next)))} /><MultiSelect label="Countries" options={countryOptions(catalog)} value={view.countries} onChange={countries => update({ countries })} /></div><div className="explore-toolbar-years"><details className="explore-filter-help"><summary aria-label="About these filters" title="About these filters"><Info size={15} /></summary><p className="explore-filter-note">{view.variables.length} {view.variables.length === 1 ? "variable" : "variables"} · {view.countries.length} {view.countries.length === 1 ? "country" : "countries"} · one plot per variable. Each chart opens on its latest 50 observations: drag it to see older data, or pick a range under it. Drag a card by its handle to reorder; expand or export it from its header. Availability differs by country and variable.</p></details></div></section>
-    <div className="variable-grid">{contexts.map(({ indicator, context }) => <VariablePlot key={indicator.id} indicator={indicator} context={context} catalog={catalog} totalCountries={view.countries.length} active={focused?.indicator.id === indicator.id} chartType={chartTypeOf(view, indicator.id)} setChartType={type => update({ chartTypes: { ...view.chartTypes, [indicator.id]: type } })} focus={() => update({ focus: indicator.id })} transform={(value, base) => update({ transforms: { ...view.transforms, [indicator.id]: { value, base } }, focus: indicator.id })} inspect={inspect} onError={onPlotError ? message => onPlotError(indicator.id, message) : undefined} setByAsk={setByAsk === indicator.id} openSources={openSourcesFor === indicator.id} onSourcesOpened={onSourcesOpened} expanded={isExpanded(view, indicator.id)} onToggleExpand={() => update({ expanded: { ...view.expanded, [indicator.id]: !isExpanded(view, indicator.id) } })} variants={variantsOf(catalog, indicator.id)} onFrequency={id => onViewChange(switchVariant(view, indicator.id, id))} window={view.range} onVisible={(start, end) => setVisible(current => current[indicator.id]?.[0] === start && current[indicator.id]?.[1] === end ? current : { ...current, [indicator.id]: [start, end] })} card={{ className: drag.cardClass(indicator.id), props: drag.cardProps(indicator.id), handle: { label: `${indicator.label} chart`, ...drag.handleProps(indicator.id) } }} />)}</div>
+    <div className="variable-grid">{contexts.map(({ indicator, context }) => <VariablePlot key={indicator.id} indicator={indicator} context={context} catalog={catalog} totalCountries={view.countries.length} active={focused?.indicator.id === indicator.id} chartType={chartTypeOf(view, indicator.id)} setChartType={type => update({ chartTypes: { ...view.chartTypes, [indicator.id]: type } })} focus={() => update({ focus: indicator.id })} transform={(value, base) => update({ transforms: { ...view.transforms, [indicator.id]: { value, base } }, focus: indicator.id })} inspect={inspect} onError={onPlotError ? message => onPlotError(indicator.id, message) : undefined} setByAsk={setByAsk === indicator.id} openSources={openSourcesFor === indicator.id} onSourcesOpened={onSourcesOpened} expanded={isExpanded(view, indicator.id)} onToggleExpand={() => update({ expanded: { ...view.expanded, [indicator.id]: !isExpanded(view, indicator.id) } })} variants={variantsOf(catalog, indicator.id)} onFrequency={id => onViewChange(switchVariant(view, indicator.id, id))} window={view.range} shown={visible[indicator.id] ?? null} onVisible={(start, end) => setVisible(current => current[indicator.id]?.[0] === start && current[indicator.id]?.[1] === end ? current : { ...current, [indicator.id]: [start, end] })} card={{ className: drag.cardClass(indicator.id), props: drag.cardProps(indicator.id), handle: { label: `${indicator.label} chart`, ...drag.handleProps(indicator.id) } }} />)}</div>
   </div>;
 }
