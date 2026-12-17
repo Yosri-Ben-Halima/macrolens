@@ -283,6 +283,8 @@ def _catalog():
             indicator["availability"] = {
                 code: span for code, span in availability.get(indicator["id"], {}).items() if code in indicator["countries"]
             }
+        if "well_covered" in manifest:
+            result["well_covered"] = manifest["well_covered"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return result

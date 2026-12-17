@@ -32,6 +32,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const [variables, setVariables] = useState<Variable[]>([{ id: "gdp_growth", transform: "level" }, { id: "inflation_cpi", transform: "level" }, { id: "unemployment", transform: "level" }]);
   const [countries, setCountries] = useState<string[]>(PRESETS.G7);
+  const well = catalog.well_covered;
   const bounds = useMemo(() => viewBounds(catalog, { variables: variables.map(item => item.id), countries }), [catalog, variables, countries]);
   const [requested, setRequested] = useState<[number, number] | null>(null);
   const years: [number, number] = requested
@@ -143,6 +144,13 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
         <div className="foundry-presets">
           {[...Object.entries(PRESETS), ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
             <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
+          {well && <button type="button" aria-pressed={JSON.stringify(well.countries) === JSON.stringify(countries)}
+            title={`${well.countries.length} countries with at least ${Math.round(well.threshold * 100)}% of their annual World Bank values observed, ${well.start}–${well.end}`}
+            onClick={() => {
+              setCountries(well.countries);
+              // The list is judged over start-end, so annual World Bank recipes use the same years.
+              if (variables.some(item => catalog.indicators.find(indicator => indicator.id === item.id)?.source === "world_bank")) setRequested([well.start, well.end]);
+            }}>Well covered</button>}
         </div>
         <MultiSelect label="Countries" options={countryOptions(catalog)} value={countries} onChange={setCountries} />
 
