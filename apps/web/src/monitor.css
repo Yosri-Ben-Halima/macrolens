@@ -187,3 +187,27 @@
 .map-globe:active { cursor: grabbing; }
 .map-sphere { fill: color-mix(in srgb, var(--mon-cy) 5%, var(--mon-panel)); stroke: color-mix(in srgb, var(--mon-cy) 35%, transparent); stroke-width: 1; }
 .map-globe:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }
+
+/* Explore (mockup D): no banner, flat square panels, mono headers with a unit chip, cyan-filled toggles, taller plots. */
+main:has(> .explore-workspace) > .page-hero, main:has(.explore-workspace) > .page-hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root:is(*, [data-theme]) .explore-toolbar { background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; box-shadow: none; backdrop-filter: none; }
+:root:is(*, [data-theme]) .explore-toolbar .explore-control-label { font: 600 10px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .explore-toolbar .explore-select-trigger { background: var(--mon-panel-2); border: 1px solid var(--mon-line); border-radius: 3px; font: 500 12px var(--mon-mono); color: var(--mon-ink); }
+:root:is(*, [data-theme]) .variable-grid { gap: 8px; }
+:root:is(*, [data-theme]) .variable-plot { background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; box-shadow: none; padding: 12px 14px; }
+:root:is(*, [data-theme]) .variable-plot.active-plot { border-color: color-mix(in srgb, var(--mon-cy) 45%, var(--mon-line)); box-shadow: inset 0 2px 0 var(--mon-cy); }
+:root:is(*, [data-theme]) .variable-plot-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+:root:is(*, [data-theme]) .variable-plot-title h2 { font: 600 13px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-ink); margin: 0; }
+:root:is(*, [data-theme]) .variable-plot-title p { margin: 0; padding: 1px 6px; border: 1px solid var(--mon-line); border-radius: 3px; font: 500 10px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .variable-plot .card-actions .icon-button { width: 26px; height: 26px; border: 1px solid var(--mon-line); border-radius: 3px; background: transparent; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .variable-plot .card-actions .icon-button:hover { color: var(--mon-cy); border-color: var(--mon-cy); }
+:root:is(*, [data-theme]) :is(.variable-settings .chart-type-switch, .chart-ranges) { gap: 0; padding: 0; border: 1px solid var(--mon-line); border-radius: 3px; background: none; overflow: hidden; }
+:root:is(*, [data-theme]) :is(.variable-settings .chart-type-switch, .chart-ranges) button { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 5px 10px; font: 500 11px var(--mon-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mon-mute); }
+:root:is(*, [data-theme]) :is(.variable-settings .chart-type-switch, .chart-ranges) button + button { border-left: 1px solid var(--mon-line); }
+:root:is(*, [data-theme]) :is(.variable-settings .chart-type-switch, .chart-ranges) button[aria-pressed="true"] { background: var(--mon-cy); color: var(--mon-bg); }
+:root:is(*, [data-theme]) .variable-settings select { background: var(--mon-panel-2); border: 1px solid var(--mon-line); border-radius: 3px; font: 500 11px var(--mon-mono); color: var(--mon-ink); }
+:root:is(*, [data-theme]) .variable-settings label { font: 500 10px var(--mon-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .variable-plot .plot-focus { height: 28px; min-height: 28px; margin-left: auto; border: 1px solid var(--mon-line); border-radius: 3px; background: none; box-shadow: none; padding: 5px 12px; font: 600 11px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-ink); }
+:root:is(*, [data-theme]) .variable-plot .plot-focus.selected { box-shadow: none; background: var(--mon-cy); border-color: var(--mon-cy); color: var(--mon-bg); }
+:root:is(*, [data-theme]) .variable-plot :is(.chart-foot, .plot-provenance) { font: 500 10.5px var(--mon-mono); color: var(--mon-mute); }
+:root:is(*, [data-theme]) .variable-plot .plot-provenance { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--mon-line); }
