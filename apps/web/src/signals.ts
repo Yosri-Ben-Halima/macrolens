@@ -16,7 +16,7 @@ export interface Signal {
   reason: string;
 }
 
-/** Inflation reference: the ECB's medium-term target and the common target of inflation-targeting central banks. */
+/** Inflation reference: the common target of inflation-targeting central banks. */
 export const inflationReference = 2;
 
 type Rule =
@@ -30,7 +30,7 @@ const rules: Record<string, Rule> = {
   gdp_per_capita: { kind: "higher_is_better", scale: 5 },
   unemployment: { kind: "lower_is_better", scale: 1 },
   inflation_cpi: { kind: "near_reference", reference: inflationReference, tolerance: 1, scale: 4 },
-  hicp_annual_rate: { kind: "near_reference", reference: inflationReference, tolerance: 1, scale: 4 },
+  cpi_monthly: { kind: "near_reference", reference: inflationReference, tolerance: 1, scale: 4 },
 };
 
 const neutral = (reason = ""): Signal => ({ tone: "neutral", strength: 0, reason });

@@ -43,7 +43,7 @@ describe("chart observations", () => {
   });
 
   it("preserves monthly gaps across a year boundary and real zero values", () => {
-    const input = series("hicp_annual_rate");
+    const input = series("cpi_monthly");
     input.observations = [
       { country: "FRA", period: "2023-11", value: 0 },
       { country: "FRA", period: "2024-01", value: -1.2 },

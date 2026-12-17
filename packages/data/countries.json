@@ -1,8 +1,7 @@
 {
   "retrieved_at": "2026-11-05T14:00:50.306742+00:00",
   "sources": [
-    "https://api.worldbank.org/v2/country?format=json&per_page=400",
-    "https://data-api.ecb.europa.eu/service/data/HICP/M..N.000000.4D0.ANR?format=csvdata"
+    "https://api.worldbank.org/v2/country?format=json&per_page=400"
   ],
   "countries": [
     {
@@ -63,8 +62,7 @@
     {
       "code": "AUT",
       "label": "Austria",
-      "iso2": "AT",
-      "ecb_code": "AT"
+      "iso2": "AT"
     },
     {
       "code": "AZE",
@@ -99,8 +97,7 @@
     {
       "code": "BEL",
       "label": "Belgium",
-      "iso2": "BE",
-      "ecb_code": "BE"
+      "iso2": "BE"
     },
     {
       "code": "BLZ",
@@ -155,8 +152,7 @@
     {
       "code": "BGR",
       "label": "Bulgaria",
-      "iso2": "BG",
-      "ecb_code": "BG"
+      "iso2": "BG"
     },
     {
       "code": "BFA",
@@ -251,8 +247,7 @@
     {
       "code": "HRV",
       "label": "Croatia",
-      "iso2": "HR",
-      "ecb_code": "HR"
+      "iso2": "HR"
     },
     {
       "code": "CUB",
@@ -267,20 +262,17 @@
     {
       "code": "CYP",
       "label": "Cyprus",
-      "iso2": "CY",
-      "ecb_code": "CY"
+      "iso2": "CY"
     },
     {
       "code": "CZE",
       "label": "Czechia",
-      "iso2": "CZ",
-      "ecb_code": "CZ"
+      "iso2": "CZ"
     },
     {
       "code": "DNK",
       "label": "Denmark",
-      "iso2": "DK",
-      "ecb_code": "DK"
+      "iso2": "DK"
     },
     {
       "code": "DJI",
@@ -325,8 +317,7 @@
     {
       "code": "EST",
       "label": "Estonia",
-      "iso2": "EE",
-      "ecb_code": "EE"
+      "iso2": "EE"
     },
     {
       "code": "SWZ",
@@ -351,14 +342,12 @@
     {
       "code": "FIN",
       "label": "Finland",
-      "iso2": "FI",
-      "ecb_code": "FI"
+      "iso2": "FI"
     },
     {
       "code": "FRA",
       "label": "France",
-      "iso2": "FR",
-      "ecb_code": "FR"
+      "iso2": "FR"
     },
     {
       "code": "PYF",
@@ -383,8 +372,7 @@
     {
       "code": "DEU",
       "label": "Germany",
-      "iso2": "DE",
-      "ecb_code": "DE"
+      "iso2": "DE"
     },
     {
       "code": "GHA",
@@ -399,8 +387,7 @@
     {
       "code": "GRC",
       "label": "Greece",
-      "iso2": "GR",
-      "ecb_code": "GR"
+      "iso2": "GR"
     },
     {
       "code": "GRL",
@@ -455,8 +442,7 @@
     {
       "code": "HUN",
       "label": "Hungary",
-      "iso2": "HU",
-      "ecb_code": "HU"
+      "iso2": "HU"
     },
     {
       "code": "ISL",
@@ -486,8 +472,7 @@
     {
       "code": "IRL",
       "label": "Ireland",
-      "iso2": "IE",
-      "ecb_code": "IE"
+      "iso2": "IE"
     },
     {
       "code": "IMN",
@@ -497,8 +482,7 @@
     {
       "code": "ITA",
       "label": "Italy",
-      "iso2": "IT",
-      "ecb_code": "IT"
+      "iso2": "IT"
     },
     {
       "code": "JAM",
@@ -563,8 +547,7 @@
     {
       "code": "LVA",
       "label": "Latvia",
-      "iso2": "LV",
-      "ecb_code": "LV"
+      "iso2": "LV"
     },
     {
       "code": "LBN",
@@ -594,14 +577,12 @@
     {
       "code": "LTU",
       "label": "Lithuania",
-      "iso2": "LT",
-      "ecb_code": "LT"
+      "iso2": "LT"
     },
     {
       "code": "LUX",
       "label": "Luxembourg",
-      "iso2": "LU",
-      "ecb_code": "LU"
+      "iso2": "LU"
     },
     {
       "code": "MAC",
@@ -636,8 +617,7 @@
     {
       "code": "MLT",
       "label": "Malta",
-      "iso2": "MT",
-      "ecb_code": "MT"
+      "iso2": "MT"
     },
     {
       "code": "MHL",
@@ -717,8 +697,7 @@
     {
       "code": "NLD",
       "label": "Netherlands",
-      "iso2": "NL",
-      "ecb_code": "NL"
+      "iso2": "NL"
     },
     {
       "code": "NCL",
@@ -808,14 +787,12 @@
     {
       "code": "POL",
       "label": "Poland",
-      "iso2": "PL",
-      "ecb_code": "PL"
+      "iso2": "PL"
     },
     {
       "code": "PRT",
       "label": "Portugal",
-      "iso2": "PT",
-      "ecb_code": "PT"
+      "iso2": "PT"
     },
     {
       "code": "PRI",
@@ -830,8 +807,7 @@
     {
       "code": "ROU",
       "label": "Romania",
-      "iso2": "RO",
-      "ecb_code": "RO"
+      "iso2": "RO"
     },
     {
       "code": "RUS",
@@ -896,14 +872,12 @@
     {
       "code": "SVK",
       "label": "Slovak Republic",
-      "iso2": "SK",
-      "ecb_code": "SK"
+      "iso2": "SK"
     },
     {
       "code": "SVN",
       "label": "Slovenia",
-      "iso2": "SI",
-      "ecb_code": "SI"
+      "iso2": "SI"
     },
     {
       "code": "SLB",
@@ -928,8 +902,7 @@
     {
       "code": "ESP",
       "label": "Spain",
-      "iso2": "ES",
-      "ecb_code": "ES"
+      "iso2": "ES"
     },
     {
       "code": "LKA",
@@ -969,8 +942,7 @@
     {
       "code": "SWE",
       "label": "Sweden",
-      "iso2": "SE",
-      "ecb_code": "SE"
+      "iso2": "SE"
     },
     {
       "code": "CHE",

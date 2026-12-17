@@ -67,16 +67,16 @@ describe("merged exploration workspace", () => {
   it("uses the selected monthly indicator's observed history rather than a global cutoff", async () => {
     const user = userEvent.setup(); render(<App />);
     await user.click(await screen.findByRole("button", { name: /^Variables/ }));
-    await user.click(screen.getByRole("checkbox", { name: "HICP annual rate" }));
+    await user.click(screen.getByRole("checkbox", { name: "Monthly CPI" }));
     await user.click(screen.getByRole("checkbox", { name: "GDP growth" }));
     await user.click(screen.getByRole("checkbox", { name: "Population" }));
     await user.keyboard("{Escape}");
-    await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "hicp_annual_rate" && context.start_period === "1997-01" && context.end_period === "2026-12")).toBe(true));
+    await waitFor(() => expect(vi.mocked(api.series).mock.calls.some(([context]) => context.indicator_id === "cpi_monthly" && context.start_period === "1997-01" && context.end_period === "2026-12")).toBe(true));
   });
   it("retains variables and shared countries when navigating away and back", async () => {
     const user = userEvent.setup(); render(<App />);
     await user.click(await screen.findByRole("button", { name: /^Variables/ }));
-    await user.click(screen.getByRole("checkbox", { name: "HICP annual rate" }));
+    await user.click(screen.getByRole("checkbox", { name: "Monthly CPI" }));
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: /^Countries/ }));
     await user.click(screen.getByRole("checkbox", { name: "United States" }));
@@ -108,7 +108,7 @@ describe("merged exploration workspace", () => {
     const user = userEvent.setup(); render(<App />);
     await screen.findByRole("button", { name: /^Variables/ });
     await user.click(screen.getByRole("button", { name: /^Variables/ }));
-    await user.click(screen.getByRole("checkbox", { name: "HICP annual rate" }));
+    await user.click(screen.getByRole("checkbox", { name: "Monthly CPI" }));
     await waitFor(() => expect(screen.getAllByTestId("chart")).toHaveLength(3));
     expect(screen.getByRole("region", { name: "Population plot" })).toBeInTheDocument();
   });
@@ -183,8 +183,8 @@ describe("merged exploration workspace", () => {
     const user = userEvent.setup();
     vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent) => {
       onEvent({ event: "app_action", data: {
-        action: { page: "explore", explore: { variables: ["hicp_annual_rate"], replace_variables: false, countries: ["FRA", "DEU"], chart_types: { hicp_annual_rate: "bar" }, focus: "hicp_annual_rate" } },
-        omitted: [], changes: [{ label: "Variables", after: "Add HICP annual rate" }, { label: "Countries", after: "France, Germany" }],
+        action: { page: "explore", explore: { variables: ["cpi_monthly"], replace_variables: false, countries: ["FRA", "DEU"], chart_types: { cpi_monthly: "bar" }, focus: "cpi_monthly" } },
+        omitted: [], changes: [{ label: "Variables", after: "Add Monthly CPI" }, { label: "Countries", after: "France, Germany" }],
       } });
       const result = { ...answer, chart_spec: null, context_revision: revision };
       onEvent({ event: "result", data: result });
@@ -192,13 +192,13 @@ describe("merged exploration workspace", () => {
     });
     render(<App />);
     await screen.findByRole("region", { name: "GDP growth plot" });
-    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show HICP for France and Germany as bars{Enter}");
-    const plot = await screen.findByRole("region", { name: "HICP annual rate plot" });
+    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show monthly CPI for France and Germany as bars{Enter}");
+    const plot = await screen.findByRole("region", { name: "Monthly CPI plot" });
     expect(within(plot).getByText("Set by Ask")).toBeInTheDocument();
     expect(screen.getByText("Changed the view")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Countries/ })).toHaveTextContent("Germany");
     await user.click(screen.getByRole("button", { name: "Undo" }));
-    await waitFor(() => expect(screen.queryByRole("region", { name: "HICP annual rate plot" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Monthly CPI plot" })).not.toBeInTheDocument());
     expect(screen.getByText("View restored to how it was")).toBeInTheDocument();
   });
   it("cancels Ask's view change when the user changed the view after asking", async () => {
@@ -206,18 +206,18 @@ describe("merged exploration workspace", () => {
     let release: () => void = () => {};
     vi.mocked(api.streamAsk).mockImplementation(async (message, context, revision, onEvent) => {
       await new Promise<void>(resolve => { release = resolve; });
-      onEvent({ event: "app_action", data: { action: { page: "explore", explore: { variables: ["hicp_annual_rate"], focus: "hicp_annual_rate" } }, omitted: [], changes: [] } });
+      onEvent({ event: "app_action", data: { action: { page: "explore", explore: { variables: ["cpi_monthly"], focus: "cpi_monthly" } }, omitted: [], changes: [] } });
       const result = { ...answer, chart_spec: null, context_revision: revision };
       onEvent({ event: "result", data: result });
       return result;
     });
     render(<App />);
     const plot = await screen.findByRole("region", { name: "GDP growth plot" });
-    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show HICP{Enter}");
+    await user.type(screen.getByRole("textbox", { name: /Ask about your selection/ }), "Show monthly CPI{Enter}");
     await user.click(within(plot).getByRole("button", { name: "Bars" }));
     release();
     expect(await screen.findByText(/so Ask did not change it/)).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "HICP annual rate plot" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Monthly CPI plot" })).not.toBeInTheDocument();
   });
   it("offers next-step chips: a view chip changes Explore, a question chip asks it", async () => {
     const user = userEvent.setup();

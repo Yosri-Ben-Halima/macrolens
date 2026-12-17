@@ -29,10 +29,10 @@ export const catalog: Catalog = {
     },
     {
       ...base,
-      id: "hicp_annual_rate",
-      label: "HICP annual rate",
+      id: "cpi_monthly",
+      label: "Monthly CPI",
       frequency: "M",
-      source: "ECB",
+      source: "OECD",
       availability: { FRA: { start: "1997-01", end: "2026-10" }, DEU: { start: "1996-01", end: "2026-10" } },
       countries: ["FRA", "DEU"],
     },

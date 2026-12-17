@@ -10,10 +10,10 @@ from pathlib import Path
 import httpx
 
 from packages.analytics import transform_observations
-from packages.data.catalog import ECB_COUNTRIES, INDICATORS, catalog
+from packages.data.catalog import INDICATORS, catalog
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
 from packages.data.periods import matches
-from packages.data.providers import ProviderError, fetch_ecb, fetch_oecd, fetch_world_bank
+from packages.data.providers import ProviderError, fetch_oecd, fetch_world_bank
 from packages.data.quality import annotate
 
 SNAPSHOT_DIRECTORY = Path(__file__).parent / "snapshots"
@@ -130,8 +130,6 @@ class DataService:
 
     async def _fetch(self, indicator):
         async def request(client):
-            if indicator["source"] == "ecb":
-                return await fetch_ecb(client, indicator["countries"])
             if indicator["source"] == "oecd":
                 return await fetch_oecd(client, indicator, indicator["countries"])
             return await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
@@ -252,9 +250,7 @@ class DataService:
             }
             if not observed:
                 warnings.append(f"{country}: no observed values in the selected window.")
-            if indicator["source"] == "ecb":
-                source_code = f"HICP/M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR"
-            elif indicator["source"] == "oecd" and indicator.get("oecd_ratio"):
+            if indicator["source"] == "oecd" and indicator.get("oecd_ratio"):
                 ratio = indicator["oecd_ratio"]
                 source_code = " / ".join(
                     f"{indicator['oecd_flow']}/{ratio[part]['oecd_key'].format(country=country)}"

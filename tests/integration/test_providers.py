@@ -3,7 +3,7 @@ import asyncio
 import httpx
 import pytest
 
-from packages.data.providers import ProviderError, fetch_ecb, fetch_world_bank
+from packages.data.providers import ProviderError, fetch_world_bank
 
 
 def wb_row(country="FRA", year="2020", value=100):
@@ -115,20 +115,3 @@ async def test_invalid_type_json_and_oversize_payload_are_bounded(body, content_
         with pytest.raises(ProviderError):
             await fetch_world_bank(client, "SP.POP.TOTL", ["FRA"])
 
-
-async def test_ecb_current_flow_monthly_units_status_and_country_mapping():
-    csv = "KEY,FREQ,REF_AREA,ADJUSTMENT,COICOP,DATA_PROVIDER,INFLATION, TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT,UNIT_MULT\nHICP.M.FR.N.000000.4D0.ANR,M,FR,N,000000,4D0,ANR,2026-10,1.2,E,PCCH,0\nHICP.M.DE.N.000000.4D0.ANR,M,DE,N,000000,4D0,ANR,2026-10,,M,PCCH,0\n"
-
-    def handler(request):
-        assert "/HICP/" in request.url.path
-        assert "startPeriod" not in request.url.params
-        assert "endPeriod" not in request.url.params
-        return httpx.Response(200, text=csv, headers={"content-type": "text/csv"})
-
-    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        result = await fetch_ecb(client, ["FRA", "DEU"])
-    assert result["observations"] == [
-        {"country": "DEU", "period": "2026-10", "value": None, "status": "M"},
-        {"country": "FRA", "period": "2026-10", "value": 1.2, "status": "E"},
-    ]
-    assert result["provider_unit"] == "PCCH"

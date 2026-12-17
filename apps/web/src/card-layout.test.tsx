@@ -6,7 +6,7 @@ import OverviewDashboard from "./OverviewDashboard";
 import { catalog, overview, series } from "./test-fixtures";
 
 vi.mock("./Chart", () => ({ default: ({ height }: { height?: number }) => <div data-testid="chart" data-height={height} /> }));
-vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("hicp_annual_rate")) } }));
+vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("cpi_monthly")) } }));
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 

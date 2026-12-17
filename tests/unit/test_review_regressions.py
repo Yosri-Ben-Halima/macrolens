@@ -87,8 +87,8 @@ def test_minimum_at_range_end_does_not_claim_missing_next_year():
 
 def test_indicator_search_matches_words_not_substrings():
     from packages.agent.service import _find_indicators
-    ids = [item["id"] for item in _find_indicators(catalog()["indicators"], "monthly hicp inflation")]
-    assert ids[0] == "hicp_annual_rate"
+    ids = [item["id"] for item in _find_indicators(catalog()["indicators"], "monthly cpi inflation")]
+    assert ids[0] == "cpi_monthly"
     assert len(_find_indicators(catalog()["indicators"], "zzz unknown")) == len(catalog()["indicators"])
 
 

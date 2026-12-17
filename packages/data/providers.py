@@ -1,4 +1,4 @@
-"""Bounded HTTP adapters for World Bank v2, the current ECB HICP flow and OECD SDMX series."""
+"""Bounded HTTP adapters for World Bank v2 and OECD SDMX series."""
 
 import asyncio
 import csv
@@ -10,13 +10,11 @@ from datetime import UTC, datetime
 
 import httpx
 
-from packages.data.catalog import ECB_COUNTRIES
 from packages.data.periods import matches as period_matches
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PAGES = 10
 WB_URL = "https://api.worldbank.org/v2/country/{countries}/indicator/{code}"
-ECB_URL = "https://data-api.ecb.europa.eu/service/data/HICP/M.{countries}.N.000000.4D0.ANR"
 OECD_URL = "https://sdmx.oecd.org/public/rest/data/{flow}/{key}"
 OECD_CSV = "application/vnd.sdmx.data+csv; charset=utf-8"
 
@@ -24,7 +22,7 @@ OECD_CSV = "application/vnd.sdmx.data+csv; charset=utf-8"
 def _accept(url):
     if "sdmx.oecd.org" in url:
         return OECD_CSV
-    return "text/csv" if "ecb.europa" in url else "application/json"
+    return "application/json"
 
 
 class ProviderError(Exception):
@@ -77,8 +75,6 @@ async def _request(client, url, params, sleep=asyncio.sleep):
                 if response.status_code != 200:
                     raise ProviderError(f"Provider rejected the request (HTTP {response.status_code}).")
                 content_type = response.headers.get("content-type", "").lower()
-                if "ecb.europa" in url and "csv" not in content_type:
-                    raise ProviderError("ECB response is not CSV.")
                 if "sdmx.oecd.org" in url and "csv" not in content_type:
                     raise ProviderError("OECD response is not SDMX CSV.")
                 if "worldbank.org" in url and "json" not in content_type:
@@ -166,49 +162,6 @@ async def fetch_world_bank(client, code, countries, sleep=asyncio.sleep):
         "last_updated": metadata.get("lastupdated"),
     }
 
-
-def parse_ecb(data, countries):
-    try:
-        reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")), skipinitialspace=True)
-        if not {"REF_AREA", "TIME_PERIOD", "OBS_VALUE", "UNIT", "UNIT_MULT", "OBS_STATUS"}.issubset(
-            reader.fieldnames or []
-        ):
-            raise ProviderError("ECB CSV is missing required observation columns.")
-        rows = []
-        reverse = {value: key for key, value in ECB_COUNTRIES.items()}
-        for record in reader:
-            country, period = reverse.get(record["REF_AREA"]), record["TIME_PERIOD"]
-            if country not in countries or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", period):
-                raise ProviderError("ECB country or monthly period is invalid.")
-            if record["UNIT"] != "PCCH" or record["UNIT_MULT"] != "0" or record.get("FREQ") != "M":
-                raise ProviderError("ECB series is not an unscaled monthly annual inflation rate.")
-            if record.get("KEY") != f"HICP.M.{ECB_COUNTRIES[country]}.N.000000.4D0.ANR":
-                raise ProviderError("ECB returned an unexpected series key.")
-            row = {"country": country, "period": period, "value": _number(record["OBS_VALUE"])}
-            if record["OBS_STATUS"]:
-                row["status"] = record["OBS_STATUS"]
-            rows.append(row)
-    except (UnicodeError, csv.Error, KeyError, TypeError) as error:
-        raise ProviderError("Invalid ECB CSV.") from error
-    return _validate_rows(rows)
-
-
-async def fetch_ecb(client, countries, sleep=asyncio.sleep):
-    url = ECB_URL.format(countries="+".join(ECB_COUNTRIES[c] for c in countries))
-    response = await _request(
-        client,
-        url,
-        {"format": "csvdata"},
-        sleep,
-    )
-    return {
-        "observations": parse_ecb(response["body"], countries),
-        "raw_responses": [response],
-        "source_url": response["query"],
-        "retrieved_at": response["retrieved_at"],
-        "provider_unit": "PCCH",
-        "unit_multiplier": 0,
-    }
 
 
 def _oecd_dataflow(flow):

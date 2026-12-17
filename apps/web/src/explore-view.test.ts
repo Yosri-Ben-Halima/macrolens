@@ -24,8 +24,8 @@ describe("Explore view model", () => {
   });
 
   it("builds a monthly plot request with month bounds", () => {
-    const hicp = catalog.indicators.find(item => item.frequency === "M")!;
-    const request = plotSelection(hicp, ["FRA", "TUN"], [2020, 2024]);
+    const monthly = catalog.indicators.find(item => item.frequency === "M")!;
+    const request = plotSelection(monthly, ["FRA", "TUN"], [2020, 2024]);
     expect(request.start_period).toBe("2020-01");
     expect(request.end_period).toBe("2024-12");
     expect(request.countries).toEqual(["FRA"]);
