@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { geoArea, geoCentroid, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
@@ -14,6 +14,7 @@ const topology = world as unknown as Topology<{ countries: GeometryCollection }>
 const features = (feature(topology, topology.objects.countries) as unknown as { features: { id?: string | number; properties: { name: string } }[] }).features
   .map(shape => ({ shape, code: isoNumeric[String(shape.id).padStart(3, "0")] ?? null, name: shape.properties.name }));
 const graticule = geoGraticule10();
+const projection = geoOrthographic().scale(RADIUS).translate([WIDTH / 2, HEIGHT / 2]).clipAngle(90);
 type Rotation = [number, number];
 
 /** Turn the globe by a drag of (dx, dy) pixels: about a quarter degree per pixel, never past either pole. */
@@ -63,21 +64,56 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   const [data, setData] = useState<WorldValues | null>(null);
   const [error, setError] = useState("");
   const [hover, setHover] = useState<string | null>(null);
-  const [rotation, setRotation] = useState<Rotation>(() => facing(country) ?? [0, -20]);
-  const drag = useRef<{ x: number; y: number; start: Rotation; moved: boolean } | null>(null);
+  // The globe is redrawn straight into the DOM once per animation frame: no React render while it turns.
+  const rotation = useRef<Rotation>(facing(country) ?? [0, -20]);
+  const svg = useRef<SVGSVGElement>(null);
+  const frame = useRef(0);
+  const motion = useRef<{ kind: "drift"; v: Rotation } | { kind: "tween"; from: Rotation; to: Rotation; start: number; ms: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; start: Rotation; moved: boolean; last: { x: number; y: number; t: number }; v: Rotation } | null>(null);
   const dragged = useRef(false);
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const draw = useCallback(() => {
+    const root = svg.current;
+    if (!root) return;
+    const path = geoPath(projection.rotate(rotation.current));
+    root.querySelector(".map-sphere")?.setAttribute("d", path({ type: "Sphere" }) ?? "");
+    root.querySelector(".map-graticule")?.setAttribute("d", path(graticule) ?? "");
+    root.querySelectorAll<SVGPathElement>(".map-country").forEach((node, index) => node.setAttribute("d", path(features[index].shape as never) ?? ""));
+  }, []);
+  const step = useCallback((now: number) => {
+    const m = motion.current;
+    if (m?.kind === "tween") {
+      const t = Math.min((now - m.start) / m.ms, 1), e = 1 - Math.pow(1 - t, 3);
+      rotation.current = [m.from[0] + (m.to[0] - m.from[0]) * e, m.from[1] + (m.to[1] - m.from[1]) * e];
+      if (t === 1) motion.current = null;
+    } else if (m?.kind === "drift") {
+      rotation.current = rotateBy(rotation.current, m.v[0], m.v[1]);
+      m.v = [m.v[0] * 0.94, m.v[1] * 0.94];
+      if (Math.hypot(...m.v) < 0.05) motion.current = null;
+    }
+    draw();
+    return !!motion.current;
+  }, [draw]);
+  const schedule = useCallback(() => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(function run(now) { frame.current = step(now) ? requestAnimationFrame(run) : 0; });
+  }, [step]);
+  const turnTo = useCallback((to: Rotation) => {
+    const from = rotation.current;
+    // Take the short way round.
+    const target: Rotation = [from[0] + ((((to[0] - from[0]) % 360) + 540) % 360) - 180, to[1]];
+    motion.current = reduced ? null : { kind: "tween", from, to: target, start: performance.now(), ms: 650 };
+    if (reduced) rotation.current = target;
+    schedule();
+  }, [reduced, schedule]);
+  useLayoutEffect(draw, [draw]);
+  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
   // Turn to the chosen country whenever it changes (ranking, picker or a click on the globe).
-  useEffect(() => { const next = facing(country); if (next) setRotation(next); }, [country]);
-  const { shapes, sphere, grid } = useMemo(() => {
-    const path = geoPath(geoOrthographic().scale(RADIUS).translate([WIDTH / 2, HEIGHT / 2]).clipAngle(90).rotate(rotation));
-    return {
-      shapes: features.map(item => ({ ...item, d: path(item.shape as never) ?? "" })).filter(item => item.d),
-      sphere: path({ type: "Sphere" }) ?? "",
-      grid: path(graticule) ?? "",
-    };
-  }, [rotation]);
+  useEffect(() => { const next = facing(country); if (next) turnTo(next); }, [country, turnTo]);
   function down(event: PointerEvent<SVGSVGElement>) {
-    drag.current = { x: event.clientX, y: event.clientY, start: rotation, moved: false };
+    motion.current = null;
+    const now = performance.now();
+    drag.current = { x: event.clientX, y: event.clientY, start: rotation.current, moved: false, last: { x: event.clientX, y: event.clientY, t: now }, v: [0, 0] };
     dragged.current = false;
   }
   function move(event: PointerEvent<SVGSVGElement>) {
@@ -86,14 +122,28 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     const dx = event.clientX - state.x, dy = event.clientY - state.y;
     if (!state.moved && Math.hypot(dx, dy) < 4) return;
     if (!state.moved) { state.moved = true; event.currentTarget.setPointerCapture(event.pointerId); }
-    setRotation(rotateBy(state.start, dx, dy));
+    // Pointer speed in pixels per 16 ms frame, smoothed, carries on as momentum after release.
+    const now = performance.now(), dt = Math.max(now - state.last.t, 1);
+    const vx = (event.clientX - state.last.x) / dt * 16, vy = (event.clientY - state.last.y) / dt * 16;
+    state.v = [state.v[0] * 0.5 + vx * 0.5, state.v[1] * 0.5 + vy * 0.5];
+    state.last = { x: event.clientX, y: event.clientY, t: now };
+    rotation.current = rotateBy(state.start, dx, dy);
+    schedule();
   }
-  function up() { dragged.current = !!drag.current?.moved; drag.current = null; }
+  function up() {
+    const state = drag.current;
+    dragged.current = !!state?.moved;
+    drag.current = null;
+    if (state?.moved && !reduced && performance.now() - state.last.t < 80) {
+      motion.current = { kind: "drift", v: [state.v[0] * 0.25, -state.v[1] * 0.25] };
+      schedule();
+    }
+  }
   function keys(event: KeyboardEvent<SVGSVGElement>) {
     const step: Record<string, [number, number]> = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] };
     if (!(event.key in step)) return;
     event.preventDefault();
-    setRotation(current => rotateBy(current, ...step[event.key]));
+    turnTo(rotateBy(rotation.current, ...step[event.key]));
   }
   useEffect(() => {
     const controller = new AbortController();
@@ -120,17 +170,17 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
       <header className="monitor-head"><h2>Global situation · {label}</h2><span>{data ? `latest · ${data.indicator.source === "world_bank" ? "World Bank" : data.indicator.source}` : "loading"}</span></header>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="monitor-map-body">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
+        <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
           aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it; choose a country with the country picker, the ranking or a click.`}
           onMouseLeave={() => setHover(null)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
-          <path d={sphere} className="map-sphere" />
-          <path d={grid} className="map-graticule" />
-          {shapes.map((shape, index) => {
+          <path className="map-sphere" />
+          <path className="map-graticule" />
+          {features.map((shape, index) => {
             const row = shape.code ? byCountry.get(shape.code) : undefined;
             const pickable = !!shape.code && catalog.countries.some(item => item.code === shape.code);
-            return <path key={shape.code ?? index} d={shape.d} className={`map-country${shape.code === country ? " is-selected" : ""}${pickable ? " is-pickable" : ""}`}
+            return <path key={shape.code ?? index} className={`map-country${shape.code === country ? " is-selected" : ""}${pickable ? " is-pickable" : ""}`}
               style={{ fill: fillFor(row?.value, scale) }}
-              onMouseEnter={() => setHover(shape.code)} onClick={() => { if (pickable && !dragged.current) onCountry(shape.code!); }}>
+              onMouseEnter={() => { if (!drag.current?.moved) setHover(shape.code); }} onClick={() => { if (pickable && !dragged.current) onCountry(shape.code!); }}>
               <title>{`${shape.code ? name(shape.code) : shape.name}: ${row ? `${formatValue(row.value, unit)} (${row.period})` : "no observation"}`}</title>
             </path>;
           })}
