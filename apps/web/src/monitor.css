@@ -80,6 +80,8 @@
 .monitor-badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--mon-cy); border-radius: 3px; font: 600 9.5px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-cy); }
 .monitor-badge.muted { border-color: var(--mon-line); color: var(--mon-mute); }
 .monitor-badge.source-wb { border-color: var(--mon-grn); color: var(--mon-grn); }
+.monitor-badge.source-fed { border-color: var(--mon-org); color: var(--mon-org); }
+.monitor-badge.source-boe { border-color: var(--mon-red); color: var(--mon-red); }
 .monitor-ranking ol { padding: 4px 11px 8px; }
 .monitor-ranking li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; border-bottom: 1px solid var(--mon-line); font: 500 11.5px var(--mon-mono); color: var(--mon-ink); text-align: left; }
 .monitor-ranking li:last-child button { border-bottom: 0; }

@@ -14,7 +14,9 @@ export function ago(iso: string, now = Date.now()) {
   return days === 1 ? "yesterday" : `${days} d ago`;
 }
 
-/** Latest ECB and World Bank releases; each row opens the article on the source's own site. */
+const BADGE: Record<string, string> = { ECB: "ecb", Fed: "fed", BoE: "boe", "World Bank": "wb" };
+
+/** Latest economic releases from central banks and the World Bank; each row opens the article on the source's own site. */
 export default function ReleasesPanel() {
   const [feed, setFeed] = useState<ReleaseFeed | null>(null);
   const [error, setError] = useState("");
@@ -29,14 +31,14 @@ export default function ReleasesPanel() {
   }, []);
   const down = Object.entries(feed?.sources ?? {}).filter(([, state]) => state === "unavailable").map(([name]) => name);
   return <section className="monitor-panel monitor-releases" aria-label="Latest releases">
-    <header className="monitor-head"><h2>Latest releases</h2><span><i className="live-dot" aria-hidden="true" />ECB · World Bank</span></header>
+    <header className="monitor-head"><h2>Latest releases</h2><span><i className="live-dot" aria-hidden="true" />ECB · Fed · BoE · World Bank</span></header>
     {error && !feed && <p className="dashboard-error" role="alert">{error}</p>}
     {down.length > 0 && <p className="monitor-note">{down.join(" and ")} unavailable right now; showing the rest.</p>}
     {!feed && !error && <p className="monitor-note" role="status">Loading releases…</p>}
     {feed && !feed.items.length && <p className="monitor-note">No releases could be loaded. Retrying in a few minutes.</p>}
     <ul>{feed?.items.map(item => <li key={item.url}>
       <a href={item.url} target="_blank" rel="noopener noreferrer">
-        <span className="release-meta"><span className={`monitor-badge source-${item.source === "ECB" ? "ecb" : "wb"}`}>{item.source}</span><span className="monitor-badge muted">{item.kind}</span><time dateTime={item.published_at}>{ago(item.published_at)}</time></span>
+        <span className="release-meta"><span className={`monitor-badge source-${BADGE[item.source] ?? "ecb"}`}>{item.source}</span><span className="monitor-badge muted">{item.kind}</span><time dateTime={item.published_at}>{ago(item.published_at)}</time></span>
         <span className="release-title">{item.title}<ArrowUpRight size={12} aria-hidden="true" /></span>
       </a>
     </li>)}</ul>

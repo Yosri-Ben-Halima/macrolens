@@ -1,4 +1,4 @@
-"""Latest official releases: ECB press releases and World Bank reports, links kept on each source's own site."""
+"""Latest official economic releases: central-bank press feeds and World Bank reports, links kept on each source's own site."""
 
 import asyncio
 import json
@@ -12,12 +12,27 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-ECB_FEED = "https://www.ecb.europa.eu/rss/press.html"
+# name -> (RSS feed, the only host its links may point to)
+FEEDS = {
+    "ECB": ("https://www.ecb.europa.eu/rss/press.html", "www.ecb.europa.eu"),
+    "Fed": ("https://www.federalreserve.gov/feeds/press_all.xml", "www.federalreserve.gov"),
+    "BoE": ("https://www.bankofengland.co.uk/rss/news", "www.bankofengland.co.uk"),
+}
 WORLD_BANK_SEARCH = "https://search.worldbank.org/api/v3/wds"
 MAX_BYTES = 262_144
 TTL_SECONDS = 900
 # World Bank's newest documents are mostly procurement and legal paperwork; keep the publications.
 WORLD_BANK_TYPES = {"Report", "Working Paper", "Policy Research Working Paper", "Brief", "Publication", "Book"}
+# Feeds mix economic news with admin notices (toolkits, appointments, banknote designs); keep the economic ones.
+ECONOMIC = re.compile(r"monetary|interest rate|bank rate|inflation|\bcpi\b|prices|fomc|econom|growth|\bgdp\b|recession|"
+                      r"employment|labou?r market|financial stability|outlook|forecast|projections|fiscal|budget|"
+                      r"\bdebt\b|stress test|exchange rate|\btrade\b", re.IGNORECASE)
+NOT_NEWS = re.compile(r"\bdates\b|appoint|nominat|banknote|enforcement|court of directors", re.IGNORECASE)
+PER_SOURCE = 6
+
+
+def is_economic(title):
+    return bool(ECONOMIC.search(title)) and not NOT_NEWS.search(title)
 
 
 def _plain(value, limit=200):
@@ -48,21 +63,21 @@ async def _get(client, url, params=None):
     return bytes(raw)
 
 
-def parse_ecb(raw, today=None):
+def parse_rss(raw, source, host, today=None):
     # Entity declarations are the XML bomb vector; a press feed never needs them.
     if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
-        raise ValueError("ECB feed contained a document type declaration")
+        raise ValueError(f"{source} feed contained a document type declaration")
     today = today or date.today()
     items = []
     for item in ElementTree.fromstring(raw).iter("item"):
         title = _plain(item.findtext("title"))
-        url = _link(item.findtext("link"), "www.ecb.europa.eu")
+        url = _link(item.findtext("link"), host)
         try:
             published = parsedate_to_datetime(item.findtext("pubDate") or "").astimezone(UTC)
         except (TypeError, ValueError):
             continue
         if title and url and published.date() <= today:
-            items.append({"source": "ECB", "kind": "Press release", "title": title, "url": url,
+            items.append({"source": source, "kind": "Press release", "title": title, "url": url,
                           "published_at": published.isoformat()})
     return items
 
@@ -94,20 +109,23 @@ class Releases:
         self._lock = asyncio.Lock()
 
     async def _fetch(self, client):
-        async def ecb():
-            return parse_ecb(await _get(client, ECB_FEED))
+        async def rss(name):
+            url, host = FEEDS[name]
+            return parse_rss(await _get(client, url), name, host)
 
         async def world_bank():
             params = {"format": "json", "rows": 25, "fl": "docdt,display_title,url,docty", "sort": "docdt",
                       "order": "desc", "lang_exact": "English", "majdocty_exact": "Publications & Research"}
             return parse_world_bank(await _get(client, WORLD_BANK_SEARCH, params))
 
-        results = await asyncio.gather(ecb(), world_bank(), return_exceptions=True)
+        names = (*FEEDS, "World Bank")
+        results = await asyncio.gather(*(rss(name) for name in FEEDS), world_bank(), return_exceptions=True)
         sources = {name: "ok" if not isinstance(result, BaseException) else "unavailable"
-                   for name, result in zip(("ECB", "World Bank"), results, strict=True)}
-        # Ten per source, so World Bank's daily volume cannot push ECB releases off the list.
+                   for name, result in zip(names, results, strict=True)}
+        # A few per source, so one busy source cannot push the others off the list.
         items = [item for result in results if not isinstance(result, BaseException)
-                 for item in sorted(result, key=lambda item: item["published_at"], reverse=True)[:10]]
+                 for item in sorted((item for item in result if is_economic(item["title"])),
+                                    key=lambda item: item["published_at"], reverse=True)[:PER_SOURCE]]
         items.sort(key=lambda item: item["published_at"], reverse=True)
         return {"items": items[:20], "sources": sources, "retrieved_at": datetime.now(UTC).isoformat()}
 
@@ -118,7 +136,7 @@ class Releases:
             if self.client is not None:
                 result = await self._fetch(self.client)
             else:
-                async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=4)) as client:
+                async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=4), headers={"User-Agent": "MacroLens/1.0"}) as client:
                     result = await self._fetch(client)
             # A total outage is not cached, so the next visitor retries.
             if result["items"]:

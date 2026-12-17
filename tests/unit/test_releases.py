@@ -4,7 +4,7 @@ from datetime import date
 import httpx
 import pytest
 
-from packages.data.releases import Releases, parse_ecb, parse_world_bank
+from packages.data.releases import Releases, is_economic, parse_rss, parse_world_bank
 
 TODAY = date(2026, 12, 17)
 ECB = b"""<?xml version="1.0"?><rss><channel>
@@ -24,14 +24,14 @@ WB = {"documents": {
 
 
 def test_ecb_keeps_own_site_links_and_drops_future_items():
-    items = parse_ecb(ECB, TODAY)
+    items = parse_rss(ECB, "ECB", "www.ecb.europa.eu", TODAY)
     assert [item["title"] for item in items] == ["ECB selects design"]
     assert items[0]["url"] == "https://www.ecb.europa.eu/press/pr/a.en.html"
 
 
 def test_ecb_rejects_entity_declarations():
     with pytest.raises(ValueError):
-        parse_ecb(b'<!DOCTYPE r [<!ENTITY a "x">]><rss/>', TODAY)
+        parse_rss(b'<!DOCTYPE r [<!ENTITY a "x">]><rss/>', "ECB", "www.ecb.europa.eu", TODAY)
 
 
 def test_world_bank_keeps_publications_only():
@@ -45,7 +45,7 @@ async def test_one_source_down_still_returns_the_other_and_caches():
 
     def handler(request):
         calls.append(request.url.host)
-        if request.url.host == "www.ecb.europa.eu":
+        if request.url.host != "search.worldbank.org":
             return httpx.Response(503)
         return httpx.Response(200, content=json.dumps(WB).encode())
 
@@ -53,10 +53,24 @@ async def test_one_source_down_still_returns_the_other_and_caches():
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         feed = Releases(client, clock=lambda: clock[0])
         first = await feed.latest()
-        assert first["sources"] == {"ECB": "unavailable", "World Bank": "ok"}
+        assert first["sources"] == {"ECB": "unavailable", "Fed": "unavailable", "BoE": "unavailable", "World Bank": "ok"}
         assert first["items"][0]["source"] == "World Bank"
         await feed.latest()
-        assert len(calls) == 2
+        assert len(calls) == 4
         clock[0] = 901
         await feed.latest()
-        assert len(calls) == 4
+        assert len(calls) == 8
+
+
+@pytest.mark.parametrize(("title", "kept"), [
+    ("Monetary policy decisions", True),
+    ("Bank Rate maintained at 4% - December 2026 Monetary Policy Summary and Minutes", True),
+    ("Federal Reserve Board and Federal Open Market Committee release economic projections", True),
+    ("Yemen Economic Monitor : At a Crossroads", True),
+    ("Port Reform Toolkit", False),
+    ("ECB selects design for new euro banknotes", False),
+    ("Monetary Policy Committee dates for 2028", False),
+    ("Federal Reserve Board issues enforcement actions with former employee of BancFirst", False),
+])
+def test_keeps_economic_news_only(title, kept):
+    assert is_economic(title) is kept
