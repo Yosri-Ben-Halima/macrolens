@@ -20,11 +20,11 @@ test("charts load full history, open on recent observations and offer range butt
   await expect(ranges.getByRole("button")).toHaveText(["10Y", "20Y", "50Y", "Max"]);
   await ranges.getByRole("button", { name: "Max" }).click();
   await expect(ranges.getByRole("button", { name: "Max" })).toHaveAttribute("aria-pressed", "true");
-  await pickVariable(page, "HICP annual inflation rate");
+  await pickVariable(page, "10-year government bond yield");
   await page.getByRole("button", { name: /^Variables/ }).click();
   await page.getByRole("checkbox", { name: "GDP growth", exact: true }).uncheck();
   await page.keyboard.press("Escape");
   // Monthly data gets shorter spans.
-  await expect(page.getByRole("group", { name: /HICP.*visible period/ }).getByRole("button")).toHaveText(["1Y", "3Y", "5Y", "10Y", "Max"]);
+  await expect(page.getByRole("group", { name: /10-year.*visible period/ }).getByRole("button")).toHaveText(["1Y", "3Y", "5Y", "10Y", "Max"]);
   await page.screenshot({ path: `../../docs/evidence/full-history-${info.project.name}.png` });
 });

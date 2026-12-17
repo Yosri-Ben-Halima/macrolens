@@ -130,26 +130,29 @@ async def test_annual_interior_gaps_are_null_and_changes_keep_adjacent_lookbacks
     assert level["lineage"][0]["data_mode"] == "live"
 
 
+OECD_TYPE = "application/vnd.sdmx.data+csv; charset=utf-8"
+
+
+def oecd_csv(*rows):
+    """OECD SDMX CSV for the consumer confidence flow, one line per 'REF_AREA,FREQ,MEASURE,UNIT,PERIOD,VALUE,STATUS,MULT'."""
+    header = "DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT_MULT\n"
+    return header + "".join(f"OECD.SDD.STES:DSD_STES@DF_CLI(4.1),{row}\n" for row in rows)
+
 async def test_monthly_interior_gap_crosses_year_boundary_without_extending_source_bounds():
-    csv = (
-        "KEY,FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT,UNIT_MULT\n"
-        "HICP.M.FR.N.000000.4D0.ANR,M,FR,2025-11,1.1,A,PCCH,0\n"
-        "HICP.M.FR.N.000000.4D0.ANR,M,FR,2026-01,1.2,E,PCCH,0\n"
-        "HICP.M.DE.N.000000.4D0.ANR,M,DE,2026-01,2.0,E,PCCH,0\n"
-    )
+    csv = oecd_csv("FRA,M,CCICP,IX,2025-11,99.1,A,0", "FRA,M,CCICP,IX,2026-01,99.2,E,0", "DEU,M,CCICP,IX,2026-01,98.0,E,0")
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(
-            lambda _: httpx.Response(200, text=csv, headers={"content-type": "text/csv"})
+            lambda _: httpx.Response(200, text=csv, headers={"content-type": OECD_TYPE})
         )
     ) as client:
         result = await DataService(client=client).series(
-            "hicp_annual_rate", ["FRA", "DEU"], "2025-10", "2026-02", refresh=True
+            "consumer_confidence", ["FRA", "DEU"], "2025-10", "2026-02", refresh=True
         )
     assert result["observations"] == [
-        {"country": "FRA", "period": "2025-11", "value": 1.1, "status": "A"},
+        {"country": "FRA", "period": "2025-11", "value": 99.1},
         {"country": "FRA", "period": "2025-12", "value": None, "status": "missing", "missing_reason": "interior_gap"},
-        {"country": "FRA", "period": "2026-01", "value": 1.2, "status": "E"},
-        {"country": "DEU", "period": "2026-01", "value": 2.0, "status": "E"},
+        {"country": "FRA", "period": "2026-01", "value": 99.2, "status": "E"},
+        {"country": "DEU", "period": "2026-01", "value": 98.0, "status": "E"},
     ]
     assert result["coverage"]["FRA"] == {
         "start": "2025-11",
@@ -157,7 +160,7 @@ async def test_monthly_interior_gap_crosses_year_boundary_without_extending_sour
         "last_observed_period": "2026-01",
     }
     assert any("Missing observations" in warning for warning in result["warnings"])
-    assert result["lineage"][0]["source"] == "ecb"
+    assert result["lineage"][0]["source"] == "oecd"
 
 
 async def test_canonical_refresh_deduplicates_and_world_bank_cache_expires_at_24h():
@@ -185,22 +188,22 @@ async def test_canonical_refresh_deduplicates_and_world_bank_cache_expires_at_24
         assert len(calls) == 2
 
 
-async def test_ecb_cache_expires_at_one_hour():
-    csv = "KEY,FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT,UNIT_MULT\nHICP.M.FR.N.000000.4D0.ANR,M,FR,2026-10,1.2,E,PCCH,0\n"
+async def test_oecd_cache_expires_at_one_hour():
+    csv = oecd_csv("FRA,M,CCICP,IX,2026-10,99.2,E,0")
     calls, now = [], [0]
 
     def handler(request):
         calls.append(request)
-        return httpx.Response(200, text=csv, headers={"content-type": "text/csv"})
+        return httpx.Response(200, text=csv, headers={"content-type": OECD_TYPE})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         service = DataService(client=client, clock=lambda: now[0])
-        await service.series("hicp_annual_rate", ["FRA"], refresh=True)
+        await service.series("consumer_confidence", ["FRA"], refresh=True)
         now[0] = 3599
-        await service.series("hicp_annual_rate", ["FRA"], refresh=True)
+        await service.series("consumer_confidence", ["FRA"], refresh=True)
         assert len(calls) == 1
         now[0] = 3601
-        result = await service.series("hicp_annual_rate", ["FRA"], refresh=True)
+        result = await service.series("consumer_confidence", ["FRA"], refresh=True)
         assert len(calls) == 2
         assert any("estimates" in warning for warning in result["warnings"])
 
@@ -214,7 +217,7 @@ async def test_ecb_cache_expires_at_one_hour():
         ("population", ["FRA"], "2020-01", None, "level", None),
         ("population", ["FRA"], "2025", "2020", "level", None),
         ("gdp_growth", ["FRA"], None, None, "yoy", None),
-        ("hicp_annual_rate", ["USA"], None, None, "level", None),
+        ("cpi_monthly", ["TUN"], None, None, "level", None),
         ("population", ["FRA"], None, None, "index_100", None),
     ],
 )

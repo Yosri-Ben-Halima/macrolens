@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import OverviewDashboard from "./OverviewDashboard";
 import { catalog, overview, series } from "./test-fixtures";
 vi.mock("./Chart", () => ({ default: () => <div data-testid="compact-chart" /> }));
-vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("hicp_annual_rate")) } }));
+vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("cpi_monthly")) } }));
 afterEach(cleanup);
 
 it("shows a compact two-chart macro grid with real observations and explorable metrics", async () => {

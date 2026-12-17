@@ -16,7 +16,7 @@ describe("semantic colours", () => {
     // Falling inflation is only favourable when it moves toward the reference.
     expect(changeSignal("inflation_cpi", 3, 8).tone).toBe("favorable");
     expect(changeSignal("inflation_cpi", 0.9, 2).tone).toBe("unfavorable");
-    expect(changeSignal("hicp_annual_rate", 2.5, 1).tone).toBe("favorable");
+    expect(changeSignal("cpi_monthly", 2.5, 1).tone).toBe("favorable");
   });
 
   it("treats rising unemployment as unfavourable and rising income as favourable", () => {

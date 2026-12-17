@@ -22,8 +22,8 @@ test("global country dropdown supports more than five countries and explains pro
   for (const name of ["France", "Germany", "China", "India", "Brazil", "Japan", "South Africa"]) await expect(page.getByRole("dialog")).toContainText(name);
   await page.getByRole("button", { name: "Close sources" }).click();
   await page.getByRole("button", { name: /^Variables/ }).click();
-  await page.getByRole("checkbox", { name: "HICP annual inflation rate", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Retail trade volume", exact: true }).check();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("region", { name: "HICP annual inflation rate plot" }).getByText("5 selected countries have no coverage for this indicator.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Retail trade volume plot" }).getByText("2 selected countries have no coverage for this indicator.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });

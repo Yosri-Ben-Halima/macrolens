@@ -43,7 +43,7 @@ def _unit(indicator, transform, base):
 PER_YEAR = {"A": 1, "Q": 4, "M": 12}
 NAMES = {"A": "annual", "Q": "quarterly", "M": "monthly"}
 ADVERBS = {"A": "annually", "Q": "quarterly", "M": "monthly"}
-SOURCES = {"world_bank": "World Bank", "ecb": "ECB", "oecd": "OECD"}
+SOURCES = {"world_bank": "World Bank", "oecd": "OECD"}
 
 
 def _periods(start, end, frequency):

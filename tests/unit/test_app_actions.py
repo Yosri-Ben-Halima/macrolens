@@ -37,7 +37,7 @@ def test_only_replaces_variables():
 
 
 def test_partly_invalid_request_runs_the_valid_part_and_says_what_was_left_out():
-    action, omitted, _ = plan(ChangeView(variables=["hicp_annual_rate"], countries=["FRA", "TUN"]), CATALOG, STATE, "Show HICP inflation for France and Tunisia")
+    action, omitted, _ = plan(ChangeView(variables=["cpi_monthly"], countries=["FRA", "TUN"]), CATALOG, STATE, "Show monthly CPI for France and Tunisia")
     assert action["explore"]["countries"] == ["FRA", "TUN"]
     assert any("no data for Tunisia" in note for note in omitted)
 
@@ -84,7 +84,7 @@ def test_numeric_years_are_accepted_and_bad_fields_are_named():
 @pytest.mark.parametrize("message, expected", [
     ("Show unemployment for France and Germany since 2010 as bars", {"variables": ["unemployment"], "countries": ["FRA", "DEU"], "start_year": 2010, "chart_type": "bar"}),
     ("Show inflation for Tunisia from 2015 to 2020", {"variables": ["inflation_cpi"], "countries": ["TUN"], "start_year": 2015, "end_year": 2020}),
-    ("Show monthly HICP inflation for Germany", {"variables": ["hicp_annual_rate"], "countries": ["DEU"]}),
+    ("Show monthly inflation for Germany", {"variables": ["cpi_monthly"], "countries": ["DEU"]}),
     ("Show GDP per capita for the US and the UK", {"variables": ["gdp_per_capita"], "countries": ["USA", "GBR"]}),
     ("Switch to dark mode", {"theme": "dark"}),
     ("Show monthly unemployment for Japan", {"variables": ["unemployment_monthly"], "countries": ["JPN"]}),
@@ -110,8 +110,8 @@ def test_rule_reader_returns_none_for_non_view_text():
 
 
 def test_focusing_a_variable_that_is_not_shown_adds_it():
-    action, _, _ = plan(ChangeView(focus="hicp_annual_rate", countries=["FRA"]), CATALOG, STATE, "Show HICP for France")
-    assert action["explore"]["variables"] == ["hicp_annual_rate"] and action["explore"]["focus"] == "hicp_annual_rate"
+    action, _, _ = plan(ChangeView(focus="cpi_monthly", countries=["FRA"]), CATALOG, STATE, "Show monthly CPI for France")
+    assert action["explore"]["variables"] == ["cpi_monthly"] and action["explore"]["focus"] == "cpi_monthly"
 
 
 def test_country_names_are_accepted_where_codes_are_expected():

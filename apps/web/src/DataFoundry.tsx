@@ -12,6 +12,7 @@ type Variable = { id: string; transform: string; base?: string };
 const PRESETS: Record<string, string[]> = {
   G7: ["USA", "JPN", "DEU", "GBR", "FRA", "ITA", "CAN"],
   BRICS: ["BRA", "RUS", "IND", "CHN", "ZAF"],
+  EU: ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"],
 };
 const HEATMAP_COUNTRIES = 48;
 const MAX_VARIABLES = 12;
@@ -29,7 +30,6 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 }
 
 export default function DataFoundry({ catalog }: { catalog: Catalog }) {
-  const ecb = catalog.indicators.find(item => item.source === "ecb")?.countries ?? [];
   const [variables, setVariables] = useState<Variable[]>([{ id: "gdp_growth", transform: "level" }, { id: "inflation_cpi", transform: "level" }, { id: "unemployment", transform: "level" }]);
   const [countries, setCountries] = useState<string[]>(PRESETS.G7);
   const bounds = useMemo(() => viewBounds(catalog, { variables: variables.map(item => item.id), countries }), [catalog, variables, countries]);
@@ -141,7 +141,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
 
         <div className="foundry-step"><span className="foundry-step-number">2</span><div><h3>Countries</h3><p>{countries.length} selected</p></div></div>
         <div className="foundry-presets">
-          {[...Object.entries(PRESETS), ["Euro area", ecb] as [string, string[]], ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
+          {[...Object.entries(PRESETS), ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
             <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
         </div>
         <MultiSelect label="Countries" options={countryOptions(catalog)} value={countries} onChange={setCountries} />

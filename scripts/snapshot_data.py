@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import httpx  # noqa: E402
 
 from packages.data.catalog import INDICATORS  # noqa: E402
-from packages.data.providers import fetch_ecb, fetch_oecd, fetch_world_bank  # noqa: E402
+from packages.data.providers import fetch_oecd, fetch_world_bank  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parents[1] / "packages" / "data" / "snapshots"
 LICENSES = {
@@ -27,11 +27,6 @@ LICENSES = {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
         "url": "https://datacatalog.worldbank.org/public-licenses",
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution.",
-    },
-    "ecb": {
-        "name": "ECB public statistical information: free reuse subject to attribution and applicable third-party rights",
-        "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
-        "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied.",
     },
     "oecd": {
         "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
@@ -47,8 +42,6 @@ def _write(directory, name, data):
 
 
 async def _fetch(client, indicator):
-    if indicator["source"] == "ecb":
-        return await fetch_ecb(client, indicator["countries"])
     if indicator["source"] == "oecd":
         result = await fetch_oecd(client, indicator, indicator["countries"])
         await asyncio.sleep(5)  # OECD answers bursts with HTTP 429.

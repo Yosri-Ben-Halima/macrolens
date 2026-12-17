@@ -17,7 +17,7 @@ def test_snapshot_dashboard_is_ready_without_upstream_or_ai(monkeypatch):
         assert api.get("/health/live").status_code == 200
         assert api.get("/health/ready").status_code == 200
         catalog = api.get("/api/v1/catalog").json()
-        assert len(catalog["indicators"]) == len(INDICATORS) == 18
+        assert len(catalog["indicators"]) == len(INDICATORS) == 17
         response = api.get("/api/v1/overview?country=FRA")
         assert response.status_code == 200
         overview = response.json()
@@ -31,7 +31,7 @@ def test_invalid_selection_returns_public_error_envelope():
             "/api/v1/series/unknown?countries=FRA",
             "/api/v1/series/gdp_growth?countries=ZZZ",
             "/api/v1/series/gdp_growth?countries=FRA&transform=index_100&base=2020",
-            "/api/v1/series/hicp_annual_rate?countries=USA",
+            "/api/v1/series/cpi_monthly?countries=TUN",
             "/api/v1/series/population?countries=FRA&start=2025&end=2015",
         ]:
             response = api.get(url)
@@ -67,7 +67,7 @@ def test_fixture_ask_is_labelled_and_preserves_selection(monkeypatch):
 def test_api_unknown_routes_are_not_spa_and_ready_ignores_groq():
     with client() as api:
         assert api.get("/api/v1/does-not-exist").status_code == 404
-        assert api.get("/api/v1/runtime/capabilities").json()["providers"] == ["world_bank", "ecb", "oecd"]
+        assert api.get("/api/v1/runtime/capabilities").json()["providers"] == ["world_bank", "oecd"]
 
 
 def test_whitespace_only_questions_and_oversized_bodies_are_rejected():
