@@ -232,3 +232,19 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root:is(*, [data-theme]) .assistant { --mon-cy: #6b7f85; --emerald: #6b7f85; }
 /* The globe card fits the first screen below the headline tiles instead of stretching to the right column's height. */
 :root:is(*, [data-theme]) .monitor-map { align-self: start; height: clamp(400px, calc(100dvh - 300px), 720px); }
+/* Explore and Foundry, dark: controls go neutral like Ask; cyan stays only on data (series lines and swatches).
+   `:not(#_)` lifts these above the older layered theme rules without !important. */
+:root[data-theme="dark"]:not(#_) :is(.foundry-presets, .foundry-segment, .chart-type-switch, .chart-ranges) button[aria-pressed="true"],
+:root[data-theme="dark"]:not(#_) .plot-focus.selected { background: #e6e8eb; color: #0b0d10; box-shadow: none; border-color: #e6e8eb; font-weight: 600; }
+:root[data-theme="dark"]:not(#_) .fa-run { background: #e6e8eb; color: #0b0d10; box-shadow: none; }
+:root[data-theme="dark"]:not(#_) .explore-range-track span { background: #c9d0d4; }
+:root[data-theme="dark"]:not(#_) .variable-plot.active-plot { box-shadow: 0 0 0 1px #8d989d; border-color: #8d989d; }
+:root[data-theme="dark"]:not(#_) .foundry-variable.chosen { box-shadow: inset 3px 0 0 #e6e8eb; background: #161b1f; }
+:root[data-theme="dark"]:not(#_) :is(.explore-selection-count, .fa-count, .foundry-variable-category, .plot-refresh, .fa-label em, .explore-year-heading output, .variable-plot a) { color: #9aa5aa; border-color: #2c343a; }
+:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-webkit-slider-thumb { background: #c9d0d4; }
+:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-moz-range-thumb { background: #c9d0d4; }
+:root[data-theme="dark"]:not(#_) .fa { --foundry-glow: #c9d0d4; }
+:root[data-theme="dark"]:not(#_) .fa :is(.foundry-steps li, .fa-steps li) { box-shadow: none; border-color: #2c343a; }
+:root[data-theme="dark"]:not(#_) .fa .fa-intro { background: #0b0d10; }
+:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done { border-color: #8d989d; }
+:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done::before { background: #e6e8eb; color: #0b0d10; }
