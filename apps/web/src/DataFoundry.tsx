@@ -24,11 +24,14 @@ const firstPeriod = (frequency: string, year: number) => frequency === "Q" ? `${
 const messageOf = (failure: unknown) => failure instanceof Error ? failure.message : "Something went wrong. Please retry.";
 const bytes = (size: number) => size < 1024 ? `${size} B` : size < 1048576 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1048576).toFixed(1)} MB`;
 
-function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
+function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, string?][]; onChange: (value: T) => void }) {
   return <div className="foundry-segment" role="group" aria-label={label}>
-    {options.map(([key, text]) => <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}>{text}</button>)}
+    {options.map(([key, text, hint]) => <button key={key} type="button" title={hint} aria-pressed={value === key} onClick={() => onChange(key)}>{text}</button>)}
   </div>;
 }
+// What each shape choice does to the file, shown under the control.
+const LAYOUT_HINT = { long: "One row per value", wide: "One column per variable" };
+const MISSING_HINT = { keep: "Missing values stay as empty cells", drop: "Rows with any missing value are removed" };
 
 export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const [variables, setVariables] = useState<Variable[]>([{ id: "gdp_growth", transform: "level" }, { id: "inflation_cpi", transform: "level" }, { id: "unemployment", transform: "level" }]);
@@ -48,6 +51,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const [checking, setChecking] = useState(false);
   const [building, setBuilding] = useState(false);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
   const [built, setBuilt] = useState<{ filename: string; rows: number; size: number } | null>(null);
   const pending = useRef<AbortController | null>(null);
 
@@ -110,6 +114,8 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const label = (id: string) => catalog.indicators.find(item => item.id === id)?.label ?? id;
   const failing = report?.checks.filter(item => item.status === "fail").length ?? 0;
   const forgeLabel = `Forge ${format === "csv" ? "CSV" : "Parquet"}`;
+  const forgeBlocker = !report ? "Run the check first" : checking ? "Checking the recipe…" : stale ? "Recipe changed: re-checking" : report.verdict === "blocked" ? "Blocked: fix the red rule in Check" : "";
+  const shown = catalog.indicators.filter(item => `${item.label} ${item.category} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   // An edit after a check re-runs it once the user pauses, so the result never sits stale for long.
   useEffect(() => {
@@ -120,10 +126,20 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   }, [key]);
 
   return <div className="foundry fa">
+    <header className="fa-intro">
+      <div><h2>Data Foundry</h2><p>Build a CSV or Parquet file from official series. Pick what you need, run the check, then download.</p></div>
+      <ol aria-label="Steps">
+        <li className="is-done">Pick variables and countries</li>
+        <li className={report && !stale ? "is-done" : ""}>Check what the file will hold</li>
+        <li className={built ? "is-done" : ""}>Download the file</li>
+      </ol>
+    </header>
     <section className="fa-rail" aria-label="Variables">
       <header className="fa-head"><h2>Variables</h2><span className={`fa-count${full ? " is-full" : ""}`}>{variables.length} / {MAX_VARIABLES}</span>{full && <span className="fa-head-note is-warn">limit reached</span>}</header>
+      <input className="fa-search" type="search" aria-label="Search variables" placeholder="Search variables…" value={query} onChange={event => setQuery(event.target.value)} />
       <div className="foundry-variables">
-        {catalog.indicators.map(indicator => {
+        {shown.length === 0 && <p className="fa-none">No variable matches “{query}”.</p>}
+        {shown.map(indicator => {
           const chosen = variables.find(item => item.id === indicator.id);
           const mismatch = chosen && PER_YEAR[indicator.frequency] < PER_YEAR[interval];
           return <div key={indicator.id} className={`foundry-variable${chosen ? " chosen" : ""}${mismatch ? " mismatch" : ""}`}>
@@ -162,16 +178,19 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
         </div>
         <div className="fa-field fa-years"><YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} /></div>
         <div className="fa-field"><span className="fa-label">Interval</span><Segmented label="Interval" value={interval} options={[["A", "Annual"], ["Q", "Quarterly"], ["M", "Monthly"]]} onChange={setCadence} /></div>
-        <div className="fa-field"><span className="fa-label">Layout</span><Segmented label="Layout" value={layout} options={[["long", "Long"], ["wide", "Wide"]]} onChange={setLayout} /></div>
-        <div className="fa-field"><span className="fa-label">Missing</span><Segmented label="Missing values" value={missing} options={[["keep", "Keep gaps"], ["drop", "Drop rows"]]} onChange={setMissing} /></div>
+        <div className="fa-field"><span className="fa-label">Layout</span><Segmented label="Layout" value={layout} options={[["long", "Long", LAYOUT_HINT.long], ["wide", "Wide", LAYOUT_HINT.wide]]} onChange={setLayout} /><small className="fa-hint">{LAYOUT_HINT[layout]}</small></div>
+        <div className="fa-field"><span className="fa-label">Missing values</span><Segmented label="Missing values" value={missing} options={[["keep", "Keep gaps", MISSING_HINT.keep], ["drop", "Drop rows", MISSING_HINT.drop]]} onChange={setMissing} /><small className="fa-hint">{MISSING_HINT[missing]}</small></div>
         <div className="fa-field"><span className="fa-label">Format</span><Segmented label="File format" value={format} options={[["csv", "CSV"], ["parquet", "Parquet"]]} onChange={setFormat} /></div>
         <div className="fa-actions">
-          <button type="button" className={`fa-recheck${stale ? " is-hot" : ""}`} onClick={() => void runCheck()} disabled={checking}>
-            {checking ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />} {checking ? "Checking…" : report ? "Re-check" : "Run check"}
-          </button>
-          <button type="button" className="foundry-forge-button" disabled={!report || stale || checking || building || report.verdict === "blocked"} onClick={() => void forge()}>
-            {building ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />} {building ? "Forging…" : built ? "Forge again" : forgeLabel}
-          </button>
+          <div className="fa-buttons">
+            {report && <button type="button" className={`fa-recheck${stale ? " is-hot" : ""}`} onClick={() => void runCheck()} disabled={checking}>
+              {checking ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />} {checking ? "Checking…" : "Re-check"}
+            </button>}
+            <button type="button" className="foundry-forge-button" aria-describedby="fa-forge-reason" disabled={!!forgeBlocker || building} onClick={() => void forge()}>
+              {building ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />} {building ? "Forging…" : built ? "Forge again" : forgeLabel}
+            </button>
+          </div>
+          <small id="fa-forge-reason" className="fa-hint">{forgeBlocker || "Ready: downloads the checked recipe"}</small>
         </div>
       </section>
 
@@ -185,7 +204,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
           <section className="fa-panel">
             <header className="fa-head"><h2>Recipe</h2><span className="fa-verdict v-idle">{checking ? "Checking…" : "Not checked yet"}</span><span className="fa-head-note">nothing has been fetched</span></header>
             <div className="fa-tiles">
-              <div><small>Variables</small><strong>{variables.length}</strong><span>{variables.map(item => label(item.id)).join(" · ")}</span></div>
+              <div className="is-wide"><small>Variables</small><strong>{variables.length}</strong><span>{variables.map(item => label(item.id)).join(" · ")}</span></div>
               <div><small>Countries</small><strong>{countries.length}</strong><span>{published} of {variables.length * countries.length} series published</span></div>
               <div><small>{interval === "M" ? "Months" : interval === "Q" ? "Quarters" : "Years"}</small><strong>{periods}</strong><span>{years[0]}–{years[1]} · {FREQUENCY[interval].toLowerCase()}</span></div>
               <div><small>Up to</small><strong>{maxRows.toLocaleString()}</strong><span>rows, {layout} format</span></div>
@@ -205,6 +224,10 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
             </table></div>
           </section>
         </div>
+        <section className="fa-panel">
+          <header className="fa-head"><h2>Preview</h2><span className="fa-head-note">the first rows of your file appear here after the check</span></header>
+          <div className="fa-ghost" aria-hidden="true">{Array.from({ length: 5 }, (_, row) => <div key={row}>{Array.from({ length: 7 }, (_, column) => <i key={column} />)}</div>)}</div>
+        </section>
       </div> : <div className={`fa-report${stale || checking ? " is-faded" : ""}`} aria-busy={checking} aria-label="Feasibility report">
         <div className="fa-row">
           <section className="fa-panel">
