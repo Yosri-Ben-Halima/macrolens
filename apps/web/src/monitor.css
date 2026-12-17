@@ -127,3 +127,57 @@
 :root:is(*, [data-theme]) :is(.dashboard-chart-meta > span, .dashboard-chart-footer, .category-metric small, .chart-foot) { color: var(--mon-mute); }
 :root:is(*, [data-theme]) .monitor-badge { font-size: 10px; }
 :root:is(*, [data-theme]) :focus-visible { outline-color: var(--mon-cy); }
+
+/* Data Foundry audit: readable year range, a slider in theme colours, no text under 10px,
+   flat D steps and action, and the empty Inspection bay stays in view while the recipe scrolls. */
+:root:is(*, [data-theme]) .explore-year-heading output { color: var(--mon-cy); font-family: var(--mon-mono); }
+:root:is(*, [data-theme]) .explore-range-bounds { color: var(--mon-mute); font-family: var(--mon-mono); }
+:root:is(*, [data-theme]) .explore-range-track { background: var(--mon-line); }
+:root:is(*, [data-theme]) .explore-range-track span { background: var(--mon-cy); }
+:root:is(*, [data-theme]) .explore-range-sliders input::-webkit-slider-thumb { background: var(--mon-cy); border-color: var(--mon-panel); }
+:root:is(*, [data-theme]) .explore-range-sliders input::-moz-range-thumb { background: var(--mon-cy); border-color: var(--mon-panel); }
+:root:is(*, [data-theme]) .foundry-variable-category { font: 600 10px var(--mon-mono); color: var(--mon-cy); }
+:root:is(*, [data-theme]) .foundry-variable-meta { font-size: 10px; letter-spacing: -.01em; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .foundry-step-number { background: var(--mon-cy); color: var(--mon-bg); border-radius: 4px; font-family: var(--mon-mono); }
+:root:is(*, [data-theme]) .foundry-run { background: var(--mon-cy); color: var(--mon-bg); border-radius: 4px; font-family: var(--mon-mono); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+:root:is(*, [data-theme]) .foundry-run::after { display: none; }
+:root:is(*, [data-theme]) :is(.foundry-recipe, .foundry-bay) { background: var(--mon-panel); border-color: var(--mon-line); border-radius: 6px; box-shadow: none; }
+.foundry-recipe { position: static; }
+.foundry-bay:has(> .foundry-empty) { position: sticky; top: 58px; align-self: start; }
+/* Keep the recipe column short: the variable list scrolls in its own box and the cards are tighter. */
+:root:is(*, [data-theme]) .foundry-variables { max-height: 172px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--mon-line) transparent; }
+:root:is(*, [data-theme]) .foundry-variable { border-radius: 4px; }
+:root:is(*, [data-theme]) .foundry-variable > button { gap: 1px; padding: 6px 9px; border-radius: 4px; }
+:root:is(*, [data-theme]) .foundry-variable-meta { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:root:is(*, [data-theme]) .foundry-recipe { gap: 9px; padding: 14px; }
+:root:is(*, [data-theme]) .foundry-run { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 -10px 18px 4px var(--mon-panel); }
+
+/* Data Foundry layout (mockup D): variables are a one-column checklist in the left rail; countries, years and
+   shape sit side by side above the inspection bay, so the wide column does the work. */
+:root:is(*, [data-theme]) .foundry-grid { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 8px; }
+:root:is(*, [data-theme]) .foundry-recipe { position: sticky; top: 58px; max-height: calc(100vh - 70px); display: flex; flex-direction: column; }
+:root:is(*, [data-theme]) .foundry-variables { display: flex; flex-direction: column; gap: 0; flex: 1; min-height: 0; max-height: none; margin: 0 -14px -14px; padding: 0; border-top: 1px solid var(--mon-line); }
+:root:is(*, [data-theme]) .foundry-variable { border: 0; border-bottom: 1px solid var(--mon-line); border-radius: 0; background: none; box-shadow: none; }
+:root:is(*, [data-theme]) .foundry-variable.chosen { background: color-mix(in srgb, var(--mon-cy) 7%, transparent); box-shadow: inset 2px 0 0 var(--mon-cy); }
+:root:is(*, [data-theme]) .foundry-variable > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name tag" "meta tag"; align-items: center; column-gap: 10px; padding: 8px 14px; }
+:root:is(*, [data-theme]) .foundry-variable > button strong { grid-area: name; font: 600 12.5px var(--mon-mono); }
+:root:is(*, [data-theme]) .foundry-variable-meta { grid-area: meta; }
+:root:is(*, [data-theme]) .foundry-variable-category { grid-area: tag; padding: 2px 6px; border: 1px solid var(--mon-line); border-radius: 3px; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .foundry-variable.chosen .foundry-variable-category { color: var(--mon-cy); border-color: color-mix(in srgb, var(--mon-cy) 50%, transparent); }
+:root:is(*, [data-theme]) .foundry-variable-transform { padding: 0 14px 8px; }
+.foundry-main { display: grid; gap: 8px; min-width: 0; align-content: start; }
+:root:is(*, [data-theme]) .foundry-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: 18px; align-items: end; padding: 14px; background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 6px; }
+.foundry-setting { display: grid; gap: 8px; align-content: start; align-self: start; min-width: 0; }
+:root:is(*, [data-theme]) .foundry-settings .foundry-run { position: static; margin: 0; box-shadow: none; white-space: nowrap; }
+@media (max-width: 1280px) { :root:is(*, [data-theme]) .foundry-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.foundry-bay:has(> .foundry-empty) { position: static; }
+:root:is(*, [data-theme]) .foundry-forge-button { background: var(--mon-cy); color: var(--mon-bg); border-radius: 4px; box-shadow: none; font: 600 12px var(--mon-mono); text-transform: uppercase; letter-spacing: .06em; }
+/* Report: a flat verdict bar coloured on its edge only, and rules in two columns so the bay uses its width. */
+:root:is(*, [data-theme]) .foundry-verdict { --v: var(--mon-grn); background: color-mix(in srgb, var(--v) 9%, var(--mon-panel)); border: 1px solid color-mix(in srgb, var(--v) 45%, transparent); border-left: 3px solid var(--v); border-radius: 4px; color: var(--mon-ink); padding: 10px 14px; }
+:root:is(*, [data-theme]) .foundry-verdict > svg { color: var(--v); }
+:root:is(*, [data-theme]) .foundry-verdict strong { font: 600 13px var(--mon-mono); color: var(--v); text-transform: uppercase; letter-spacing: .04em; }
+:root:is(*, [data-theme]) .foundry-verdict span { color: var(--mon-mute); opacity: 1; }
+:root:is(*, [data-theme]) .verdict-warnings { --v: var(--mon-org); }
+:root:is(*, [data-theme]) .verdict-blocked { --v: var(--mon-red); }
+:root:is(*, [data-theme]) .foundry-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root:is(*, [data-theme]) .foundry-checks li { border-radius: 4px; padding: 8px 10px; }

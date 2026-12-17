@@ -138,17 +138,25 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
             </div>;
           })}
         </div>
+      </section>
 
+      <div className="foundry-main">
+      <section className="foundry-settings" aria-label="Countries, years and shape">
+        <div className="foundry-setting">
         <div className="foundry-step"><span className="foundry-step-number">2</span><div><h3>Countries</h3><p>{countries.length} selected</p></div></div>
         <div className="foundry-presets">
           {[...Object.entries(PRESETS), ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
             <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
         </div>
         <MultiSelect label="Countries" options={countryOptions(catalog)} value={countries} onChange={setCountries} />
+        </div>
+        <div className="foundry-setting">
 
         <div className="foundry-step"><span className="foundry-step-number">3</span><div><h3>Duration & interval</h3><p>{years[1] - years[0] + 1} years</p></div></div>
         <YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} />
         <Segmented label="Interval" value={interval} options={[["A", "Annual"], ["Q", "Quarterly"], ["M", "Monthly"]]} onChange={setCadence} />
+        </div>
+        <div className="foundry-setting">
 
         <div className="foundry-step"><span className="foundry-step-number">4</span><div><h3>Shape</h3><p>How rows are laid out</p></div></div>
         <div className="foundry-shape">
@@ -156,6 +164,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
           <div><span className="explore-control-label">Missing values</span><Segmented label="Missing values" value={missing} options={[["keep", "Keep gaps"], ["drop", "Drop incomplete rows"]]} onChange={setMissing} /></div>
         </div>
 
+        </div>
         <button type="button" className="foundry-run" onClick={() => void runCheck()} disabled={checking}>
           {checking ? <LoaderCircle size={17} className="spin" /> : <Sparkles size={17} />} {checking ? "Checking feasibility…" : report && !stale ? "Run the check again" : "Run feasibility check"}
         </button>
@@ -234,6 +243,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
           {built && <p className="foundry-built" role="status"><CheckCircle2 size={15} /> {built.filename} · {built.rows.toLocaleString()} rows · {bytes(built.size)}</p>}
         </>}
       </section>
+      </div>
     </div>
   </div>;
 }
