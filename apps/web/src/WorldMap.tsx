@@ -61,6 +61,17 @@ export function mapScale(values: number[]) {
   return { diverging: neg.length > 0 && pos.length > 0, sorted, pos, neg };
 }
 
+/** The legend's colour classes and the values at their edges (one more edge than classes). */
+export function mapClasses(scale: ReturnType<typeof mapScale>) {
+  const upper = (list: number[], share: number) => list[Math.max(Math.ceil(share * list.length) - 1, 0)];
+  if (scale.diverging) {
+    const { neg, pos } = scale;
+    return { colors: DIVERGING, edges: [-neg.at(-1)!, -upper(neg, 2 / 3), -upper(neg, 1 / 3), 0, upper(pos, 1 / 3), upper(pos, 2 / 3), pos.at(-1)!] };
+  }
+  const { sorted } = scale;
+  return { colors: SEQUENTIAL, edges: [sorted[0], ...[1, 2, 3, 4].map(j => upper(sorted, j / 5)), sorted.at(-1)!] };
+}
+
 interface Props {
   catalog: Catalog;
   indicatorId: string;
@@ -209,6 +220,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   }, [indicatorId]);
   const byCountry = useMemo(() => new Map(data?.values.map(row => [row.country, row]) ?? []), [data]);
   const scale = useMemo(() => mapScale(data?.values.map(row => row.value) ?? [0]), [data]);
+  const classes = mapClasses(scale);
   const name = (code: string) => catalog.countries.find(item => item.code === code)?.label ?? code;
   const unit = data?.indicator.unit ?? "";
   const ranked = useMemo(() => [...(data?.values ?? [])].sort((a, b) => b.value - a.value), [data]);
@@ -245,7 +257,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
         </div>
         {focus && <div className="map-readout" aria-live="polite"><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
-        <div className="map-legend"><span>{formatValue(scale.sorted[0], unit)}</span><i className={scale.diverging ? "ramp-diverging" : "ramp-sequential"} /><span>{formatValue(scale.sorted.at(-1), unit)}</span><em>No observation shown grey · gaps never interpolated</em></div>
+        <div className="map-legend"><span className="map-classes">{classes.colors.map(color => <i key={color} style={{ background: `var(${color})` }} />)}{classes.edges.map((edge, index) => <b key={index} style={{ left: `${(index / classes.colors.length) * 100}%` }}>{formatValue(edge, unit)}</b>)}</span><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
     </section>
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>

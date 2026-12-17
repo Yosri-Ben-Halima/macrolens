@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ReleasesPanel, { ago } from "./ReleasesPanel";
-import { clampZoom, fillFor, mapScale, rotateBy } from "./WorldMap";
+import { clampZoom, fillFor, mapClasses, mapScale, rotateBy } from "./WorldMap";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,6 +32,8 @@ it("colours the map around zero when values have both signs, and greys missing c
   expect(fillFor(2, scale)).toBe("var(--map-d4)");
   expect(fillFor(0.5, scale)).toBe("var(--map-d3)");
   expect(fillFor(undefined, scale)).toBe("var(--map-empty)");
+  expect(mapClasses(scale).edges).toEqual([-4, -4, -1, 0, 0.5, 2, 6]);
+  expect(mapClasses(mapScale([1, 2, 3, 4, 5])).edges).toEqual([1, 1, 2, 3, 4, 5]);
   expect(mapScale([1, 2, 3]).diverging).toBe(false);
   expect(fillFor(5, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s4)");
   expect(fillFor(1, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s0)");
