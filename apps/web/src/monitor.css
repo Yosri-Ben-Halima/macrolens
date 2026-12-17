@@ -119,3 +119,11 @@
 .monitor-map-body { display: flex; flex-direction: column; min-height: 0; } .monitor-map-body > svg { flex: 1; min-height: 0; height: auto; }
 :root[data-theme="dark"] { --map-zero: #1d5866; --map-pos: #8ff3fc; }
 :root:is(*, [data-theme]) .assistant .ask-chip { border-radius: 3px; background: #39d5e512; box-shadow: inset 0 0 0 1px #39d5e566; color: #39d5e5; font: 500 11px var(--mon-mono); }
+
+/* Readability: the selected KPI card keeps theme tones (the old light-card tones were dark-on-dark here),
+   captions meet 4.5:1, nothing under 10px, focus rings use the theme accent. */
+:root:is(*, [data-theme]) .snapshot-metric.is-selected, :root:is(*, [data-theme]) .snapshot-metric.is-selected .change-chip { --tone-base: var(--mon-ink); --tone-good: var(--mon-grn); --tone-bad: var(--mon-red); }
+:root:is(*, [data-theme]) .snapshot-metric.is-selected .change-chip { --tone-base: var(--mon-mute); }
+:root:is(*, [data-theme]) :is(.dashboard-chart-meta > span, .dashboard-chart-footer, .category-metric small, .chart-foot) { color: var(--mon-mute); }
+:root:is(*, [data-theme]) .monitor-badge { font-size: 10px; }
+:root:is(*, [data-theme]) :focus-visible { outline-color: var(--mon-cy); }
