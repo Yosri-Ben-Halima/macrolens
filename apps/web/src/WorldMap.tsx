@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { geoArea, geoCentroid, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
@@ -41,12 +41,16 @@ function facing(code: string): Rotation | null {
 interface Props {
   catalog: Catalog;
   indicatorId: string;
+  /** The headline variables the globe can colour by, chosen from its title. */
+  options: { id: string; label: string }[];
+  onIndicator: (id: string) => void;
   country: string;
   onCountry: (code: string) => void;
 }
 
-export default function WorldMap({ catalog, indicatorId, country, onCountry }: Props) {
-  const [data, setData] = useState<WorldValues | null>(null);
+export default function WorldMap({ catalog, indicatorId, options, onIndicator, country, onCountry }: Props) {
+  const [response, setData] = useState<WorldValues | null>(null);
+  const data = response?.indicator.id === indicatorId ? response : null;
   const [error, setError] = useState("");
   const [hover, setHover] = useState<string | null>(null);
   // The globe is redrawn straight into the DOM once per animation frame: no React render while it turns.
@@ -179,7 +183,9 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    api.world(indicatorId, controller.signal).then(setData).catch(failure => {
+    api.world(indicatorId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setData(result);
+    }).catch(failure => {
       if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "The map could not load.");
     });
     return () => controller.abort();
@@ -195,11 +201,12 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   const rows = selectedRank >= 6 ? [...top, ranked[selectedRank]] : top;
   const best = Math.max(...ranked.map(row => Math.abs(row.value)), 1);
   const focus = byCountry.get(hover ?? country);
-  const label = data?.indicator.label ?? "";
+  const focusBin = binOf(focus?.value, classes);
+  const label = data?.indicator.label ?? options.find(option => option.id === indicatorId)?.label ?? indicatorId;
 
   return <>
     <section className="monitor-panel monitor-map" aria-label={`World map of ${label}`}>
-      <header className="monitor-head"><h2>Global situation · {label}</h2><span>{data ? `latest · ${data.indicator.source === "world_bank" ? "World Bank" : data.indicator.source}` : "loading"}</span></header>
+      <header className="monitor-head"><h2>Global situation ·</h2><select className="map-variable" aria-label="Globe variable" value={indicatorId} onChange={event => onIndicator(event.target.value)}>{options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select><span>{data ? `latest · ${data.indicator.source === "world_bank" ? "World Bank" : data.indicator.source}` : error ? "unavailable" : "loading"}</span></header>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="monitor-map-body">
         <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
@@ -222,7 +229,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
           <button type="button" aria-label="Zoom out" disabled={zoomLevel <= MIN_ZOOM} onClick={() => zoomTo(zoomTarget.current / 1.5)}>−</button>
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
         </div>
-        {focus && <div className="map-readout" aria-live="polite"><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
+        {focus && focusBin && <div className="map-readout" aria-live="polite" style={{ "--category-color": `var(${focusBin.color})` } as CSSProperties}><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
         <div className="map-legend"><ul className="map-classes">{legend.map(bin => <li key={bin.label}><i style={{ background: `var(${bin.color})` }} />{bin.label}</li>)}</ul><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
     </section>

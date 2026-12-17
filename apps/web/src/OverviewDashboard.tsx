@@ -13,7 +13,6 @@ interface Props {
   catalog: Catalog;
   overview: Overview | null;
   selection: Selection;
-  onIndicator: (id: string) => void;
   onCountry: (code: string) => void;
   onRefresh: () => void;
   refreshing: boolean;
@@ -62,10 +61,14 @@ function MiniTrend({ card }: { card: Card }) {
   </svg>;
 }
 
-export default function OverviewDashboard({ catalog, overview, selection, onIndicator, onCountry, onRefresh, refreshing, error }: Props) {
+const shortLabel = (indicator: { id: string; label: string }) => ({ inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP" } as Record<string, string>)[indicator.id] ?? indicator.label;
+
+export default function OverviewDashboard({ catalog, overview, selection, onCountry, onRefresh, refreshing, error }: Props) {
   const country = selection.countries[0];
   const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.source === "world_bank").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
   const [monthly, setMonthly] = useState<Series | null>(null);
+  // The globe shows one of the headline variables, picked from its own title menu; the tiles only display.
+  const [mapIndicator, setMapIndicator] = useState("gdp_growth");
   useEffect(() => {
     const controller = new AbortController();
     const indicator = catalog.indicators.find(item => item.id === "cpi_monthly");
@@ -91,19 +94,19 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     <section className="snapshot-strip" aria-label="Economic snapshot">
       <div className="snapshot-heading"><h1>Macroeconomics</h1><div className="snapshot-country"><MultiSelect single label="Overview country" options={countryOptions(catalog)} value={[country]} onChange={next => onCountry(next[0])} /></div><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
-      <div className="snapshot-metrics">{cards.map(card => <button aria-label={`Select ${card.indicator.label}`} aria-pressed={selection.indicator_id === card.indicator.id} className={`snapshot-metric ${selection.indicator_id === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => onIndicator(card.indicator.id)}>
-        <span>{({inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP"} as Record<string,string>)[card.indicator.id] ?? card.indicator.label}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
+      <div className="snapshot-metrics">{cards.map(card => <div aria-label={card.indicator.label} role="group" className={`snapshot-metric ${mapIndicator === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id}>
+        <span>{shortLabel(card.indicator)}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
         <ChangeChip card={card} />
         <MiniTrend card={card} />
-      </button>)}
-      <button aria-label="Select Monthly CPI inflation" aria-pressed={selection.indicator_id === "cpi_monthly"} className={`snapshot-metric ${selection.indicator_id === "cpi_monthly" ? "is-selected" : ""}`} disabled={!monthly} onClick={() => onIndicator("cpi_monthly")}>
+      </div>)}
+      <div aria-label="Monthly CPI inflation" role="group" className="snapshot-metric">
         <span>CPI · monthly</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD` : "No monthly data"}</small>
         {monthlyCard && <MiniTrend card={monthlyCard} />}
-      </button></div>
+      </div></div>
     </section>
 
     <div className="monitor-grid">
-      <WorldMap catalog={catalog} indicatorId={cards.some(card => card.indicator.id === selection.indicator_id) ? selection.indicator_id : "gdp_growth"} country={country} onCountry={onCountry} />
+      <WorldMap catalog={catalog} indicatorId={mapIndicator} options={cards.map(card => ({ id: card.indicator.id, label: shortLabel(card.indicator) }))} onIndicator={setMapIndicator} country={country} onCountry={onCountry} />
       <ReleasesPanel />
     </div>
 

@@ -1,7 +1,7 @@
 /* Macro Monitor (design D): ops-room look laid over the existing screens. Loaded last; `:root` raises specificity. */
 :root {
   --mon-bg: #f3f5f8; --mon-panel: #ffffff; --mon-panel-2: #f7f9fb; --mon-line: #e1e6ec; --mon-ink: #0f1720;
-  --mon-mute: #5b6673; --mon-cy: #0891b2; --mon-grn: #16a34a; --mon-org: #ea6a0a; --mon-red: #dc2626;
+  --mon-mute: #5b6673; --source-ecb: #0891b2; --mon-cy: #15803d; --mon-grn: #16a34a; --mon-org: #ea6a0a; --mon-red: #dc2626;
   --map-best: #15803d; --map-good: #65a30d; --map-fair: #eab308; --map-poor: #f97316; --map-worst: #b91c1c; --map-cold: #6b8fb5; --map-empty: #e3e7ec; --map-stroke: #ffffff;
   --map-s0: #e3f1f4; --map-s1: #9fd3dc; --map-s2: #3a9fb0; --map-s3: #0e6f82; --map-s4: #0b3557;
   --mon-mono: "IBM Plex Mono", ui-monospace, monospace; --mon-sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -9,7 +9,7 @@
 :root[data-theme="dark"] {
   --wm-green: #16a34a;
   --mon-bg: #050608; --mon-panel: #0b0d10; --mon-panel-2: #101318; --mon-line: #1d2127; --mon-ink: #e6e8eb;
-  --mon-mute: #7c8592; --mon-cy: #39d5e5; --mon-grn: #33d17a; --mon-org: #ff8a1f; --mon-red: #ff4d4f;
+  --mon-mute: #7c8592; --source-ecb: #39d5e5; --mon-cy: var(--brand-green); --mon-grn: #33d17a; --mon-org: #ff8a1f; --mon-red: #ff4d4f;
   --map-best: #2fbf71; --map-good: #9ad66b; --map-fair: #f2c14e; --map-poor: #ff8a3d; --map-worst: #ff4d4f; --map-cold: #7f9cc4; --map-empty: #14171c; --map-stroke: #050608;
   --map-s0: #123a4a; --map-s1: #146b7a; --map-s2: #22a9b5; --map-s3: #7fe0c4; --map-s4: #f4e87c;
   --surface: #0b0d10; --line: #1d2127; --muted: #7c8592; --forest: var(--mon-ink); --emerald: var(--mon-cy); --mint: color-mix(in srgb, var(--mon-cy) 9%, var(--mon-panel));
@@ -20,7 +20,10 @@
 /* Shell */
 :root:is(*, [data-theme]) .topbar { position: sticky; top: 0; z-index: 40; max-width: none; height: 46px; margin: 0; padding: 0 14px; background: var(--mon-panel); border-bottom: 1px solid var(--mon-line); gap: 18px; }
 :root:is(*, [data-theme]) .brand { font: 700 14px var(--mon-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mon-ink); }
-:root:is(*, [data-theme]) .brand-symbol { color: var(--mon-cy); }
+:root { --brand-green: var(--mon-grn); accent-color: var(--brand-green); }
+:root:is(*, [data-theme]) .brand-symbol { color: var(--brand-green); }
+:root :is(.ask-restore, .mobile-ask) { background: var(--brand-green); color: #0a0a0a; }
+:root :is(.ask-restore, .mobile-ask):hover { filter: brightness(1.08); }
 :root:is(*, [data-theme]) .brand-tag { display: none; }
 :root:is(*, [data-theme]) .topbar nav { margin: 0 auto 0 8px; background: transparent; padding: 0; gap: 2px; height: 46px; border-radius: 0; }
 :root:is(*, [data-theme]) .topbar nav a { font: 500 11px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); border-radius: 4px; padding: 8px 11px; height: auto; }
@@ -38,7 +41,7 @@
 :root:is(*, [data-theme]) :is(.dashboard-card-heading, .dashboard-category > header) h2,
 :root:is(*, [data-theme]) .monitor-head h2 { font: 600 11px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-ink); }
 
-/* Page heroes become flat panels with a faint cyan wash */
+/* Page heroes become flat panels with a faint green wash */
 :root:is(*, [data-theme]) :is(.page-heading.page-hero, .foundry-hero) { background: linear-gradient(100deg, color-mix(in srgb, var(--mon-cy) 7%, var(--mon-panel)), var(--mon-panel) 60%); border: 1px solid var(--mon-line); border-radius: 6px; box-shadow: none; color: var(--mon-ink); padding: 14px 16px; }
 :root:is(*, [data-theme]) :is(.page-heading.page-hero, .foundry-hero, .snapshot-strip)::before,
 :root:is(*, [data-theme]) .page-heading.page-hero::after, .foundry-hero-glow { display: none; }
@@ -57,12 +60,12 @@
 :root:is(*, [data-theme]) .snapshot-metric > span { font: 500 10px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); }
 :root:is(*, [data-theme]) .snapshot-metric strong { font-family: var(--mon-mono); font-size: 20px; }
 :root:is(*, [data-theme]) .snapshot-metric small { font-family: var(--mon-mono); color: var(--mon-mute); }
-:root:is(*, [data-theme]) .snapshot-metric.is-selected { border-color: var(--mon-cy); background: color-mix(in srgb, var(--mon-cy) 8%, var(--mon-panel)); box-shadow: inset 0 0 0 1px var(--mon-cy); }
+:root:is(*, [data-theme]) .snapshot-metric.is-selected { border-color: var(--brand-green); background: color-mix(in srgb, var(--brand-green) 8%, var(--mon-panel)); box-shadow: inset 0 0 0 1px var(--brand-green); }
 
 /* Map, ranking and releases */
 .monitor-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr); grid-template-rows: auto 1fr; gap: 8px; }
 .monitor-map { grid-row: 1 / span 2; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
-.monitor-head { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-bottom: 1px solid var(--mon-line); }
+.monitor-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 9px 11px; border-bottom: 1px solid var(--mon-line); }
 .monitor-head > span { margin-left: auto; font: 10.5px var(--mon-mono); color: var(--mon-mute); display: inline-flex; align-items: center; gap: 6px; }
 .monitor-map-body { position: relative; flex: 1; background: radial-gradient(80% 70% at 50% 50%, color-mix(in srgb, var(--mon-cy) 6%, var(--mon-panel)), var(--mon-panel)); }
 .monitor-map svg { display: block; width: 100%; height: auto; }
@@ -70,10 +73,14 @@
 .map-country { stroke: var(--map-stroke); stroke-width: .5; transition: opacity .15s; }
 .map-country.is-pickable { cursor: pointer; }
 .map-country.is-pickable:hover { opacity: .8; }
-.map-country.is-selected { stroke: var(--mon-cy); stroke-width: 1.6; }
-.map-readout { position: absolute; top: 10px; left: 10px; display: grid; grid-template-columns: auto auto; gap: 2px 8px; align-items: center; padding: 8px 11px; background: var(--mon-panel); border: 1px solid var(--mon-cy); border-radius: 6px; box-shadow: 0 0 24px color-mix(in srgb, var(--mon-cy) 20%, transparent); font-family: var(--mon-mono); }
+.map-country.is-selected { stroke: var(--brand-green); stroke-width: 1.6; }
+.map-readout { position: absolute; top: 10px; left: 10px; display: grid; grid-template-columns: auto auto; gap: 2px 8px; align-items: center; padding: 8px 11px; background: var(--mon-panel); border: 1px solid var(--category-color); border-radius: 6px; box-shadow: 0 0 24px color-mix(in srgb, var(--category-color) 20%, transparent); font-family: var(--mon-mono); }
+/* Keep the exact map fill on the border while making extreme shades legible. */
+.map-readout { --category-text: oklch(from var(--category-color) min(l, 0.53) c h); }
+:root[data-theme="dark"] .map-readout { --category-text: oklch(from var(--category-color) max(l, 0.67) c h); }
+.map-readout .monitor-badge { border-color: currentColor; color: var(--category-text); }
 .map-readout b { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
-.map-readout strong { grid-column: 1 / -1; font-size: 24px; color: var(--mon-cy); }
+.map-readout strong { grid-column: 1 / -1; font-size: 24px; color: var(--category-text); }
 .map-readout small { grid-column: 1 / -1; color: var(--mon-mute); font-size: 10.5px; }
 .map-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 10px 10px; padding: 6px 10px; border: 1px solid var(--mon-line); border-radius: 6px; font: 10.5px var(--mon-mono); color: var(--mon-mute); background: var(--mon-panel); }
 .map-legend em { margin-left: auto; font-style: normal; }
@@ -82,19 +89,20 @@
 .map-classes i { width: 8px; height: 8px; border-radius: 2px; }
 .monitor-badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--mon-cy); border-radius: 3px; font: 600 9.5px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-cy); }
 .monitor-badge.muted { border-color: var(--mon-line); color: var(--mon-mute); }
+.monitor-badge.source-ecb { color: var(--source-ecb); border-color: currentColor; }
 .monitor-badge.source-wb { border-color: var(--mon-grn); color: var(--mon-grn); }
 .monitor-badge.source-fed { border-color: var(--mon-org); color: var(--mon-org); }
 .monitor-badge.source-boe { border-color: var(--mon-red); color: var(--mon-red); }
 .monitor-ranking ol { padding: 4px 11px 8px; }
 .monitor-ranking li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; border-bottom: 1px solid var(--mon-line); font: 500 11.5px var(--mon-mono); color: var(--mon-ink); text-align: left; }
 .monitor-ranking li:last-child button { border-bottom: 0; }
-.monitor-ranking li.is-selected button { color: var(--mon-cy); }
+.monitor-ranking li.is-selected button { color: var(--brand-green); }
 .monitor-ranking li button:hover .rank-name { text-decoration: underline; }
 .rank-n { width: 22px; color: var(--mon-mute); }
 .rank-name { flex: none; width: clamp(110px, 42%, 190px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--mon-panel-2); position: relative; }
 .rank-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--mon-org); }
-.monitor-ranking li.is-selected .rank-bar i { background: var(--mon-cy); }
+.monitor-ranking li.is-selected .rank-bar i { background: var(--brand-green); }
 .rank-bar i.is-negative { background: var(--mon-red); }
 .monitor-ranking b { width: 64px; text-align: right; }
 .monitor-ranking b.tone-negative { color: var(--mon-red); }
@@ -115,8 +123,8 @@
 .monitor-releases .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mon-grn); box-shadow: 0 0 8px var(--mon-grn); }
 @container (max-width: 760px) { .monitor-grid { grid-template-columns: minmax(0, 1fr); } .monitor-map { grid-row: auto; } }
 
-/* Ask: dark in both themes (its text colours are fixed), with the one cyan edge on screen so it is easy to find. */
-:root:is(*, [data-theme]) .assistant { background: #0a0c0e; border: 1px solid #1d2127; border-left: 2px solid #12323a; border-radius: 6px; box-shadow: none; }
+/* Ask: dark in both themes (its text colours are fixed), with a green edge. */
+:root:is(*, [data-theme]) .assistant { background: #0a0c0e; border: 1px solid #1d2127; border-left: 2px solid #153724; border-radius: 6px; box-shadow: none; }
 :root:is(*, [data-theme]) .assistant-title { background: #0c1214; border-bottom: 1px solid #1d2127; padding: 12px 14px 10px; }
 :root:is(*, [data-theme]) .assistant-title h2 { font: 700 12px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-ink); }
 :root:is(*, [data-theme]) .assistant-title span { font-family: var(--mon-mono); }
@@ -180,7 +188,7 @@
 .map-sphere { fill: color-mix(in srgb, var(--mon-cy) 5%, var(--mon-panel)); stroke: color-mix(in srgb, var(--mon-cy) 35%, transparent); stroke-width: 1; }
 .map-globe:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }
 
-/* Explore (mockup D): no banner, flat square panels, mono headers with a unit chip, cyan-filled toggles, taller plots. */
+/* Explore (mockup D): no banner, flat square panels, mono headers with a unit chip, green toggles, taller plots. */
 @media (min-width: 1051px) { main:has(.explore-workspace) > .page-hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 :root:is(*, [data-theme]) .explore-toolbar { background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; box-shadow: none; backdrop-filter: none; }
 :root:is(*, [data-theme]) .explore-toolbar .explore-control-label { font: 600 10px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); }
@@ -204,6 +212,8 @@
 :root:is(*, [data-theme]) .variable-plot :is(.chart-foot, .plot-provenance) { font: 500 10.5px var(--mon-mono); color: var(--mon-mute); }
 :root:is(*, [data-theme]) .variable-plot .plot-provenance { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--mon-line); }
 /* Per-country stats under each Explore chart (mockup D). */
+.chart-foot, .chart-foot > div { flex-wrap: wrap; }
+.series-stats-scroll { min-width: 0; overflow-x: auto; }
 .series-stats { width: 100%; border-collapse: collapse; margin-top: 8px; font: 500 12px var(--mon-mono); font-variant-numeric: tabular-nums; }
 .series-stats caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .variable-plot .series-stats :is(th, td) { position: static; background: none; padding: 6px 8px; border: 0; border-top: 1px solid var(--mon-line); text-align: right; white-space: nowrap; color: var(--mon-ink); }
@@ -233,7 +243,7 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root:is(*, [data-theme]) .assistant { --mon-cy: #aab4b8; --emerald: #aab4b8; }
 /* The globe card fits the first screen below the headline tiles instead of stretching to the right column's height. */
 :root:is(*, [data-theme]) .monitor-map { align-self: start; height: clamp(400px, calc(100dvh - 300px), 720px); }
-/* Explore and Foundry, dark: selected and primary controls use one green (World Monitor's #16a34a); cyan stays only on data (series lines and swatches).
+/* Explore and Foundry, dark: selected and primary controls use one green (World Monitor's #16a34a); series retain their own colors.
    `:not(#_)` lifts these above the older layered theme rules without !important. */
 :root[data-theme="dark"]:not(#_) :is(.foundry-presets, .foundry-segment, .chart-type-switch, .chart-ranges) button[aria-pressed="true"],
 :root[data-theme="dark"]:not(#_) .plot-focus.selected { background: #44ff8812; color: #7ee2a0; box-shadow: inset 0 0 0 1px #44ff8866; border-color: transparent; }
@@ -249,3 +259,14 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root[data-theme="dark"]:not(#_) .fa .fa-intro { background: #0b0d10; }
 :root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done { border-color: #44ff888c; }
 :root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done::before { background: var(--wm-green); color: #0a0a0a; }
+/* Headline tiles only display now; the globe variable is picked from the select in the globe's title. */
+:root:is(*, [data-theme]) .snapshot-metric { cursor: default; }
+:root:is(*, [data-theme]) .map-variable { margin-left: -4px; padding: 3px 22px 3px 6px; border: 1px solid var(--mon-line); border-radius: 4px; background: var(--mon-panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237c8592' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 7px center; appearance: none; color: var(--mon-ink); font: 600 11px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+:root:is(*, [data-theme]) .map-variable:hover { border-color: #44ff8866; }
+:root:is(*, [data-theme]) .map-variable option { background: var(--mon-panel); color: var(--mon-ink); text-transform: none; letter-spacing: 0; }
+/* Brand green: the logo, the Ask mark and the Ask send button. */
+:root:is(*, [data-theme]) .assistant .assistant-mark { color: #33d17a; }
+:root:is(*, [data-theme]) .assistant .ask-send { background: #16a34a; color: #0a0a0a; }
+:root:is(*, [data-theme]) .assistant .ask-send:disabled { background: #16a34a59; color: #0a0a0acc; }
+:root:is(*, [data-theme]) .ask-restore, :root:is(*, [data-theme]) .mobile-ask { background: #16a34a; color: #0a0a0a; }
+:root:is(*, [data-theme]) .ask-restore:hover, :root:is(*, [data-theme]) .mobile-ask:hover { background: #15803d; }
