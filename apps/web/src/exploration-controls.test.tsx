@@ -12,6 +12,18 @@ const options = [
 ];
 
 describe("searchable selection", () => {
+  it("single mode picks one country, shows its flag and closes", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<MultiSelect single label="Country" options={options.map(item => ({ ...item, flag: item.value.slice(0, 2) }))} value={["FRA"]} onChange={onChange} />);
+    const trigger = screen.getByRole("button", { name: "Country France" });
+    expect(trigger.querySelector(".fi-fr")).not.toBeNull();
+    await user.click(trigger);
+    await user.click(screen.getByRole("radio", { name: "Germany" }));
+    expect(onChange).toHaveBeenCalledWith(["DEU"]);
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
   it("searches codes and names and preserves selections across searches", async () => {
     const user = userEvent.setup();
     function Countries() {

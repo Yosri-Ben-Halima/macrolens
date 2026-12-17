@@ -1,904 +1,1088 @@
 {
   "retrieved_at": "2026-11-05T14:00:50.306742+00:00",
   "sources": [
-    "https://api.worldbank.org/v2/country?format=json&per_page=400",
-    "https://data-api.ecb.europa.eu/service/data/HICP/M..N.000000.4D0.ANR?format=csvdata"
+    "https://api.worldbank.org/v2/country?format=json&per_page=400"
   ],
   "countries": [
     {
       "code": "AFG",
-      "label": "Afghanistan"
+      "label": "Afghanistan",
+      "iso2": "AF"
     },
     {
       "code": "ALB",
-      "label": "Albania"
+      "label": "Albania",
+      "iso2": "AL"
     },
     {
       "code": "DZA",
-      "label": "Algeria"
+      "label": "Algeria",
+      "iso2": "DZ"
     },
     {
       "code": "ASM",
-      "label": "American Samoa"
+      "label": "American Samoa",
+      "iso2": "AS"
     },
     {
       "code": "AND",
-      "label": "Andorra"
+      "label": "Andorra",
+      "iso2": "AD"
     },
     {
       "code": "AGO",
-      "label": "Angola"
+      "label": "Angola",
+      "iso2": "AO"
     },
     {
       "code": "ATG",
-      "label": "Antigua and Barbuda"
+      "label": "Antigua and Barbuda",
+      "iso2": "AG"
     },
     {
       "code": "ARG",
-      "label": "Argentina"
+      "label": "Argentina",
+      "iso2": "AR"
     },
     {
       "code": "ARM",
-      "label": "Armenia"
+      "label": "Armenia",
+      "iso2": "AM"
     },
     {
       "code": "ABW",
-      "label": "Aruba"
+      "label": "Aruba",
+      "iso2": "AW"
     },
     {
       "code": "AUS",
-      "label": "Australia"
+      "label": "Australia",
+      "iso2": "AU"
     },
     {
       "code": "AUT",
       "label": "Austria",
-      "ecb_code": "AT"
+      "iso2": "AT"
     },
     {
       "code": "AZE",
-      "label": "Azerbaijan"
+      "label": "Azerbaijan",
+      "iso2": "AZ"
     },
     {
       "code": "BHS",
-      "label": "Bahamas, The"
+      "label": "Bahamas, The",
+      "iso2": "BS"
     },
     {
       "code": "BHR",
-      "label": "Bahrain"
+      "label": "Bahrain",
+      "iso2": "BH"
     },
     {
       "code": "BGD",
-      "label": "Bangladesh"
+      "label": "Bangladesh",
+      "iso2": "BD"
     },
     {
       "code": "BRB",
-      "label": "Barbados"
+      "label": "Barbados",
+      "iso2": "BB"
     },
     {
       "code": "BLR",
-      "label": "Belarus"
+      "label": "Belarus",
+      "iso2": "BY"
     },
     {
       "code": "BEL",
       "label": "Belgium",
-      "ecb_code": "BE"
+      "iso2": "BE"
     },
     {
       "code": "BLZ",
-      "label": "Belize"
+      "label": "Belize",
+      "iso2": "BZ"
     },
     {
       "code": "BEN",
-      "label": "Benin"
+      "label": "Benin",
+      "iso2": "BJ"
     },
     {
       "code": "BMU",
-      "label": "Bermuda"
+      "label": "Bermuda",
+      "iso2": "BM"
     },
     {
       "code": "BTN",
-      "label": "Bhutan"
+      "label": "Bhutan",
+      "iso2": "BT"
     },
     {
       "code": "BOL",
-      "label": "Bolivia"
+      "label": "Bolivia",
+      "iso2": "BO"
     },
     {
       "code": "BIH",
-      "label": "Bosnia and Herzegovina"
+      "label": "Bosnia and Herzegovina",
+      "iso2": "BA"
     },
     {
       "code": "BWA",
-      "label": "Botswana"
+      "label": "Botswana",
+      "iso2": "BW"
     },
     {
       "code": "BRA",
-      "label": "Brazil"
+      "label": "Brazil",
+      "iso2": "BR"
     },
     {
       "code": "VGB",
-      "label": "British Virgin Islands"
+      "label": "British Virgin Islands",
+      "iso2": "VG"
     },
     {
       "code": "BRN",
-      "label": "Brunei Darussalam"
+      "label": "Brunei Darussalam",
+      "iso2": "BN"
     },
     {
       "code": "BGR",
       "label": "Bulgaria",
-      "ecb_code": "BG"
+      "iso2": "BG"
     },
     {
       "code": "BFA",
-      "label": "Burkina Faso"
+      "label": "Burkina Faso",
+      "iso2": "BF"
     },
     {
       "code": "BDI",
-      "label": "Burundi"
+      "label": "Burundi",
+      "iso2": "BI"
     },
     {
       "code": "CPV",
-      "label": "Cabo Verde"
+      "label": "Cabo Verde",
+      "iso2": "CV"
     },
     {
       "code": "KHM",
-      "label": "Cambodia"
+      "label": "Cambodia",
+      "iso2": "KH"
     },
     {
       "code": "CMR",
-      "label": "Cameroon"
+      "label": "Cameroon",
+      "iso2": "CM"
     },
     {
       "code": "CAN",
-      "label": "Canada"
+      "label": "Canada",
+      "iso2": "CA"
     },
     {
       "code": "CYM",
-      "label": "Cayman Islands"
+      "label": "Cayman Islands",
+      "iso2": "KY"
     },
     {
       "code": "CAF",
-      "label": "Central African Republic"
+      "label": "Central African Republic",
+      "iso2": "CF"
     },
     {
       "code": "TCD",
-      "label": "Chad"
+      "label": "Chad",
+      "iso2": "TD"
     },
     {
       "code": "CHI",
-      "label": "Channel Islands"
+      "label": "Channel Islands",
+      "iso2": "JG"
     },
     {
       "code": "CHL",
-      "label": "Chile"
+      "label": "Chile",
+      "iso2": "CL"
     },
     {
       "code": "CHN",
-      "label": "China"
+      "label": "China",
+      "iso2": "CN"
     },
     {
       "code": "COL",
-      "label": "Colombia"
+      "label": "Colombia",
+      "iso2": "CO"
     },
     {
       "code": "COM",
-      "label": "Comoros"
+      "label": "Comoros",
+      "iso2": "KM"
     },
     {
       "code": "COD",
-      "label": "Congo, Dem. Rep."
+      "label": "Congo, Dem. Rep.",
+      "iso2": "CD"
     },
     {
       "code": "COG",
-      "label": "Congo, Rep."
+      "label": "Congo, Rep.",
+      "iso2": "CG"
     },
     {
       "code": "CRI",
-      "label": "Costa Rica"
+      "label": "Costa Rica",
+      "iso2": "CR"
     },
     {
       "code": "CIV",
-      "label": "Cote d'Ivoire"
+      "label": "Cote d'Ivoire",
+      "iso2": "CI"
     },
     {
       "code": "HRV",
       "label": "Croatia",
-      "ecb_code": "HR"
+      "iso2": "HR"
     },
     {
       "code": "CUB",
-      "label": "Cuba"
+      "label": "Cuba",
+      "iso2": "CU"
     },
     {
       "code": "CUW",
-      "label": "Curacao"
+      "label": "Curacao",
+      "iso2": "CW"
     },
     {
       "code": "CYP",
       "label": "Cyprus",
-      "ecb_code": "CY"
+      "iso2": "CY"
     },
     {
       "code": "CZE",
       "label": "Czechia",
-      "ecb_code": "CZ"
+      "iso2": "CZ"
     },
     {
       "code": "DNK",
       "label": "Denmark",
-      "ecb_code": "DK"
+      "iso2": "DK"
     },
     {
       "code": "DJI",
-      "label": "Djibouti"
+      "label": "Djibouti",
+      "iso2": "DJ"
     },
     {
       "code": "DMA",
-      "label": "Dominica"
+      "label": "Dominica",
+      "iso2": "DM"
     },
     {
       "code": "DOM",
-      "label": "Dominican Republic"
+      "label": "Dominican Republic",
+      "iso2": "DO"
     },
     {
       "code": "ECU",
-      "label": "Ecuador"
+      "label": "Ecuador",
+      "iso2": "EC"
     },
     {
       "code": "EGY",
-      "label": "Egypt, Arab Rep."
+      "label": "Egypt, Arab Rep.",
+      "iso2": "EG"
     },
     {
       "code": "SLV",
-      "label": "El Salvador"
+      "label": "El Salvador",
+      "iso2": "SV"
     },
     {
       "code": "GNQ",
-      "label": "Equatorial Guinea"
+      "label": "Equatorial Guinea",
+      "iso2": "GQ"
     },
     {
       "code": "ERI",
-      "label": "Eritrea"
+      "label": "Eritrea",
+      "iso2": "ER"
     },
     {
       "code": "EST",
       "label": "Estonia",
-      "ecb_code": "EE"
+      "iso2": "EE"
     },
     {
       "code": "SWZ",
-      "label": "Eswatini"
+      "label": "Eswatini",
+      "iso2": "SZ"
     },
     {
       "code": "ETH",
-      "label": "Ethiopia"
+      "label": "Ethiopia",
+      "iso2": "ET"
     },
     {
       "code": "FRO",
-      "label": "Faroe Islands"
+      "label": "Faroe Islands",
+      "iso2": "FO"
     },
     {
       "code": "FJI",
-      "label": "Fiji"
+      "label": "Fiji",
+      "iso2": "FJ"
     },
     {
       "code": "FIN",
       "label": "Finland",
-      "ecb_code": "FI"
+      "iso2": "FI"
     },
     {
       "code": "FRA",
       "label": "France",
-      "ecb_code": "FR"
+      "iso2": "FR"
     },
     {
       "code": "PYF",
-      "label": "French Polynesia"
+      "label": "French Polynesia",
+      "iso2": "PF"
     },
     {
       "code": "GAB",
-      "label": "Gabon"
+      "label": "Gabon",
+      "iso2": "GA"
     },
     {
       "code": "GMB",
-      "label": "Gambia, The"
+      "label": "Gambia, The",
+      "iso2": "GM"
     },
     {
       "code": "GEO",
-      "label": "Georgia"
+      "label": "Georgia",
+      "iso2": "GE"
     },
     {
       "code": "DEU",
       "label": "Germany",
-      "ecb_code": "DE"
+      "iso2": "DE"
     },
     {
       "code": "GHA",
-      "label": "Ghana"
+      "label": "Ghana",
+      "iso2": "GH"
     },
     {
       "code": "GIB",
-      "label": "Gibraltar"
+      "label": "Gibraltar",
+      "iso2": "GI"
     },
     {
       "code": "GRC",
       "label": "Greece",
-      "ecb_code": "GR"
+      "iso2": "GR"
     },
     {
       "code": "GRL",
-      "label": "Greenland"
+      "label": "Greenland",
+      "iso2": "GL"
     },
     {
       "code": "GRD",
-      "label": "Grenada"
+      "label": "Grenada",
+      "iso2": "GD"
     },
     {
       "code": "GUM",
-      "label": "Guam"
+      "label": "Guam",
+      "iso2": "GU"
     },
     {
       "code": "GTM",
-      "label": "Guatemala"
+      "label": "Guatemala",
+      "iso2": "GT"
     },
     {
       "code": "GIN",
-      "label": "Guinea"
+      "label": "Guinea",
+      "iso2": "GN"
     },
     {
       "code": "GNB",
-      "label": "Guinea-Bissau"
+      "label": "Guinea-Bissau",
+      "iso2": "GW"
     },
     {
       "code": "GUY",
-      "label": "Guyana"
+      "label": "Guyana",
+      "iso2": "GY"
     },
     {
       "code": "HTI",
-      "label": "Haiti"
+      "label": "Haiti",
+      "iso2": "HT"
     },
     {
       "code": "HND",
-      "label": "Honduras"
+      "label": "Honduras",
+      "iso2": "HN"
     },
     {
       "code": "HKG",
-      "label": "Hong Kong SAR, China"
+      "label": "Hong Kong SAR, China",
+      "iso2": "HK"
     },
     {
       "code": "HUN",
       "label": "Hungary",
-      "ecb_code": "HU"
+      "iso2": "HU"
     },
     {
       "code": "ISL",
-      "label": "Iceland"
+      "label": "Iceland",
+      "iso2": "IS"
     },
     {
       "code": "IND",
-      "label": "India"
+      "label": "India",
+      "iso2": "IN"
     },
     {
       "code": "IDN",
-      "label": "Indonesia"
+      "label": "Indonesia",
+      "iso2": "ID"
     },
     {
       "code": "IRN",
-      "label": "Iran, Islamic Rep."
+      "label": "Iran, Islamic Rep.",
+      "iso2": "IR"
     },
     {
       "code": "IRQ",
-      "label": "Iraq"
+      "label": "Iraq",
+      "iso2": "IQ"
     },
     {
       "code": "IRL",
       "label": "Ireland",
-      "ecb_code": "IE"
+      "iso2": "IE"
     },
     {
       "code": "IMN",
-      "label": "Isle of Man"
-    },
-    {
-      "code": "ISR",
-      "label": "Israel"
+      "label": "Isle of Man",
+      "iso2": "IM"
     },
     {
       "code": "ITA",
       "label": "Italy",
-      "ecb_code": "IT"
+      "iso2": "IT"
     },
     {
       "code": "JAM",
-      "label": "Jamaica"
+      "label": "Jamaica",
+      "iso2": "JM"
     },
     {
       "code": "JPN",
-      "label": "Japan"
+      "label": "Japan",
+      "iso2": "JP"
     },
     {
       "code": "JOR",
-      "label": "Jordan"
+      "label": "Jordan",
+      "iso2": "JO"
     },
     {
       "code": "KAZ",
-      "label": "Kazakhstan"
+      "label": "Kazakhstan",
+      "iso2": "KZ"
     },
     {
       "code": "KEN",
-      "label": "Kenya"
+      "label": "Kenya",
+      "iso2": "KE"
     },
     {
       "code": "KIR",
-      "label": "Kiribati"
+      "label": "Kiribati",
+      "iso2": "KI"
     },
     {
       "code": "PRK",
-      "label": "Korea, Dem. People's Rep."
+      "label": "Korea, Dem. People's Rep.",
+      "iso2": "KP"
     },
     {
       "code": "KOR",
-      "label": "Korea, Rep."
+      "label": "Korea, Rep.",
+      "iso2": "KR"
     },
     {
       "code": "XKX",
-      "label": "Kosovo"
+      "label": "Kosovo",
+      "iso2": "XK"
     },
     {
       "code": "KWT",
-      "label": "Kuwait"
+      "label": "Kuwait",
+      "iso2": "KW"
     },
     {
       "code": "KGZ",
-      "label": "Kyrgyz Republic"
+      "label": "Kyrgyz Republic",
+      "iso2": "KG"
     },
     {
       "code": "LAO",
-      "label": "Lao PDR"
+      "label": "Lao PDR",
+      "iso2": "LA"
     },
     {
       "code": "LVA",
       "label": "Latvia",
-      "ecb_code": "LV"
+      "iso2": "LV"
     },
     {
       "code": "LBN",
-      "label": "Lebanon"
+      "label": "Lebanon",
+      "iso2": "LB"
     },
     {
       "code": "LSO",
-      "label": "Lesotho"
+      "label": "Lesotho",
+      "iso2": "LS"
     },
     {
       "code": "LBR",
-      "label": "Liberia"
+      "label": "Liberia",
+      "iso2": "LR"
     },
     {
       "code": "LBY",
-      "label": "Libya"
+      "label": "Libya",
+      "iso2": "LY"
     },
     {
       "code": "LIE",
-      "label": "Liechtenstein"
+      "label": "Liechtenstein",
+      "iso2": "LI"
     },
     {
       "code": "LTU",
       "label": "Lithuania",
-      "ecb_code": "LT"
+      "iso2": "LT"
     },
     {
       "code": "LUX",
       "label": "Luxembourg",
-      "ecb_code": "LU"
+      "iso2": "LU"
     },
     {
       "code": "MAC",
-      "label": "Macao SAR, China"
+      "label": "Macao SAR, China",
+      "iso2": "MO"
     },
     {
       "code": "MDG",
-      "label": "Madagascar"
+      "label": "Madagascar",
+      "iso2": "MG"
     },
     {
       "code": "MWI",
-      "label": "Malawi"
+      "label": "Malawi",
+      "iso2": "MW"
     },
     {
       "code": "MYS",
-      "label": "Malaysia"
+      "label": "Malaysia",
+      "iso2": "MY"
     },
     {
       "code": "MDV",
-      "label": "Maldives"
+      "label": "Maldives",
+      "iso2": "MV"
     },
     {
       "code": "MLI",
-      "label": "Mali"
+      "label": "Mali",
+      "iso2": "ML"
     },
     {
       "code": "MLT",
       "label": "Malta",
-      "ecb_code": "MT"
+      "iso2": "MT"
     },
     {
       "code": "MHL",
-      "label": "Marshall Islands"
+      "label": "Marshall Islands",
+      "iso2": "MH"
     },
     {
       "code": "MRT",
-      "label": "Mauritania"
+      "label": "Mauritania",
+      "iso2": "MR"
     },
     {
       "code": "MUS",
-      "label": "Mauritius"
+      "label": "Mauritius",
+      "iso2": "MU"
     },
     {
       "code": "MEX",
-      "label": "Mexico"
+      "label": "Mexico",
+      "iso2": "MX"
     },
     {
       "code": "FSM",
-      "label": "Micronesia, Fed. Sts."
+      "label": "Micronesia, Fed. Sts.",
+      "iso2": "FM"
     },
     {
       "code": "MDA",
-      "label": "Moldova"
+      "label": "Moldova",
+      "iso2": "MD"
     },
     {
       "code": "MCO",
-      "label": "Monaco"
+      "label": "Monaco",
+      "iso2": "MC"
     },
     {
       "code": "MNG",
-      "label": "Mongolia"
+      "label": "Mongolia",
+      "iso2": "MN"
     },
     {
       "code": "MNE",
-      "label": "Montenegro"
+      "label": "Montenegro",
+      "iso2": "ME"
     },
     {
       "code": "MAR",
-      "label": "Morocco"
+      "label": "Morocco",
+      "iso2": "MA"
     },
     {
       "code": "MOZ",
-      "label": "Mozambique"
+      "label": "Mozambique",
+      "iso2": "MZ"
     },
     {
       "code": "MMR",
-      "label": "Myanmar"
+      "label": "Myanmar",
+      "iso2": "MM"
     },
     {
       "code": "NAM",
-      "label": "Namibia"
+      "label": "Namibia",
+      "iso2": "NA"
     },
     {
       "code": "NRU",
-      "label": "Naoero"
+      "label": "Naoero",
+      "iso2": "NR"
     },
     {
       "code": "NPL",
-      "label": "Nepal"
+      "label": "Nepal",
+      "iso2": "NP"
     },
     {
       "code": "NLD",
       "label": "Netherlands",
-      "ecb_code": "NL"
+      "iso2": "NL"
     },
     {
       "code": "NCL",
-      "label": "New Caledonia"
+      "label": "New Caledonia",
+      "iso2": "NC"
     },
     {
       "code": "NZL",
-      "label": "New Zealand"
+      "label": "New Zealand",
+      "iso2": "NZ"
     },
     {
       "code": "NIC",
-      "label": "Nicaragua"
+      "label": "Nicaragua",
+      "iso2": "NI"
     },
     {
       "code": "NER",
-      "label": "Niger"
+      "label": "Niger",
+      "iso2": "NE"
     },
     {
       "code": "NGA",
-      "label": "Nigeria"
+      "label": "Nigeria",
+      "iso2": "NG"
     },
     {
       "code": "MKD",
-      "label": "North Macedonia"
+      "label": "North Macedonia",
+      "iso2": "MK"
     },
     {
       "code": "MNP",
-      "label": "Northern Mariana Islands"
+      "label": "Northern Mariana Islands",
+      "iso2": "MP"
     },
     {
       "code": "NOR",
-      "label": "Norway"
+      "label": "Norway",
+      "iso2": "NO"
     },
     {
       "code": "OMN",
-      "label": "Oman"
+      "label": "Oman",
+      "iso2": "OM"
     },
     {
       "code": "PAK",
-      "label": "Pakistan"
+      "label": "Pakistan",
+      "iso2": "PK"
     },
     {
       "code": "PLW",
-      "label": "Palau"
+      "label": "Palau",
+      "iso2": "PW"
+    },
+    {
+      "code": "PSE",
+      "label": "Palestine",
+      "iso2": "PS"
     },
     {
       "code": "PAN",
-      "label": "Panama"
+      "label": "Panama",
+      "iso2": "PA"
     },
     {
       "code": "PNG",
-      "label": "Papua New Guinea"
+      "label": "Papua New Guinea",
+      "iso2": "PG"
     },
     {
       "code": "PRY",
-      "label": "Paraguay"
+      "label": "Paraguay",
+      "iso2": "PY"
     },
     {
       "code": "PER",
-      "label": "Peru"
+      "label": "Peru",
+      "iso2": "PE"
     },
     {
       "code": "PHL",
-      "label": "Philippines"
+      "label": "Philippines",
+      "iso2": "PH"
     },
     {
       "code": "POL",
       "label": "Poland",
-      "ecb_code": "PL"
+      "iso2": "PL"
     },
     {
       "code": "PRT",
       "label": "Portugal",
-      "ecb_code": "PT"
+      "iso2": "PT"
     },
     {
       "code": "PRI",
-      "label": "Puerto Rico (US)"
+      "label": "Puerto Rico (US)",
+      "iso2": "PR"
     },
     {
       "code": "QAT",
-      "label": "Qatar"
+      "label": "Qatar",
+      "iso2": "QA"
     },
     {
       "code": "ROU",
       "label": "Romania",
-      "ecb_code": "RO"
+      "iso2": "RO"
     },
     {
       "code": "RUS",
-      "label": "Russian Federation"
+      "label": "Russian Federation",
+      "iso2": "RU"
     },
     {
       "code": "RWA",
-      "label": "Rwanda"
+      "label": "Rwanda",
+      "iso2": "RW"
     },
     {
       "code": "WSM",
-      "label": "Samoa"
+      "label": "Samoa",
+      "iso2": "WS"
     },
     {
       "code": "SMR",
-      "label": "San Marino"
+      "label": "San Marino",
+      "iso2": "SM"
     },
     {
       "code": "STP",
-      "label": "Sao Tome and Principe"
+      "label": "Sao Tome and Principe",
+      "iso2": "ST"
     },
     {
       "code": "SAU",
-      "label": "Saudi Arabia"
+      "label": "Saudi Arabia",
+      "iso2": "SA"
     },
     {
       "code": "SEN",
-      "label": "Senegal"
+      "label": "Senegal",
+      "iso2": "SN"
     },
     {
       "code": "SRB",
-      "label": "Serbia"
+      "label": "Serbia",
+      "iso2": "RS"
     },
     {
       "code": "SYC",
-      "label": "Seychelles"
+      "label": "Seychelles",
+      "iso2": "SC"
     },
     {
       "code": "SLE",
-      "label": "Sierra Leone"
+      "label": "Sierra Leone",
+      "iso2": "SL"
     },
     {
       "code": "SGP",
-      "label": "Singapore"
+      "label": "Singapore",
+      "iso2": "SG"
     },
     {
       "code": "SXM",
-      "label": "Sint Maarten (Dutch part)"
+      "label": "Sint Maarten (Dutch part)",
+      "iso2": "SX"
     },
     {
       "code": "SVK",
       "label": "Slovak Republic",
-      "ecb_code": "SK"
+      "iso2": "SK"
     },
     {
       "code": "SVN",
       "label": "Slovenia",
-      "ecb_code": "SI"
+      "iso2": "SI"
     },
     {
       "code": "SLB",
-      "label": "Solomon Islands"
+      "label": "Solomon Islands",
+      "iso2": "SB"
     },
     {
       "code": "SOM",
-      "label": "Somalia, Fed. Rep."
+      "label": "Somalia, Fed. Rep.",
+      "iso2": "SO"
     },
     {
       "code": "ZAF",
-      "label": "South Africa"
+      "label": "South Africa",
+      "iso2": "ZA"
     },
     {
       "code": "SSD",
-      "label": "South Sudan"
+      "label": "South Sudan",
+      "iso2": "SS"
     },
     {
       "code": "ESP",
       "label": "Spain",
-      "ecb_code": "ES"
+      "iso2": "ES"
     },
     {
       "code": "LKA",
-      "label": "Sri Lanka"
+      "label": "Sri Lanka",
+      "iso2": "LK"
     },
     {
       "code": "KNA",
-      "label": "St. Kitts and Nevis"
+      "label": "St. Kitts and Nevis",
+      "iso2": "KN"
     },
     {
       "code": "LCA",
-      "label": "St. Lucia"
+      "label": "St. Lucia",
+      "iso2": "LC"
     },
     {
       "code": "MAF",
-      "label": "St. Martin (French part)"
+      "label": "St. Martin (French part)",
+      "iso2": "MF"
     },
     {
       "code": "VCT",
-      "label": "St. Vincent and the Grenadines"
+      "label": "St. Vincent and the Grenadines",
+      "iso2": "VC"
     },
     {
       "code": "SDN",
-      "label": "Sudan"
+      "label": "Sudan",
+      "iso2": "SD"
     },
     {
       "code": "SUR",
-      "label": "Suriname"
+      "label": "Suriname",
+      "iso2": "SR"
     },
     {
       "code": "SWE",
       "label": "Sweden",
-      "ecb_code": "SE"
+      "iso2": "SE"
     },
     {
       "code": "CHE",
-      "label": "Switzerland"
+      "label": "Switzerland",
+      "iso2": "CH"
     },
     {
       "code": "SYR",
-      "label": "Syrian Arab Republic"
+      "label": "Syrian Arab Republic",
+      "iso2": "SY"
     },
     {
       "code": "TJK",
-      "label": "Tajikistan"
+      "label": "Tajikistan",
+      "iso2": "TJ"
     },
     {
       "code": "TZA",
-      "label": "Tanzania"
+      "label": "Tanzania",
+      "iso2": "TZ"
     },
     {
       "code": "THA",
-      "label": "Thailand"
+      "label": "Thailand",
+      "iso2": "TH"
     },
     {
       "code": "TLS",
-      "label": "Timor-Leste"
+      "label": "Timor-Leste",
+      "iso2": "TL"
     },
     {
       "code": "TGO",
-      "label": "Togo"
+      "label": "Togo",
+      "iso2": "TG"
     },
     {
       "code": "TON",
-      "label": "Tonga"
+      "label": "Tonga",
+      "iso2": "TO"
     },
     {
       "code": "TTO",
-      "label": "Trinidad and Tobago"
+      "label": "Trinidad and Tobago",
+      "iso2": "TT"
     },
     {
       "code": "TUN",
-      "label": "Tunisia"
+      "label": "Tunisia",
+      "iso2": "TN"
     },
     {
       "code": "TUR",
-      "label": "Turkiye"
+      "label": "Turkiye",
+      "iso2": "TR"
     },
     {
       "code": "TKM",
-      "label": "Turkmenistan"
+      "label": "Turkmenistan",
+      "iso2": "TM"
     },
     {
       "code": "TCA",
-      "label": "Turks and Caicos Islands"
+      "label": "Turks and Caicos Islands",
+      "iso2": "TC"
     },
     {
       "code": "TUV",
-      "label": "Tuvalu"
+      "label": "Tuvalu",
+      "iso2": "TV"
     },
     {
       "code": "UGA",
-      "label": "Uganda"
+      "label": "Uganda",
+      "iso2": "UG"
     },
     {
       "code": "UKR",
-      "label": "Ukraine"
+      "label": "Ukraine",
+      "iso2": "UA"
     },
     {
       "code": "ARE",
-      "label": "United Arab Emirates"
+      "label": "United Arab Emirates",
+      "iso2": "AE"
     },
     {
       "code": "GBR",
-      "label": "United Kingdom"
+      "label": "United Kingdom",
+      "iso2": "GB"
     },
     {
       "code": "USA",
-      "label": "United States"
+      "label": "United States",
+      "iso2": "US"
     },
     {
       "code": "URY",
-      "label": "Uruguay"
+      "label": "Uruguay",
+      "iso2": "UY"
     },
     {
       "code": "UZB",
-      "label": "Uzbekistan"
+      "label": "Uzbekistan",
+      "iso2": "UZ"
     },
     {
       "code": "VUT",
-      "label": "Vanuatu"
+      "label": "Vanuatu",
+      "iso2": "VU"
     },
     {
       "code": "VEN",
-      "label": "Venezuela, RB"
+      "label": "Venezuela, RB",
+      "iso2": "VE"
     },
     {
       "code": "VNM",
-      "label": "Viet Nam"
+      "label": "Viet Nam",
+      "iso2": "VN"
     },
     {
       "code": "VIR",
-      "label": "Virgin Islands (U.S.)"
-    },
-    {
-      "code": "PSE",
-      "label": "West Bank and Gaza"
+      "label": "Virgin Islands (U.S.)",
+      "iso2": "VI"
     },
     {
       "code": "YEM",
-      "label": "Yemen, Rep."
+      "label": "Yemen, Rep.",
+      "iso2": "YE"
     },
     {
       "code": "ZMB",
-      "label": "Zambia"
+      "label": "Zambia",
+      "iso2": "ZM"
     },
     {
       "code": "ZWE",
-      "label": "Zimbabwe"
+      "label": "Zimbabwe",
+      "iso2": "ZW"
     }
   ]
 }

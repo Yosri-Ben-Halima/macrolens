@@ -18,8 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import httpx  # noqa: E402
 
-from packages.data.catalog import INDICATORS  # noqa: E402
-from packages.data.providers import fetch_ecb, fetch_oecd, fetch_world_bank  # noqa: E402
+from packages.data.catalog import ALL_COUNTRIES, INDICATORS  # noqa: E402
+from packages.data.coverage import well_covered  # noqa: E402
+from packages.data.providers import fetch_oecd, fetch_world_bank  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parents[1] / "packages" / "data" / "snapshots"
 LICENSES = {
@@ -27,11 +28,6 @@ LICENSES = {
         "name": "World Bank datasets: Creative Commons Attribution 4.0, subject to dataset-specific terms",
         "url": "https://datacatalog.worldbank.org/public-licenses",
         "attribution": "World Bank, World Development Indicators; underlying national and international statistical sources, including ILO for modeled unemployment. Retain indicator metadata and source attribution.",
-    },
-    "ecb": {
-        "name": "ECB public statistical information: free reuse subject to attribution and applicable third-party rights",
-        "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
-        "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied.",
     },
     "oecd": {
         "name": "OECD Terms and Conditions, Data: reuse for any purpose, including commercial, with citation; third-party restrictions may apply",
@@ -46,9 +42,17 @@ def _write(directory, name, data):
     return {"file": name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
+def _well_covered(directory, bundles):
+    """The Data Foundry "Well covered" preset, recomputed from the annual World Bank bundles on every build."""
+    annual = {
+        bundle["indicator_id"]: json.loads((directory / bundle["normalized"]["file"]).read_text(encoding="utf-8"))["observations"]
+        for bundle in bundles
+        if bundle["source"] == "world_bank"
+    }
+    return well_covered(annual, ALL_COUNTRIES)
+
+
 async def _fetch(client, indicator):
-    if indicator["source"] == "ecb":
-        return await fetch_ecb(client, indicator["countries"])
     if indicator["source"] == "oecd":
         result = await fetch_oecd(client, indicator, indicator["countries"])
         await asyncio.sleep(5)  # OECD answers bursts with HTTP 429.
@@ -112,6 +116,7 @@ async def build_snapshots(directory=OUTPUT, only=None):
                 }
             )
             print(f"{indicator['id']}: {len(result['observations'])} verified observations")
+    manifest["well_covered"] = _well_covered(directory, manifest["bundles"])
     # Publish manifest last, so partially regenerated bundles fail hash verification.
     (directory / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"

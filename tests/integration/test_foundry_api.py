@@ -33,7 +33,7 @@ def test_check_is_ready_and_build_matches_series_values():
 
 
 def test_monthly_interval_blocks_annual_variables_and_build_refuses():
-    recipe = {**RECIPE, "variables": [{"id": "gdp_growth"}, {"id": "hicp_annual_rate"}], "interval": "M"}
+    recipe = {**RECIPE, "variables": [{"id": "gdp_growth"}, {"id": "cpi_monthly"}], "interval": "M"}
     with client() as api:
         report = api.post("/api/v1/foundry/check", json=recipe).json()
         assert report["verdict"] == "blocked"
@@ -42,28 +42,28 @@ def test_monthly_interval_blocks_annual_variables_and_build_refuses():
 
 
 def test_annual_interval_averages_only_complete_monthly_years():
-    recipe = {"variables": [{"id": "hicp_annual_rate"}], "countries": ["FRA"], "start_year": 2015,
+    recipe = {"variables": [{"id": "cpi_monthly"}], "countries": ["FRA"], "start_year": 2015,
               "end_year": 2016, "layout": "long"}
     with client() as api:
         report = api.post("/api/v1/foundry/check", json=recipe).json()
-        monthly = api.get("/api/v1/series/hicp_annual_rate?countries=FRA&start=2015-01&end=2015-12").json()
+        monthly = api.get("/api/v1/series/cpi_monthly?countries=FRA&start=2015-01&end=2015-12").json()
         values = [o["value"] for o in monthly["observations"]]
         row = next(r for r in report["preview"] if r["period"] == "2015")
         assert abs(row["value"] - sum(values) / 12) < 1e-9 and row["aggregation"] == "mean of 12 monthly values"
 
 
 def test_wide_parquet_carries_schema_and_provenance():
-    recipe = {**RECIPE, "countries": ["FRA", "USA"], "variables": [*RECIPE["variables"], {"id": "hicp_annual_rate"}],
+    recipe = {**RECIPE, "countries": ["FRA", "TUN"], "variables": [*RECIPE["variables"], {"id": "cpi_monthly"}],
               "layout": "wide", "missing": "drop"}
     with client() as api:
         report = api.post("/api/v1/foundry/check", json=recipe).json()
-        assert report["verdict"] == "warnings"  # USA has no HICP
+        assert report["verdict"] == "warnings"  # TUN has no monthly CPI
         assert next(c for c in report["checks"] if c["id"] == "countries")["status"] == "warn"
         response = api.post("/api/v1/foundry/build?format=parquet", json=recipe)
         table = pq.read_table(io.BytesIO(response.content))
         assert table.column_names == ["country", "country_name", "period", "gdp_growth",
-                                      "population__index_100", "hicp_annual_rate"]
-        assert set(table.column("country").to_pylist()) == {"FRA"}  # USA rows are incomplete and dropped
+                                      "population__index_100", "cpi_monthly"]
+        assert set(table.column("country").to_pylist()) == {"FRA"}  # TUN rows are incomplete and dropped
         assert b"lineage" in table.schema.metadata[b"macrolens"]
 
 

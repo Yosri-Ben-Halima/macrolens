@@ -5,13 +5,14 @@ import YearRange from "./YearRange";
 import { api } from "./api";
 import { viewBounds } from "./explore-view";
 import type { Catalog, FoundryRecipe, FoundryReport } from "./types";
-import { formatValue, sourceName, transformLabels, validBase } from "./types";
+import { countryOptions, formatValue, sourceName, transformLabels, validBase } from "./types";
 import "./data-foundry.css";
 
 type Variable = { id: string; transform: string; base?: string };
 const PRESETS: Record<string, string[]> = {
   G7: ["USA", "JPN", "DEU", "GBR", "FRA", "ITA", "CAN"],
   BRICS: ["BRA", "RUS", "IND", "CHN", "ZAF"],
+  EU: ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"],
 };
 const HEATMAP_COUNTRIES = 48;
 const MAX_VARIABLES = 12;
@@ -29,9 +30,9 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 }
 
 export default function DataFoundry({ catalog }: { catalog: Catalog }) {
-  const ecb = catalog.indicators.find(item => item.source === "ecb")?.countries ?? [];
   const [variables, setVariables] = useState<Variable[]>([{ id: "gdp_growth", transform: "level" }, { id: "inflation_cpi", transform: "level" }, { id: "unemployment", transform: "level" }]);
   const [countries, setCountries] = useState<string[]>(PRESETS.G7);
+  const well = catalog.well_covered;
   const bounds = useMemo(() => viewBounds(catalog, { variables: variables.map(item => item.id), countries }), [catalog, variables, countries]);
   const [requested, setRequested] = useState<[number, number] | null>(null);
   const years: [number, number] = requested
@@ -141,10 +142,17 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
 
         <div className="foundry-step"><span className="foundry-step-number">2</span><div><h3>Countries</h3><p>{countries.length} selected</p></div></div>
         <div className="foundry-presets">
-          {[...Object.entries(PRESETS), ["Euro area", ecb] as [string, string[]], ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
+          {[...Object.entries(PRESETS), ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
             <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
+          {well && <button type="button" aria-pressed={JSON.stringify(well.countries) === JSON.stringify(countries)}
+            title={`${well.countries.length} countries with at least ${Math.round(well.threshold * 100)}% of their annual World Bank values observed, ${well.start}–${well.end}`}
+            onClick={() => {
+              setCountries(well.countries);
+              // The list is judged over start-end, so annual World Bank recipes use the same years.
+              if (variables.some(item => catalog.indicators.find(indicator => indicator.id === item.id)?.source === "world_bank")) setRequested([well.start, well.end]);
+            }}>Well covered</button>}
         </div>
-        <MultiSelect label="Countries" options={catalog.countries.map(item => ({ value: item.code, label: item.label }))} value={countries} onChange={setCountries} />
+        <MultiSelect label="Countries" options={countryOptions(catalog)} value={countries} onChange={setCountries} />
 
         <div className="foundry-step"><span className="foundry-step-number">3</span><div><h3>Duration & interval</h3><p>{years[1] - years[0] + 1} years</p></div></div>
         <YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} />

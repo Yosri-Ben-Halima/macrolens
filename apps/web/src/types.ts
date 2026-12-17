@@ -1,6 +1,8 @@
 export interface Country {
   code: string;
   label: string;
+  /** ISO 3166 alpha-2, for the flag. */
+  iso2?: string;
 }
 export interface Indicator {
   availability?: Record<string, { start: string; end: string }>;
@@ -22,6 +24,8 @@ export const frequencyLabel = (frequency: string) => frequencyLabels[frequency] 
 export interface Catalog {
   indicators: Indicator[];
   countries: Country[];
+  /** Countries with at least `threshold` of their annual World Bank values observed over start-end. */
+  well_covered?: { start: number; end: number; threshold: number; countries: string[] };
 }
 export interface Selection {
   indicator_id: string;
@@ -262,7 +266,7 @@ export type NextStep =
   | { kind: "question"; label: string }
   | { kind: "view"; label: string; action: import("./agent-actions").AppAction; changes: { label: string; after: string }[] }
   | { kind: "sources"; label: string; evidence_id: string };
-const sourceNames: Record<string, string> = { world_bank: "World Bank", ecb: "ECB", oecd: "OECD" };
+const sourceNames: Record<string, string> = { world_bank: "World Bank", oecd: "OECD" };
 export const sourceName = (source: string) => sourceNames[source] ?? source;
 
 /** Data Foundry recipe and feasibility report (packages/data/foundry.py). */
@@ -288,3 +292,6 @@ export interface FoundryReport {
 const BASE_FORMAT: Record<string, RegExp> = { A: /^\d{4}$/, Q: /^\d{4}-Q[1-4]$/, M: /^\d{4}-(0[1-9]|1[0-2])$/ };
 /** An index base period written in the variable's own frequency (YYYY, YYYY-Qn or YYYY-MM). */
 export const validBase = (frequency: string, base: string) => BASE_FORMAT[frequency]?.test(base) ?? false;
+
+/** Country picker rows: code, name and flag. */
+export const countryOptions = (catalog: Catalog) => catalog.countries.map(item => ({ value: item.code, label: item.label, flag: item.iso2 }));

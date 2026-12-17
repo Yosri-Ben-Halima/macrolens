@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, Globe2, RefreshCw } from "lucide-react";
+import { ArrowUpRight, BookOpen, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
 import { CardActions, DragHandle } from "./ChartCard";
 import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type OverviewChart } from "./card-layout";
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
-import { formatValue, frequencyLabel, sourceName } from "./types";
+import MultiSelect from "./MultiSelect";
+import { countryOptions, formatValue, frequencyLabel, sourceName } from "./types";
 import { changeSignal, levelSignal, toneStyle } from "./signals";
 import "./signals.css";
 
@@ -78,12 +79,12 @@ function MiniTrend({ card }: { card: Card }) {
 export default function OverviewDashboard({ catalog, overview, selection, onIndicator, onCountry, onExplore, onInspect, onRefresh, refreshing, error }: Props) {
   const country = selection.countries[0];
   const countryName = catalog.countries.find(item => item.code === country)?.label ?? country;
-  const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.id !== "hicp_annual_rate").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
+  const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.source === "world_bank").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
   const find = (id: string) => cards.find(card => card.indicator.id === id);
   const [monthly, setMonthly] = useState<Series | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    const indicator = catalog.indicators.find(item => item.id === "hicp_annual_rate");
+    const indicator = catalog.indicators.find(item => item.id === "cpi_monthly");
     setMonthly(null);
     if (!indicator?.countries.includes(country)) return () => controller.abort();
     void (async () => {
@@ -91,7 +92,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
         try {
           const data = await api.series({ indicator_id: indicator.id, countries: [country], transform: "level" }, refresh, controller.signal);
           if (!controller.signal.aborted) setMonthly(data);
-        } catch { /* Annual CPI remains usable when monthly HICP cannot load. */ }
+        } catch { /* Annual CPI remains usable when monthly CPI cannot load. */ }
         if (controller.signal.aborted) return;
       }
     })();
@@ -99,7 +100,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   }, [country, catalog]);
   const focusCard = find(selection.indicator_id === "gdp_growth" ? "gdp_per_capita" : selection.indicator_id) ?? find("gdp_per_capita") ?? cards[0];
   // Built once per card and country: a new series object would redraw the chart on every render, even mid-drag.
-  const showMonthly = selection.indicator_id === "hicp_annual_rate" && !!monthly;
+  const showMonthly = selection.indicator_id === "cpi_monthly" && !!monthly;
   const focus = useMemo(() => showMonthly ? monthly : focusCard ? cardSeries(focusCard, country) : null, [showMonthly, monthly, focusCard, country]);
   const growthCard = find("gdp_growth") ?? cards[0];
   const growth = useMemo(() => growthCard ? cardSeries(growthCard, country) : null, [growthCard, country]);
@@ -141,7 +142,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
 
   return <div className="macro-dashboard">
     <section className="snapshot-strip" aria-label="Economic snapshot">
-      <div className="snapshot-heading"><h1>Macroeconomics</h1><label><Globe2 size={13} /><select aria-label="Overview country" value={country} onChange={event => onCountry(event.target.value)}>{catalog.countries.map(item => <option value={item.code} key={item.code}>{item.label}</option>)}</select></label><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
+      <div className="snapshot-heading"><h1>Macroeconomics</h1><div className="snapshot-country"><MultiSelect single label="Overview country" options={countryOptions(catalog)} value={[country]} onChange={next => onCountry(next[0])} /></div><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="snapshot-metrics">{cards.map(card => <button aria-label={`Select ${card.indicator.label}`} aria-pressed={selection.indicator_id === card.indicator.id} className={`snapshot-metric ${selection.indicator_id === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => onIndicator(card.indicator.id)}>
         <span>{({inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP"} as Record<string,string>)[card.indicator.id] ?? card.indicator.label}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
@@ -154,7 +155,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
     </div>
 
     <div className="dashboard-categories">
-      <section className="dashboard-category"><header><h2>Prices & inflation</h2><span>Annual / monthly</span><button aria-label="Explore price data" onClick={() => onExplore("inflation_cpi")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(inflation, "Consumer price inflation")}<button className="category-metric" disabled={!monthly} onClick={() => onExplore("hicp_annual_rate")}><span>Harmonised inflation</span><Value id="hicp_annual_rate" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · ECB HICP` : "France / Germany only"}</small>{latestMonthly?.status === "E" && <small>Estimated observation</small>}<span className="monthly-source">Monthly · annual rate</span></button></div></section>
+      <section className="dashboard-category"><header><h2>Prices & inflation</h2><span>Annual / monthly</span><button aria-label="Explore price data" onClick={() => onExplore("inflation_cpi")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(inflation, "Consumer price inflation")}<button className="category-metric" disabled={!monthly} onClick={() => onExplore("cpi_monthly")}><span>Monthly inflation</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD CPI` : "No monthly data for this country"}</small>{latestMonthly?.status === "E" && <small>Estimated observation</small>}<span className="monthly-source">Monthly · annual rate</span></button></div></section>
       <section className="dashboard-category"><header><h2>Labor & population</h2><span>World Bank</span><button aria-label="Explore labor data" onClick={() => onExplore("unemployment")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(labor, "Unemployment rate")}{metric(population, "Total population")}</div></section>
       <section className="dashboard-category"><header><h2>Output & income</h2><span>Annual</span><button aria-label="Explore output data" onClick={() => onExplore("gdp_per_capita")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(output, "GDP per person")}{metric(growthCard, "Real GDP growth")}</div></section>
       <section className="dashboard-category"><header><h2>Trade & openness</h2><span>World Bank</span><button aria-label="Explore trade data" onClick={() => onExplore("exports_pct_gdp")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(trade, "Exports of goods & services")}<div className="category-metric trade-change"><span>Change from prior year</span><strong>{trade?.change == null ? "—" : formatValue(trade.change, "percentage points")}</strong><small>{trade?.previous_period && trade?.period ? `${trade.previous_period} → ${trade.period}` : "No prior observation"}</small><p>Observed values. No interpolation.</p></div></div></section>

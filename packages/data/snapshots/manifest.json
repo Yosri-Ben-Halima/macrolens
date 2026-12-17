@@ -6457,173 +6457,6 @@
       "coverage_end": "2025"
     },
     {
-      "indicator_id": "hicp_annual_rate",
-      "source": "ecb",
-      "source_code": "HICP/M.{country}.N.000000.4D0.ANR",
-      "retrieved_at": "2026-11-05T13:56:24.817099+00:00",
-      "responses": [
-        {
-          "file": "hicp_annual_rate.raw.1.csv",
-          "sha256": "ad374e98fc093f76c66277fd9cfcf0a2a12669298eeea1d9f8053d54cd85a07e",
-          "bytes": 3261606,
-          "query": "https://data-api.ecb.europa.eu/service/data/HICP/M.AT+BE+BG+HR+CY+CZ+DK+EE+FI+FR+DE+GR+HU+IE+IT+LV+LT+LU+MT+NL+PL+PT+RO+SK+SI+ES+SE.N.000000.4D0.ANR?format=csvdata",
-          "retrieved_at": "2026-11-05T13:56:24.817099+00:00"
-        }
-      ],
-      "normalized": {
-        "file": "hicp_annual_rate.json",
-        "sha256": "ffebea39670117bf500a653861b745617213d9013a9533a930fa3df3491e99ce",
-        "bytes": 1115913
-      },
-      "license": {
-        "name": "ECB public statistical information: free reuse subject to attribution and applicable third-party rights",
-        "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
-        "attribution": "European Central Bank Data Portal, HICP; data provider Eurostat (4D0). Reuse is subject to ECB disclaimer and applicable Eurostat terms; no endorsement implied."
-      },
-      "countries": [
-        "AUT",
-        "BEL",
-        "BGR",
-        "HRV",
-        "CYP",
-        "CZE",
-        "DNK",
-        "EST",
-        "FIN",
-        "FRA",
-        "DEU",
-        "GRC",
-        "HUN",
-        "IRL",
-        "ITA",
-        "LVA",
-        "LTU",
-        "LUX",
-        "MLT",
-        "NLD",
-        "POL",
-        "PRT",
-        "ROU",
-        "SVK",
-        "SVN",
-        "ESP",
-        "SWE"
-      ],
-      "availability": {
-        "AUT": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "BEL": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "BGR": {
-          "start": "1997-12",
-          "end": "2026-10"
-        },
-        "CYP": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "CZE": {
-          "start": "1997-01",
-          "end": "2026-09"
-        },
-        "DEU": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "DNK": {
-          "start": "1997-01",
-          "end": "2026-09"
-        },
-        "ESP": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "EST": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "FIN": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "FRA": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "GRC": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "HRV": {
-          "start": "1998-12",
-          "end": "2026-10"
-        },
-        "HUN": {
-          "start": "1997-01",
-          "end": "2026-09"
-        },
-        "IRL": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "ITA": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "LTU": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "LUX": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "LVA": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "MLT": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "NLD": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "POL": {
-          "start": "1997-01",
-          "end": "2026-09"
-        },
-        "PRT": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "ROU": {
-          "start": "1997-01",
-          "end": "2026-09"
-        },
-        "SVK": {
-          "start": "1997-12",
-          "end": "2026-10"
-        },
-        "SVN": {
-          "start": "1997-01",
-          "end": "2026-10"
-        },
-        "SWE": {
-          "start": "1997-01",
-          "end": "2026-09"
-        }
-      },
-      "observation_count": 10705,
-      "coverage_start": "1986-01",
-      "coverage_end": "2026-10"
-    },
-    {
       "indicator_id": "unemployment_monthly",
       "source": "oecd",
       "source_code": "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/{country}.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
@@ -9397,5 +9230,161 @@
       "coverage_start": "1960-Q1",
       "coverage_end": "2026-Q3"
     }
-  ]
+  ],
+  "well_covered": {
+    "start": 1991,
+    "end": 2024,
+    "threshold": 0.9,
+    "countries": [
+      "ALB",
+      "DZA",
+      "AGO",
+      "ARM",
+      "AUS",
+      "AUT",
+      "AZE",
+      "BHS",
+      "BHR",
+      "BGD",
+      "BLR",
+      "BEL",
+      "BLZ",
+      "BEN",
+      "BTN",
+      "BOL",
+      "BIH",
+      "BWA",
+      "BRA",
+      "BRN",
+      "BGR",
+      "BFA",
+      "CPV",
+      "KHM",
+      "CMR",
+      "CAN",
+      "CAF",
+      "TCD",
+      "CHL",
+      "CHN",
+      "COL",
+      "COM",
+      "COD",
+      "COG",
+      "CRI",
+      "CIV",
+      "HRV",
+      "CYP",
+      "CZE",
+      "DNK",
+      "DOM",
+      "ECU",
+      "EGY",
+      "SLV",
+      "GNQ",
+      "EST",
+      "ETH",
+      "FJI",
+      "FIN",
+      "FRA",
+      "GAB",
+      "GMB",
+      "GEO",
+      "DEU",
+      "GHA",
+      "GRC",
+      "GTM",
+      "GIN",
+      "GNB",
+      "HTI",
+      "HND",
+      "HKG",
+      "HUN",
+      "ISL",
+      "IND",
+      "IDN",
+      "IRN",
+      "IRQ",
+      "IRL",
+      "ITA",
+      "JPN",
+      "JOR",
+      "KAZ",
+      "KEN",
+      "KOR",
+      "KWT",
+      "KGZ",
+      "LAO",
+      "LVA",
+      "LBN",
+      "LSO",
+      "LBY",
+      "LTU",
+      "LUX",
+      "MAC",
+      "MDG",
+      "MYS",
+      "MLI",
+      "MLT",
+      "MRT",
+      "MUS",
+      "MEX",
+      "MDA",
+      "MNG",
+      "MAR",
+      "MOZ",
+      "NAM",
+      "NPL",
+      "NLD",
+      "NZL",
+      "NIC",
+      "NER",
+      "MKD",
+      "NOR",
+      "OMN",
+      "PAK",
+      "PSE",
+      "PAN",
+      "PNG",
+      "PRY",
+      "PER",
+      "PHL",
+      "POL",
+      "PRT",
+      "QAT",
+      "ROU",
+      "RUS",
+      "RWA",
+      "WSM",
+      "SAU",
+      "SEN",
+      "SRB",
+      "SLE",
+      "SGP",
+      "SVK",
+      "SVN",
+      "SLB",
+      "ZAF",
+      "ESP",
+      "LKA",
+      "SDN",
+      "SWE",
+      "CHE",
+      "SYR",
+      "TJK",
+      "TZA",
+      "THA",
+      "TGO",
+      "TON",
+      "TUN",
+      "TUR",
+      "UGA",
+      "UKR",
+      "GBR",
+      "USA",
+      "URY",
+      "VUT",
+      "VNM",
+      "ZMB"
+    ]
+  }
 }

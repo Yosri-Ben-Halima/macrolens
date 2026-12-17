@@ -6,8 +6,7 @@ from functools import cache
 from pathlib import Path
 
 _COUNTRY_METADATA = json.loads(Path(__file__).with_name("countries.json").read_text(encoding="utf-8"))
-COUNTRIES = [{"code": c["code"], "label": c["label"]} for c in _COUNTRY_METADATA["countries"]]
-ECB_COUNTRIES = {c["code"]: c["ecb_code"] for c in _COUNTRY_METADATA["countries"] if "ecb_code" in c}
+COUNTRIES = [{"code": c["code"], "label": c["label"], "iso2": c["iso2"]} for c in _COUNTRY_METADATA["countries"]]
 ALL_COUNTRIES = [c["code"] for c in COUNTRIES]
 LEVEL_TRANSFORMS = ["level", "pct_change", "yoy", "index_100"]
 
@@ -47,7 +46,8 @@ def _oecd(
         "oecd_key": key,
         "oecd_unit_measure": unit_measure,
         # Reviewed against the OECD responses of 2026-11-16; aggregates (EA20, G7, OECD...) are not countries.
-        "countries": countries.split(),
+        # Only economies in countries.json; the OECD lists may name excluded ones.
+        "countries": [code for code in countries.split() if code in ALL_COUNTRIES],
         "allowed_transforms": LEVEL_TRANSFORMS if level else ["level"],
         "kind": "level" if level else "rate",
         "family": family or identifier,
@@ -66,7 +66,7 @@ INDICATORS = [
     _wb(
         "inflation_cpi",
         "Consumer price inflation",
-        "Annual percentage change in the consumer price index; distinct from monthly HICP annual rates.",
+        "Annual percentage change in the consumer price index.",
         "Prices",
         "percent",
         "FP.CPI.TOTL.ZG",
@@ -105,19 +105,6 @@ INDICATORS = [
         "percent of GDP",
         "NE.EXP.GNFS.ZS",
     ),
-    {
-        "id": "hicp_annual_rate",
-        "label": "HICP annual inflation rate",
-        "definition": "Monthly harmonised consumer price inflation, percentage change from the same month in the previous year, Eurostat via current ECB HICP flow. Estimated observations retain their flags.",
-        "category": "Prices",
-        "unit": "percent change from same month previous year",
-        "frequency": "M",
-        "source": "ecb",
-        "source_code": "HICP/M.{country}.N.000000.4D0.ANR",
-        "countries": list(ECB_COUNTRIES),
-        "allowed_transforms": ["level"],
-        "kind": "rate",
-    },
     _oecd(
         "unemployment_monthly",
         "Unemployment rate, monthly",
@@ -137,7 +124,7 @@ INDICATORS = [
         "Consumer price inflation, monthly",
         "Change in the national consumer price index from the same month a year earlier, not seasonally adjusted. "
         "National definitions differ: the United Kingdom series is CPIH. OECD stopped updating most countries at "
-        "December 2025; for current EU figures use HICP.",
+        "December 2025.",
         "Prices",
         "percent change from same month previous year",
         "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0",
@@ -292,7 +279,12 @@ def _catalog():
         manifest = json.loads(Path(__file__).with_name("snapshots").joinpath("manifest.json").read_text(encoding="utf-8"))
         availability = {bundle["indicator_id"]: bundle.get("availability", {}) for bundle in manifest["bundles"]}
         for indicator in result["indicators"]:
-            indicator["availability"] = availability.get(indicator["id"], {})
+            # shortcut: snapshots may still hold rows for excluded economies until rebuilt; hide them here.
+            indicator["availability"] = {
+                code: span for code, span in availability.get(indicator["id"], {}).items() if code in indicator["countries"]
+            }
+        if "well_covered" in manifest:
+            result["well_covered"] = manifest["well_covered"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return result

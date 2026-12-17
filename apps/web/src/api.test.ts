@@ -48,7 +48,7 @@ describe("selection and data contract", () => {
       refresh: "false",
     });
   });
-  it("resets incompatible countries, ranges and rate transformations when selecting ECB", () => {
+  it("resets incompatible countries, ranges and rate transformations when selecting a monthly series", () => {
     expect(
       normalizeSelection(
         {
@@ -61,7 +61,7 @@ describe("selection and data contract", () => {
         catalog.indicators[2],
       ),
     ).toEqual({
-      indicator_id: "hicp_annual_rate",
+      indicator_id: "cpi_monthly",
       countries: ["FRA"],
       transform: "level",
       base_period: undefined,

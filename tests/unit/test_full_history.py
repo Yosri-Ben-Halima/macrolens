@@ -20,4 +20,4 @@ def test_catalog_exposes_country_specific_observed_history_for_slider_bounds():
     indicators = {item["id"]: item for item in catalog()["indicators"]}
     assert indicators["population"]["availability"]["FRA"]["start"] == "1960"
     assert indicators["unemployment"]["availability"]["FRA"]["start"] > "1960"
-    assert indicators["hicp_annual_rate"]["availability"]["FRA"]["start"] < "2025-01"
+    assert indicators["cpi_monthly"]["availability"]["FRA"]["start"] < "2025-01"

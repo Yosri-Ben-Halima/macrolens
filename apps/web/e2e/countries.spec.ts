@@ -10,7 +10,7 @@ test("global country dropdown supports more than five countries and explains pro
   await page.goto("/explore");
   await pickVariable(page, "Population");
   await page.getByRole("button", { name: /^Countries/ }).click();
-  await expect(page.locator(".explore-select-options input")).toHaveCount(217);
+  await expect(page.locator(".explore-select-options input")).toHaveCount(216);
   for (const [code, label] of [["DEU", "Germany"], ["CHN", "China"], ["IND", "India"], ["BRA", "Brazil"], ["JPN", "Japan"], ["ZAF", "South Africa"]]) {
     await page.getByLabel("Find countries", { exact: true }).fill(code);
     await page.getByRole("checkbox", { name: label, exact: true }).check();
@@ -22,8 +22,8 @@ test("global country dropdown supports more than five countries and explains pro
   for (const name of ["France", "Germany", "China", "India", "Brazil", "Japan", "South Africa"]) await expect(page.getByRole("dialog")).toContainText(name);
   await page.getByRole("button", { name: "Close sources" }).click();
   await page.getByRole("button", { name: /^Variables/ }).click();
-  await page.getByRole("checkbox", { name: "HICP annual inflation rate", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Retail trade volume", exact: true }).check();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("region", { name: "HICP annual inflation rate plot" }).getByText("5 selected countries have no coverage for this indicator.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Retail trade volume plot" }).getByText("2 selected countries have no coverage for this indicator.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });
