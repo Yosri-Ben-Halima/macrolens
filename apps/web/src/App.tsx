@@ -16,6 +16,7 @@ import type { Capabilities, Catalog, Evidence, Overview, Selection } from "./typ
 import { initialSelection, normalizeSelection } from "./types";
 import "./polish.css";
 import "./foundry-look.css";
+import "./monitor.css";
 
 type Page = "Overview" | "Explore" | "Foundry" | "About";
 const pages: Page[] = ["Overview", "Explore", "Foundry", "About"];
@@ -27,7 +28,7 @@ function currentPage(): Page {
 const messageOf = (failure: unknown) => failure instanceof Error ? failure.message : "Something went wrong. Please retry.";
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("macrolens-theme") === "dark");
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("macrolens-theme") !== "light");
   const [askHidden, setAskHidden] = useState(() => { try { return localStorage.getItem("macrolens-ask-hidden") === "1"; } catch { return false; } });
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);

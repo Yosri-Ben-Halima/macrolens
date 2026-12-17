@@ -6,6 +6,9 @@ import OverviewDashboard from "./OverviewDashboard";
 import { catalog, overview, series } from "./test-fixtures";
 
 vi.mock("./Chart", () => ({ default: ({ height }: { height?: number }) => <div data-testid="chart" data-height={height} /> }));
+// The map and releases have their own tests; here they would only need network mocks.
+vi.mock("./WorldMap", () => ({ default: () => null }));
+vi.mock("./ReleasesPanel", () => ({ default: () => null }));
 vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("cpi_monthly")) } }));
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);

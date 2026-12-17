@@ -3,6 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import OverviewDashboard from "./OverviewDashboard";
 import { catalog, overview, series } from "./test-fixtures";
 vi.mock("./Chart", () => ({ default: () => <div data-testid="compact-chart" /> }));
+// The map and releases have their own tests; here they would only need network mocks.
+vi.mock("./WorldMap", () => ({ default: () => null }));
+vi.mock("./ReleasesPanel", () => ({ default: () => null }));
 vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("cpi_monthly")) } }));
 afterEach(cleanup);
 

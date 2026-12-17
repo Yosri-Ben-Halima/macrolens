@@ -6,6 +6,8 @@ import { moveItem, overviewLayoutKey, readOverviewLayout, useCardDrag, type Over
 import { api } from "./api";
 import type { Card, Catalog, Overview, Selection, Series } from "./types";
 import MultiSelect from "./MultiSelect";
+import ReleasesPanel from "./ReleasesPanel";
+import WorldMap from "./WorldMap";
 import { countryOptions, formatValue, frequencyLabel, sourceName } from "./types";
 import { changeSignal, levelSignal, toneStyle } from "./signals";
 import "./signals.css";
@@ -149,6 +151,11 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
         <ChangeChip card={card} />
       </button>)}</div>
     </section>
+
+    <div className="monitor-grid">
+      <WorldMap catalog={catalog} indicatorId={cards.some(card => card.indicator.id === selection.indicator_id) ? selection.indicator_id : "gdp_growth"} country={country} onCountry={onCountry} />
+      <ReleasesPanel />
+    </div>
 
     <div className="dashboard-charts">
       {layout.order.map(id => <section key={id} aria-label={`${id === "focus" ? focus?.indicator.label ?? "Selected indicator" : "GDP growth"} chart card`} className={`dashboard-chart-card chart-card${layout.expanded.includes(id) ? " card-expanded" : ""}${drag.cardClass(id)}`} {...drag.cardProps(id)}>{charts[id]}</section>)}

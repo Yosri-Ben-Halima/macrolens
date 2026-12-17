@@ -111,3 +111,15 @@ async def test_render_visitors_behind_one_proxy_are_told_apart(monkeypatch):
     # Off Render the header is client-controlled, so it must not split one client into many.
     monkeypatch.delenv("RENDER")
     assert await ask_as(["1.1.1.1", "2.2.2.2"]) == [200, 429]
+
+
+def test_world_returns_each_countrys_latest_observation():
+    with TestClient(create_app()) as api:
+        body = api.get("/api/v1/world/gdp_growth").json()
+        missing = api.get("/api/v1/world/nope")
+    values = {row["country"]: row for row in body["values"]}
+    assert len(values) > 150 and len(values) == len(body["values"])
+    api_series = TestClient(create_app()).get("/api/v1/series/gdp_growth?countries=FRA").json()
+    observed = [row["period"] for row in api_series["observations"] if row["value"] is not None and not row.get("quality_flag")]
+    assert values["FRA"]["period"] == max(observed)
+    assert missing.status_code == 404

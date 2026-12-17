@@ -8,8 +8,10 @@ import type {
   FoundryRecipe,
   FoundryReport,
   Overview,
+  ReleaseFeed,
   Selection,
   Series,
+  WorldValues,
 } from "./types";
 export class ApiError extends Error {
   constructor(
@@ -309,6 +311,9 @@ export const api = {
       `/api/v1/overview?country=${encodeURIComponent(country)}&refresh=${refresh}`,
       signal,
     ),
+  world: (indicatorId: string, signal?: AbortSignal) =>
+    request<WorldValues>(`/api/v1/world/${encodeURIComponent(indicatorId)}`, signal),
+  releases: (signal?: AbortSignal) => request<ReleaseFeed>("/api/v1/releases", signal),
   series: (selection: Selection, refresh: boolean, signal?: AbortSignal) =>
     request<Series>(
       `/api/v1/series/${encodeURIComponent(selection.indicator_id)}?${selectionQuery(selection, refresh)}`,
