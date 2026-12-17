@@ -219,3 +219,8 @@ main:has(> .explore-workspace) > .page-hero, main:has(.explore-workspace) > .pag
 .variable-plot .series-stats :is(thead th, tbody th):first-child { text-align: left; font-weight: 500; }
 .series-stats tbody th i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 1px; vertical-align: 0; }
 .series-stats td small { display: inline; margin: 0 0 0 4px; font-size: 10px; color: var(--mon-mute); }
+.series-stats tbody th button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
+.series-stats tbody th button:focus-visible, .chart-legend-item:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: 2px; }
+.series-stats tr.is-hidden :is(th, td) { opacity: .45; }
+.series-stats tr.is-hidden th button { text-decoration: line-through; }
+button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: inherit; cursor: pointer; }

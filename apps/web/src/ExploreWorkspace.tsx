@@ -45,6 +45,9 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
   card: { className: string; props: HTMLAttributes<HTMLElement> & { draggable: boolean }; handle: Parameters<typeof DragHandle>[0] };
 }) {
   const exportPng = useRef<(() => void) | null>(null);
+  // Countries the user set aside (an outlier, say); the last visible one cannot be hidden.
+  const [hidden, setHidden] = useState<string[]>([]);
+  const toggleCountry = (code: string) => setHidden(current => current.includes(code) ? current.filter(item => item !== code) : current.length + 1 < context.countries.length ? [...current, code] : current);
   const [data, setData] = useState<Series | null>(null);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -85,8 +88,8 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
     {error && <p className="notice" role={data ? "status" : "alert"}>{error} {!data && <button className="text-button" onClick={() => setRetry(n => n + 1)}>Retry data</button>}</p>}
     {!context.countries.length ? <div className="plot-empty">Choose a country covered by this indicator. Your other plots keep their selected countries.</div> : data ? <>
       {!!displayWarnings(data.warnings).length && <details className="plot-data-notes"><summary>Data notes · {displayWarnings(data.warnings).length}</summary>{displayWarnings(data.warnings).map((warning, index) => <p className="notice" key={index}>{warning}</p>)}</details>}
-      {hasChart ? <Chart series={data} catalog={catalog} height={expanded ? 460 : Math.max(260, globalThis.innerHeight - 450 - 29 * Math.min(context.countries.length, 6))} type={chartType} exportRef={exportPng} window={window} onVisibleChange={onVisible} /> : <div className="plot-empty">No observations for these countries.</div>}
-      {hasChart && <SeriesStats series={data} catalog={catalog} range={shown} />}
+      {hasChart ? <Chart series={data} catalog={catalog} height={expanded ? 460 : Math.max(260, globalThis.innerHeight - 450 - 29 * Math.min(context.countries.length, 6))} type={chartType} exportRef={exportPng} window={window} onVisibleChange={onVisible} hidden={hidden} onToggleCountry={toggleCountry} /> : <div className="plot-empty">No observations for these countries.</div>}
+      {hasChart && <SeriesStats series={data} catalog={catalog} range={shown} hidden={hidden} onToggle={toggleCountry} />}
       <div className="plot-provenance"><span>{sourceName(indicator.source)} · {data.lineage.some(item => item.is_fallback) ? "Snapshot fallback" : data.lineage.some(item => item.data_mode === "snapshot") ? "Verified snapshot" : "Provider data"}</span><button type="button" className="text-button plot-refresh" aria-label={`Refresh ${indicator.label}`} disabled={refreshing || !context.countries.length} onClick={() => setRetry(n => n + 1)}><RefreshCw size={12} className={refreshing ? "spin" : ""} />{refreshing ? "Refreshing" : "Refresh"}</button></div>
     </> : <div className="plot-empty" role="status">Loading observed data…</div>}
   </section>;

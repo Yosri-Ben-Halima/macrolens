@@ -23,7 +23,7 @@ export function seriesStats(series: Series, range?: [string, string] | null): Co
   });
 }
 
-export default function SeriesStats({ series, catalog, range }: { series: Series; catalog: Catalog; range?: [string, string] | null }) {
+export default function SeriesStats({ series, catalog, range, hidden = [], onToggle }: { series: Series; catalog: Catalog; range?: [string, string] | null; hidden?: string[]; onToggle?: (country: string) => void }) {
   const colors = chartPalettes[useTheme()].series;
   const unit = unitFor(series);
   const stats = seriesStats(series, range);
@@ -31,9 +31,13 @@ export default function SeriesStats({ series, catalog, range }: { series: Series
   return <table className="series-stats">
     <caption>{range ? `Observed values, ${range[0]} to ${range[1]}` : "Observed values"}</caption>
     <thead><tr><th scope="col">Country</th><th scope="col">Latest</th><th scope="col">Avg</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
-    <tbody>{stats.map((row, index) => <tr key={row.country}>
-      <th scope="row"><i aria-hidden="true" style={{ background: colors[index % colors.length] }} />{catalog.countries.find(item => item.code === row.country)?.label ?? row.country}</th>
+    <tbody>{stats.map((row, index) => {
+      const label = catalog.countries.find(item => item.code === row.country)?.label ?? row.country;
+      const swatch = <i aria-hidden="true" style={{ background: colors[index % colors.length] }} />;
+      return <tr key={row.country} className={hidden.includes(row.country) ? "is-hidden" : undefined}>
+      <th scope="row">{onToggle ? <button type="button" aria-pressed={!hidden.includes(row.country)} title={hidden.includes(row.country) ? `Show ${label} on the chart` : `Hide ${label} from the chart`} onClick={() => onToggle(row.country)}>{swatch}{label}</button> : <>{swatch}{label}</>}</th>
       <td>{cell(row.latest)}</td><td>{formatValue(row.average, unit)}</td><td>{cell(row.min)}</td><td>{cell(row.max)}</td>
-    </tr>)}</tbody>
+    </tr>;
+    })}</tbody>
   </table>;
 }

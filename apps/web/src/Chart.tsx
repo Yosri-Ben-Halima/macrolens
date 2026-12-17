@@ -5,8 +5,10 @@ import {
   CrosshairMode,
   HistogramSeries,
   LineSeries,
+  LineStyle,
   LineType,
   createChart,
+  createSeriesMarkers,
 } from "lightweight-charts";
 import type { IChartApi, Time, UTCTimestamp } from "lightweight-charts";
 import type { Catalog, Series } from "./types";
@@ -45,12 +47,18 @@ export default function Chart({
   exportRef,
   window: requested = null,
   onVisibleChange,
+  hidden = [],
+  onToggleCountry,
 }: {
   series: Series;
   catalog: Catalog;
   type?: "line" | "bar";
   compact?: boolean;
   height?: number;
+  /** Country codes whose lines are left out, so the axis rescales to the rest. */
+  hidden?: string[];
+  /** When given, legend entries become buttons that hide or show a country. */
+  onToggleCountry?: (country: string) => void;
   /** When given, the card header owns PNG export and the chart's own Download button is hidden. */
   exportRef?: RefObject<(() => void) | null>;
   /** A span of years to show (set by Ask); the chart jumps to it when it changes. */
@@ -61,6 +69,7 @@ export default function Chart({
   const theme = useTheme();
   const palette = chartPalettes[theme];
   const colors = palette.series;
+  const hiddenKey = hidden.join(",");
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const [ready, setReady] = useState(false);
@@ -96,6 +105,7 @@ export default function Chart({
     let reportTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const data = prepareChartData(series);
+      const hiddenSet = new Set(hiddenKey ? hiddenKey.split(",") : []);
       const periods = new Map(
         data.timeline.map((point) => [Number(point.time), point.period]),
       );
@@ -107,7 +117,7 @@ export default function Chart({
         layout: {
           background: { type: ColorType.Solid, color: palette.background },
           textColor: palette.text,
-          fontFamily: "Inter, sans-serif",
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: compact ? 10 : 11,
           attributionLogo: true,
         },
@@ -119,7 +129,9 @@ export default function Chart({
         leftPriceScale: {
           visible: true,
           borderVisible: false,
-          scaleMargins: { top: 0.15, bottom: 0.12 },
+          scaleMargins: { top: 0.12, bottom: 0.1 },
+          // Keeps the top tick label inside the canvas instead of half cut off.
+          entireTextOnly: true,
         },
         timeScale: {
           borderColor: palette.grid,
@@ -133,7 +145,7 @@ export default function Chart({
         },
         crosshair: {
           mode: CrosshairMode.Normal,
-          vertLine: { color: palette.crosshair, labelBackgroundColor: palette.label },
+          vertLine: { color: palette.crosshair, style: LineStyle.Dashed, width: 1, labelBackgroundColor: palette.label },
           horzLine: { color: palette.crosshairSoft, labelBackgroundColor: palette.label },
         },
         localization: { locale: "en-US", timeFormatter: formatTime },
@@ -151,6 +163,7 @@ export default function Chart({
       });
       chartRef.current = chart;
       for (const [index, country] of data.countries.entries()) {
+        if (hiddenSet.has(country.country)) continue;
         const color = colors[index % colors.length];
         const common = {
           color,
@@ -178,11 +191,16 @@ export default function Chart({
             const line = chart.addSeries(LineSeries, {
               ...common,
               lineType: LineType.Simple,
-              lineWidth: compact ? 2 : 3,
-              pointMarkersVisible: true,
-              pointMarkersRadius: compact ? 2 : 3,
+              lineWidth: 2,
+              pointMarkersVisible: false,
               crosshairMarkerVisible: true,
+              crosshairMarkerRadius: 4,
+              crosshairMarkerBorderColor: palette.background,
+              crosshairMarkerBackgroundColor: color,
             });
+            // A dot marks where each line ends, as in the monitor mockup.
+            const end = segmentIndex === segments.length - 1 ? segment.at(-1) : undefined;
+            if (end && "value" in end) createSeriesMarkers(line, [{ time: end.time, position: "atPriceMiddle", price: end.value, shape: "circle", color, size: 0.6 }]);
             if (segmentIndex === 0) {
               const points = new Map(
                 segment.map((point) => [point.time, point]),
@@ -254,7 +272,7 @@ export default function Chart({
       if (chartRef.current === chart) chartRef.current = null;
       chart?.remove();
     };
-  }, [series, catalog, type, compact, chartHeight, unit, palette, colors]);
+  }, [series, catalog, type, compact, chartHeight, unit, palette, colors, hiddenKey]);
 
   // Ask can request a span of years; the chart moves there once, then the user is free to pan away.
   useEffect(() => {
@@ -412,14 +430,20 @@ export default function Chart({
             fontSize: 10,
           }}
         >
-          {series.countries.map((country, index) => (
-            <span
+          {series.countries.map((country, index) => {
+            const Tag = onToggleCountry ? "button" : "span";
+            const off = hidden.includes(country);
+            return <Tag
               key={country}
+              {...(onToggleCountry ? { type: "button" as const, "aria-pressed": !off, title: off ? "Show this country" : "Hide this country", onClick: () => onToggleCountry(country) } : {})}
+              className="chart-legend-item"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 5,
                 color: palette.text,
+                opacity: off ? 0.4 : 1,
+                textDecoration: off ? "line-through" : undefined,
               }}
             >
               <span
@@ -432,8 +456,8 @@ export default function Chart({
               />
               {catalog.countries.find((row) => row.code === country)?.label ??
                 country}
-            </span>
-          ))}
+            </Tag>;
+          })}
         </div>
       )}
       {!compact && (
