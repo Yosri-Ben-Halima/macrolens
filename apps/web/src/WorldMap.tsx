@@ -16,6 +16,7 @@ const features = (feature(topology, topology.objects.countries) as unknown as { 
 const graticule = geoGraticule10();
 const projection = geoOrthographic().scale(RADIUS).translate([WIDTH / 2, HEIGHT / 2]).clipAngle(90);
 type Rotation = [number, number];
+const IDLE_DELAY = 2500, SPIN_DEG_PER_MS = 0.005; // a full turn every 72 s
 
 /** Turn the globe by a drag of (dx, dy) pixels: about a quarter degree per pixel, never past either pole. */
 export function rotateBy([lambda, phi]: Rotation, dx: number, dy: number): Rotation {
@@ -80,7 +81,15 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     root.querySelector(".map-graticule")?.setAttribute("d", path(graticule) ?? "");
     root.querySelectorAll<SVGPathElement>(".map-country").forEach((node, index) => node.setAttribute("d", path(features[index].shape as never) ?? ""));
   }, []);
+  // Idle spin: the globe turns slowly on its own unless the pointer is on it, it is off screen,
+  // or the user touched it in the last few seconds; it eases back in instead of starting abruptly.
+  const over = useRef(false);
+  const visible = useRef(true);
+  const touched = useRef(performance.now());
+  const prev = useRef(0);
   const step = useCallback((now: number) => {
+    const dt = prev.current ? Math.min(now - prev.current, 50) : 16;
+    prev.current = now;
     const m = motion.current;
     if (m?.kind === "tween") {
       const t = Math.min((now - m.start) / m.ms, 1), e = 1 - Math.pow(1 - t, 3);
@@ -89,13 +98,18 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     } else if (m?.kind === "drift") {
       rotation.current = rotateBy(rotation.current, m.v[0], m.v[1]);
       m.v = [m.v[0] * 0.94, m.v[1] * 0.94];
-      if (Math.hypot(...m.v) < 0.05) motion.current = null;
+      if (Math.hypot(...m.v) < 0.05) { motion.current = null; touched.current = now; }
+    } else {
+      const idle = now - touched.current - IDLE_DELAY;
+      if (reduced || over.current || drag.current || !visible.current || idle <= 0) return !reduced;
+      rotation.current = [rotation.current[0] + Math.min(idle / 1500, 1) * dt * SPIN_DEG_PER_MS, rotation.current[1]];
     }
     draw();
-    return !!motion.current;
-  }, [draw]);
+    return !reduced || !!motion.current;
+  }, [draw, reduced]);
   const schedule = useCallback(() => {
     if (frame.current) return;
+    prev.current = 0;
     frame.current = requestAnimationFrame(function run(now) { frame.current = step(now) ? requestAnimationFrame(run) : 0; });
   }, [step]);
   const turnTo = useCallback((to: Rotation) => {
@@ -104,14 +118,21 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     const target: Rotation = [from[0] + ((((to[0] - from[0]) % 360) + 540) % 360) - 180, to[1]];
     motion.current = reduced ? null : { kind: "tween", from, to: target, start: performance.now(), ms: 650 };
     if (reduced) rotation.current = target;
+    touched.current = performance.now() + (reduced ? 0 : 650);
     schedule();
   }, [reduced, schedule]);
   useLayoutEffect(draw, [draw]);
-  useEffect(() => () => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
+  useEffect(() => {
+    const seen = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; });
+    if (svg.current) seen.observe(svg.current);
+    schedule();
+    return () => { seen.disconnect(); cancelAnimationFrame(frame.current); frame.current = 0; };
+  }, [schedule]);
   // Turn to the chosen country whenever it changes (ranking, picker or a click on the globe).
   useEffect(() => { const next = facing(country); if (next) turnTo(next); }, [country, turnTo]);
   function down(event: PointerEvent<SVGSVGElement>) {
     motion.current = null;
+    touched.current = performance.now();
     const now = performance.now();
     drag.current = { x: event.clientX, y: event.clientY, start: rotation.current, moved: false, last: { x: event.clientX, y: event.clientY, t: now }, v: [0, 0] };
     dragged.current = false;
@@ -134,6 +155,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     const state = drag.current;
     dragged.current = !!state?.moved;
     drag.current = null;
+    touched.current = performance.now();
     if (state?.moved && !reduced && performance.now() - state.last.t < 80) {
       motion.current = { kind: "drift", v: [state.v[0] * 0.25, -state.v[1] * 0.25] };
       schedule();
@@ -172,7 +194,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
       <div className="monitor-map-body">
         <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
           aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it; choose a country with the country picker, the ranking or a click.`}
-          onMouseLeave={() => setHover(null)} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
+          onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; touched.current = performance.now(); setHover(null); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
           <path className="map-sphere" />
           <path className="map-graticule" />
           {features.map((shape, index) => {
