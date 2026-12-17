@@ -11,9 +11,9 @@ afterEach(cleanup);
 
 it("shows a compact two-chart macro grid with real observations and explorable metrics", async () => {
   const onIndicator = vi.fn();
-  render(<OverviewDashboard catalog={catalog} overview={overview} selection={{ indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" }} onIndicator={onIndicator} onCountry={vi.fn()} onExplore={vi.fn()} onInspect={vi.fn()} onRefresh={vi.fn()} refreshing={false} error="" />);
+  render(<OverviewDashboard catalog={catalog} overview={overview} selection={{ indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" }} onIndicator={onIndicator} onCountry={vi.fn()} onRefresh={vi.fn()} refreshing={false} error="" />);
   expect(screen.getByRole("region", { name: "Economic snapshot" })).toBeInTheDocument();
-  expect(screen.getAllByTestId("compact-chart")).toHaveLength(2);
+  expect(screen.queryByTestId("compact-chart")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Select Monthly CPI inflation" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Select Population/ }));
   expect(onIndicator).toHaveBeenCalledWith("population");

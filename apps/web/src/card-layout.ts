@@ -75,21 +75,6 @@ export interface CardHandleProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-export type OverviewChart = "focus" | "growth";
-export const overviewLayoutKey = "macrolens-overview-cards";
-
-/** Overview card order and size survive leaving the page; storage may be unavailable, so it is only a convenience. */
-export function readOverviewLayout(): { order: OverviewChart[]; expanded: OverviewChart[] } {
-  const fallback = { order: ["focus", "growth"] as OverviewChart[], expanded: [] as OverviewChart[] };
-  try {
-    const saved = JSON.parse(localStorage.getItem(overviewLayoutKey) ?? "null") as typeof fallback | null;
-    const valid = (items: unknown): items is OverviewChart[] => Array.isArray(items) && items.every(item => item === "focus" || item === "growth");
-    if (!saved || !valid(saved.order) || !valid(saved.expanded) || saved.order.length !== 2 || new Set(saved.order).size !== 2) return fallback;
-    return saved;
-  } catch { return fallback; }
-}
-
-
 /** Pixels from the window's top or bottom edge where a drag starts scrolling the page. */
 export const scrollEdge = 90;
 
