@@ -37,23 +37,35 @@ function facing(code: string): Rotation | null {
   return [-lon, Math.max(-80, Math.min(80, -lat))];
 }
 
-/** Colour for a value: diverging around zero when the data has both signs, otherwise by rank. */
-export function fillFor(value: number | undefined, scale: { diverging: boolean; extent: number; sorted: number[] }) {
-  if (value == null) return "var(--map-empty)";
-  if (scale.diverging) {
-    const share = Math.round(Math.min(Math.abs(value) / scale.extent, 1) * 100);
-    return `color-mix(in srgb, var(${value < 0 ? "--map-neg" : "--map-pos"}) ${share}%, var(--map-zero))`;
-  }
-  const rank = scale.sorted.findIndex(item => item >= value);
-  return `color-mix(in srgb, var(--map-pos) ${Math.round((rank / Math.max(scale.sorted.length - 1, 1)) * 100)}%, var(--map-zero))`;
+const DIVERGING = ["--map-neg", "--map-neg-mid", "--map-zero", "--map-pos-mid", "--map-pos"];
+const SEQUENTIAL = ["--map-s0", "--map-s1", "--map-s2", "--map-s3", "--map-s4"];
+
+/** Position t (0..1) along a ramp of colour tokens, mixed between the two nearest stops. */
+function ramp(stops: string[], t: number) {
+  const x = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
+  const i = Math.min(Math.floor(x), stops.length - 2);
+  return `color-mix(in oklab, var(${stops[i + 1]}) ${Math.round((x - i) * 100)}%, var(${stops[i]}))`;
 }
 
+/** Colour for a value by rank: on each side of zero when the data has both signs, otherwise across all values. */
+export function fillFor(value: number | undefined, scale: ReturnType<typeof mapScale>) {
+  if (value == null) return "var(--map-empty)";
+  if (scale.diverging) {
+    if (value === 0) return ramp(DIVERGING, 0.5);
+    const side = value < 0 ? scale.neg : scale.pos;
+    const share = (side.findIndex(item => item >= Math.abs(value)) + 1) / side.length;
+    return ramp(DIVERGING, 0.5 + Math.sign(value) * share / 2);
+  }
+  const rank = scale.sorted.findIndex(item => item >= value);
+  return ramp(SEQUENTIAL, rank / Math.max(scale.sorted.length - 1, 1));
+}
+
+// Ranking (not distance from zero) spreads the colours, so one outlier cannot wash every other country out.
 export function mapScale(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
-  const magnitudes = values.map(Math.abs).sort((a, b) => a - b);
-  // The 95th percentile keeps one outlier from washing every other country out.
-  const extent = magnitudes[Math.floor(magnitudes.length * 0.95)] || 1;
-  return { diverging: sorted[0] < 0 && sorted.at(-1)! > 0, extent, sorted };
+  const pos = sorted.filter(item => item > 0);
+  const neg = sorted.filter(item => item < 0).map(Math.abs).reverse();
+  return { diverging: neg.length > 0 && pos.length > 0, sorted, pos, neg };
 }
 
 interface Props {
@@ -240,7 +252,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
         </div>
         {focus && <div className="map-readout" aria-live="polite"><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
-        <div className="map-legend"><span>{scale.diverging ? formatValue(-scale.extent, unit) : formatValue(scale.sorted[0], unit)}</span><i className={scale.diverging ? "ramp-diverging" : "ramp-sequential"} /><span>{formatValue(scale.diverging ? scale.extent : scale.sorted.at(-1), unit)}</span><em>No observation shown grey · gaps never interpolated</em></div>
+        <div className="map-legend"><span>{formatValue(scale.sorted[0], unit)}</span><i className={scale.diverging ? "ramp-diverging" : "ramp-sequential"} /><span>{formatValue(scale.sorted.at(-1), unit)}</span><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
     </section>
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>

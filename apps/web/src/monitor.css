@@ -2,13 +2,15 @@
 :root {
   --mon-bg: #f3f5f8; --mon-panel: #ffffff; --mon-panel-2: #f7f9fb; --mon-line: #e1e6ec; --mon-ink: #0f1720;
   --mon-mute: #5b6673; --mon-cy: #0891b2; --mon-grn: #16a34a; --mon-org: #ea6a0a; --mon-red: #dc2626;
-  --map-pos: #0e6f82; --map-neg: #dc2626; --map-zero: #e4eef2; --map-empty: #e3e7ec; --map-stroke: #ffffff;
+  --map-neg: #b91c1c; --map-neg-mid: #f59e0b; --map-zero: #eef2f4; --map-pos-mid: #2f9e6e; --map-pos: #0e4f6a; --map-empty: #e3e7ec; --map-stroke: #ffffff;
+  --map-s0: #e3f1f4; --map-s1: #9fd3dc; --map-s2: #3a9fb0; --map-s3: #0e6f82; --map-s4: #0b3557;
   --mon-mono: "IBM Plex Mono", ui-monospace, monospace; --mon-sans: "IBM Plex Sans", system-ui, sans-serif;
 }
 :root[data-theme="dark"] {
   --mon-bg: #050608; --mon-panel: #0b0d10; --mon-panel-2: #101318; --mon-line: #1d2127; --mon-ink: #e6e8eb;
   --mon-mute: #7c8592; --mon-cy: #39d5e5; --mon-grn: #33d17a; --mon-org: #ff8a1f; --mon-red: #ff4d4f;
-  --map-pos: #8ff3fc; --map-neg: #ff4d4f; --map-zero: #16313a; --map-empty: #14171c; --map-stroke: #050608;
+  --map-neg: #ff4d4f; --map-neg-mid: #ff9f43; --map-zero: #24343b; --map-pos-mid: #33c47f; --map-pos: #8ff3fc; --map-empty: #14171c; --map-stroke: #050608;
+  --map-s0: #123a4a; --map-s1: #146b7a; --map-s2: #22a9b5; --map-s3: #7fe0c4; --map-s4: #f4e87c;
   --surface: #0b0d10; --line: #1d2127; --muted: #7c8592; --forest: var(--mon-ink); --emerald: var(--mon-cy); --mint: color-mix(in srgb, var(--mon-cy) 9%, var(--mon-panel));
 }
 :root { --surface: var(--mon-panel); --line: var(--mon-line); --forest: var(--mon-ink); --emerald: var(--mon-cy); --muted: var(--mon-mute); --mint: color-mix(in srgb, var(--mon-cy) 9%, var(--mon-panel)); }
@@ -75,8 +77,8 @@
 .map-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 10px 10px; padding: 6px 10px; border: 1px solid var(--mon-line); border-radius: 6px; font: 10.5px var(--mon-mono); color: var(--mon-mute); background: var(--mon-panel); }
 .map-legend i { width: 150px; height: 8px; border-radius: 2px; }
 .map-legend em { margin-left: auto; font-style: normal; }
-.ramp-diverging { background: linear-gradient(90deg, var(--map-neg), var(--map-zero) 50%, var(--map-pos)); }
-.ramp-sequential { background: linear-gradient(90deg, var(--map-zero), var(--map-pos)); }
+.ramp-diverging { background: linear-gradient(90deg in oklab, var(--map-neg), var(--map-neg-mid), var(--map-zero), var(--map-pos-mid), var(--map-pos)); }
+.ramp-sequential { background: linear-gradient(90deg in oklab, var(--map-s0), var(--map-s1), var(--map-s2), var(--map-s3), var(--map-s4)); }
 .monitor-badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--mon-cy); border-radius: 3px; font: 600 9.5px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-cy); }
 .monitor-badge.muted { border-color: var(--mon-line); color: var(--mon-mute); }
 .monitor-badge.source-wb { border-color: var(--mon-grn); color: var(--mon-grn); }
@@ -122,7 +124,6 @@
 /* Match the D mockup: KPI changes as plain coloured mono text, a brighter map that fills its panel, square mono Ask chips. */
 :root:is(*, [data-theme]) .snapshot-metric .change-chip { background: none !important; padding: 0; font: 500 11px var(--mon-mono); --tone-base: var(--mon-mute); --tone-good: var(--mon-grn); --tone-bad: var(--mon-red); }
 .monitor-map-body { display: flex; flex-direction: column; min-height: 0; } .monitor-map-body > svg { flex: 1; min-height: 0; height: auto; }
-:root[data-theme="dark"] { --map-zero: #1d5866; --map-pos: #8ff3fc; }
 :root:is(*, [data-theme]) .assistant .ask-chip { border-radius: 3px; background: #39d5e512; box-shadow: inset 0 0 0 1px #39d5e566; color: #39d5e5; font: 500 11px var(--mon-mono); }
 
 /* Readability: the selected KPI card keeps theme tones (the old light-card tones were dark-on-dark here),

@@ -32,6 +32,7 @@ it("colours the map around zero when values have both signs, and greys missing c
   expect(fillFor(2, scale)).toContain("--map-pos");
   expect(fillFor(undefined, scale)).toBe("var(--map-empty)");
   expect(mapScale([1, 2, 3]).diverging).toBe(false);
+  expect(fillFor(3, mapScale([1, 2, 3]))).toContain("--map-s4");
 });
 
 it("turns the globe with a drag and stops short of the poles", () => {
