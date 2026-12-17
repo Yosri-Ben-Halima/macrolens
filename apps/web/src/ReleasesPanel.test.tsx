@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ReleasesPanel, { ago } from "./ReleasesPanel";
-import { fillFor, mapScale, rotateBy } from "./WorldMap";
+import { clampZoom, fillFor, mapScale, rotateBy } from "./WorldMap";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -39,4 +39,10 @@ it("turns the globe with a drag and stops short of the poles", () => {
   expect(rotateBy([0, 0], 0, -40)).toEqual([0, 10]);
   expect(rotateBy([0, 70], 0, -400)).toEqual([0, 80]);
   expect(rotateBy([0, -70], 0, 400)).toEqual([0, -80]);
+});
+
+it("keeps globe zoom between 1x and 6x", () => {
+  expect(clampZoom(0.2)).toBe(1);
+  expect(clampZoom(2.5)).toBe(2.5);
+  expect(clampZoom(40)).toBe(6);
 });

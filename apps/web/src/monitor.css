@@ -224,3 +224,11 @@
 .series-stats tr.is-hidden :is(th, td) { opacity: .45; }
 .series-stats tr.is-hidden th button { text-decoration: line-through; }
 button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: inherit; cursor: pointer; }
+/* Globe zoom buttons, top right of the map. */
+.monitor-map-body { position: relative; }
+.map-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; border: 1px solid var(--mon-line); border-radius: 3px; overflow: hidden; background: var(--mon-panel); z-index: 2; }
+.map-zoom button { width: 28px; height: 26px; border: 0; background: none; color: var(--mon-ink); font: 600 13px var(--mon-mono); cursor: pointer; }
+.map-zoom button + button { border-top: 1px solid var(--mon-line); }
+.map-zoom button:hover:not(:disabled) { color: var(--mon-bg); background: var(--mon-cy); }
+.map-zoom button:disabled { color: var(--mon-mute); opacity: .5; cursor: default; }
+.map-zoom button:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }

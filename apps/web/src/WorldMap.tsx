@@ -17,6 +17,8 @@ const graticule = geoGraticule10();
 const projection = geoOrthographic().scale(RADIUS).translate([WIDTH / 2, HEIGHT / 2]).clipAngle(90);
 type Rotation = [number, number];
 const IDLE_DELAY = 2500, SPIN_DEG_PER_MS = 0.005; // a full turn every 72 s
+const MIN_ZOOM = 1, MAX_ZOOM = 6;
+export const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 
 /** Turn the globe by a drag of (dx, dy) pixels: about a quarter degree per pixel, never past either pole. */
 export function rotateBy([lambda, phi]: Rotation, dx: number, dy: number): Rotation {
@@ -72,11 +74,15 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   const motion = useRef<{ kind: "drift"; v: Rotation } | { kind: "tween"; from: Rotation; to: Rotation; start: number; ms: number } | null>(null);
   const drag = useRef<{ x: number; y: number; start: Rotation; moved: boolean; last: { x: number; y: number; t: number }; v: Rotation } | null>(null);
   const dragged = useRef(false);
+  // Zoom eases toward its target each frame; drag and spin slow down as you zoom in.
+  const zoom = useRef(1);
+  const zoomTarget = useRef(1);
+  const [zoomLevel, setZoomLevel] = useState(1);
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const draw = useCallback(() => {
     const root = svg.current;
     if (!root) return;
-    const path = geoPath(projection.rotate(rotation.current));
+    const path = geoPath(projection.scale(RADIUS * zoom.current).rotate(rotation.current));
     root.querySelector(".map-sphere")?.setAttribute("d", path({ type: "Sphere" }) ?? "");
     root.querySelector(".map-graticule")?.setAttribute("d", path(graticule) ?? "");
     root.querySelectorAll<SVGPathElement>(".map-country").forEach((node, index) => node.setAttribute("d", path(features[index].shape as never) ?? ""));
@@ -90,6 +96,9 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
   const step = useCallback((now: number) => {
     const dt = prev.current ? Math.min(now - prev.current, 50) : 16;
     prev.current = now;
+    const zooming = Math.abs(zoomTarget.current - zoom.current) > 0.001;
+    if (zooming) zoom.current = reduced ? zoomTarget.current : zoom.current + (zoomTarget.current - zoom.current) * Math.min(1, dt / 90);
+    else zoom.current = zoomTarget.current;
     const m = motion.current;
     if (m?.kind === "tween") {
       const t = Math.min((now - m.start) / m.ms, 1), e = 1 - Math.pow(1 - t, 3);
@@ -101,8 +110,9 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
       if (Math.hypot(...m.v) < 0.05) { motion.current = null; touched.current = now; }
     } else {
       const idle = now - touched.current - IDLE_DELAY;
-      if (reduced || over.current || drag.current || !visible.current || idle <= 0) return !reduced;
-      rotation.current = [rotation.current[0] + Math.min(idle / 1500, 1) * dt * SPIN_DEG_PER_MS, rotation.current[1]];
+      const spinning = !reduced && !over.current && !drag.current && visible.current && idle > 0;
+      if (!spinning && !zooming) return !reduced;
+      if (spinning) rotation.current = [rotation.current[0] + Math.min(idle / 1500, 1) * dt * SPIN_DEG_PER_MS / zoom.current, rotation.current[1]];
     }
     draw();
     return !reduced || !!motion.current;
@@ -148,7 +158,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     const vx = (event.clientX - state.last.x) / dt * 16, vy = (event.clientY - state.last.y) / dt * 16;
     state.v = [state.v[0] * 0.5 + vx * 0.5, state.v[1] * 0.5 + vy * 0.5];
     state.last = { x: event.clientX, y: event.clientY, t: now };
-    rotation.current = rotateBy(state.start, dx, dy);
+    rotation.current = rotateBy(state.start, dx / zoom.current, dy / zoom.current);
     schedule();
   }
   function up() {
@@ -157,11 +167,27 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     drag.current = null;
     touched.current = performance.now();
     if (state?.moved && !reduced && performance.now() - state.last.t < 80) {
-      motion.current = { kind: "drift", v: [state.v[0] * 0.25, -state.v[1] * 0.25] };
+      motion.current = { kind: "drift", v: [state.v[0] * 0.25 / zoom.current, -state.v[1] * 0.25 / zoom.current] };
       schedule();
     }
   }
+  const zoomTo = useCallback((value: number) => {
+    zoomTarget.current = clampZoom(value);
+    setZoomLevel(zoomTarget.current);
+    touched.current = performance.now();
+    if (reduced) { zoom.current = zoomTarget.current; draw(); }
+    schedule();
+  }, [draw, reduced, schedule]);
+  // React's wheel listener is passive, so the page would scroll; a native one can keep the wheel on the globe.
+  useEffect(() => {
+    const node = svg.current;
+    if (!node) return;
+    const wheel = (event: WheelEvent) => { event.preventDefault(); zoomTo(zoomTarget.current * Math.exp(-event.deltaY * 0.0015)); };
+    node.addEventListener("wheel", wheel, { passive: false });
+    return () => node.removeEventListener("wheel", wheel);
+  }, [zoomTo]);
   function keys(event: KeyboardEvent<SVGSVGElement>) {
+    if (event.key === "+" || event.key === "=" || event.key === "-") { event.preventDefault(); zoomTo(zoomTarget.current * (event.key === "-" ? 1 / 1.5 : 1.5)); return; }
     const step: Record<string, [number, number]> = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] };
     if (!(event.key in step)) return;
     event.preventDefault();
@@ -193,7 +219,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="monitor-map-body">
         <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
-          aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it; choose a country with the country picker, the ranking or a click.`}
+          aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it, scroll or press plus and minus to zoom; choose a country with the country picker, the ranking or a click.`}
           onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; touched.current = performance.now(); setHover(null); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
           <path className="map-sphere" />
           <path className="map-graticule" />
@@ -207,6 +233,11 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
             </path>;
           })}
         </svg>
+        <div className="map-zoom" role="group" aria-label="Globe zoom">
+          <button type="button" aria-label="Zoom in" disabled={zoomLevel >= MAX_ZOOM} onClick={() => zoomTo(zoomTarget.current * 1.5)}>+</button>
+          <button type="button" aria-label="Zoom out" disabled={zoomLevel <= MIN_ZOOM} onClick={() => zoomTo(zoomTarget.current / 1.5)}>−</button>
+          {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
+        </div>
         {focus && <div className="map-readout" aria-live="polite"><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
         <div className="map-legend"><span>{scale.diverging ? formatValue(-scale.extent, unit) : formatValue(scale.sorted[0], unit)}</span><i className={scale.diverging ? "ramp-diverging" : "ramp-sequential"} /><span>{formatValue(scale.diverging ? scale.extent : scale.sorted.at(-1), unit)}</span><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
