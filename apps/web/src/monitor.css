@@ -236,11 +236,11 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 /* Explore and Foundry, dark: selected and primary controls use one green (World Monitor's #16a34a); cyan stays only on data (series lines and swatches).
    `:not(#_)` lifts these above the older layered theme rules without !important. */
 :root[data-theme="dark"]:not(#_) :is(.foundry-presets, .foundry-segment, .chart-type-switch, .chart-ranges) button[aria-pressed="true"],
-:root[data-theme="dark"]:not(#_) .plot-focus.selected { background: var(--wm-green); color: #0a0a0a; box-shadow: none; border-color: var(--wm-green); font-weight: 600; }
+:root[data-theme="dark"]:not(#_) .plot-focus.selected { background: #44ff8812; color: #7ee2a0; box-shadow: inset 0 0 0 1px #44ff8866; border-color: transparent; }
 :root[data-theme="dark"]:not(#_) .fa-run { background: var(--wm-green); color: #0a0a0a; box-shadow: none; }
 :root[data-theme="dark"]:not(#_) .explore-range-track span { background: var(--wm-green); }
-:root[data-theme="dark"]:not(#_) .variable-plot.active-plot { box-shadow: 0 0 0 1px var(--wm-green); border-color: var(--wm-green); }
-:root[data-theme="dark"]:not(#_) .foundry-variable.chosen { box-shadow: inset 3px 0 0 var(--wm-green); background: #44ff880f; }
+:root[data-theme="dark"]:not(#_) .variable-plot.active-plot { box-shadow: 0 0 0 1px #44ff8840; border-color: #44ff8840; }
+:root[data-theme="dark"]:not(#_) .foundry-variable.chosen { box-shadow: inset 2px 0 0 #44ff888c; background: #44ff880a; }
 :root[data-theme="dark"]:not(#_) :is(.explore-selection-count, .fa-count, .foundry-variable-category, .plot-refresh, .fa-label em, .explore-year-heading output, .variable-plot a) { color: #9aa5aa; border-color: #2c343a; }
 :root[data-theme="dark"]:not(#_) .explore-range-sliders input::-webkit-slider-thumb { background: var(--wm-green); }
 :root[data-theme="dark"]:not(#_) .explore-range-sliders input::-moz-range-thumb { background: var(--wm-green); }
