@@ -37,27 +37,20 @@ function facing(code: string): Rotation | null {
   return [-lon, Math.max(-80, Math.min(80, -lat))];
 }
 
-const DIVERGING = ["--map-neg", "--map-neg-mid", "--map-zero", "--map-pos-mid", "--map-pos"];
+// Discrete classes: three below zero and three above, or five for one-sided data.
+const DIVERGING = ["--map-d0", "--map-d1", "--map-d2", "--map-d3", "--map-d4", "--map-d5"];
 const SEQUENTIAL = ["--map-s0", "--map-s1", "--map-s2", "--map-s3", "--map-s4"];
 
-/** Position t (0..1) along a ramp of colour tokens, mixed between the two nearest stops. */
-function ramp(stops: string[], t: number) {
-  const x = Math.min(Math.max(t, 0), 1) * (stops.length - 1);
-  const i = Math.min(Math.floor(x), stops.length - 2);
-  return `color-mix(in oklab, var(${stops[i + 1]}) ${Math.round((x - i) * 100)}%, var(${stops[i]}))`;
-}
-
-/** Colour for a value by rank: on each side of zero when the data has both signs, otherwise across all values. */
+/** Class colour for a value by rank: thirds on each side of zero when the data has both signs, otherwise quintiles. */
 export function fillFor(value: number | undefined, scale: ReturnType<typeof mapScale>) {
   if (value == null) return "var(--map-empty)";
   if (scale.diverging) {
-    if (value === 0) return ramp(DIVERGING, 0.5);
     const side = value < 0 ? scale.neg : scale.pos;
-    const share = (side.findIndex(item => item >= Math.abs(value)) + 1) / side.length;
-    return ramp(DIVERGING, 0.5 + Math.sign(value) * share / 2);
+    const third = side.length ? Math.ceil(((side.findIndex(item => item >= Math.abs(value)) + 1) / side.length) * 3) - 1 : 0;
+    return `var(${DIVERGING[value < 0 ? 2 - third : 3 + Math.max(third, 0)]})`;
   }
   const rank = scale.sorted.findIndex(item => item >= value);
-  return ramp(SEQUENTIAL, rank / Math.max(scale.sorted.length - 1, 1));
+  return `var(${SEQUENTIAL[Math.min(Math.floor((rank * 5) / scale.sorted.length), 4)]})`;
 }
 
 // Ranking (not distance from zero) spreads the colours, so one outlier cannot wash every other country out.

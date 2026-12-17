@@ -28,11 +28,13 @@ it("says how long ago a release came out", () => {
 it("colours the map around zero when values have both signs, and greys missing countries", () => {
   const scale = mapScale([-4, -1, 0.5, 2, 6]);
   expect(scale.diverging).toBe(true);
-  expect(fillFor(-4, scale)).toContain("--map-neg");
-  expect(fillFor(2, scale)).toContain("--map-pos");
+  expect(fillFor(-4, scale)).toBe("var(--map-d0)");
+  expect(fillFor(2, scale)).toBe("var(--map-d4)");
+  expect(fillFor(0.5, scale)).toBe("var(--map-d3)");
   expect(fillFor(undefined, scale)).toBe("var(--map-empty)");
   expect(mapScale([1, 2, 3]).diverging).toBe(false);
-  expect(fillFor(3, mapScale([1, 2, 3]))).toContain("--map-s4");
+  expect(fillFor(5, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s4)");
+  expect(fillFor(1, mapScale([1, 2, 3, 4, 5]))).toBe("var(--map-s0)");
 });
 
 it("turns the globe with a drag and stops short of the poles", () => {
