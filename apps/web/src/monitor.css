@@ -181,3 +181,9 @@
 :root:is(*, [data-theme]) .verdict-blocked { --v: var(--mon-red); }
 :root:is(*, [data-theme]) .foundry-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root:is(*, [data-theme]) .foundry-checks li { border-radius: 4px; padding: 8px 10px; }
+
+/* Globe: drag to spin; the ocean is a faint disc so the globe's edge reads in both themes. */
+.map-globe { cursor: grab; touch-action: none; user-select: none; }
+.map-globe:active { cursor: grabbing; }
+.map-sphere { fill: color-mix(in srgb, var(--mon-cy) 5%, var(--mon-panel)); stroke: color-mix(in srgb, var(--mon-cy) 35%, transparent); stroke-width: 1; }
+.map-globe:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }

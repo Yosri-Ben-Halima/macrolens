@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ReleasesPanel, { ago } from "./ReleasesPanel";
-import { fillFor, mapScale } from "./WorldMap";
+import { fillFor, mapScale, rotateBy } from "./WorldMap";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,4 +32,11 @@ it("colours the map around zero when values have both signs, and greys missing c
   expect(fillFor(2, scale)).toContain("--map-pos");
   expect(fillFor(undefined, scale)).toBe("var(--map-empty)");
   expect(mapScale([1, 2, 3]).diverging).toBe(false);
+});
+
+it("turns the globe with a drag and stops short of the poles", () => {
+  expect(rotateBy([0, 0], 40, 0)).toEqual([10, 0]);
+  expect(rotateBy([0, 0], 0, -40)).toEqual([0, 10]);
+  expect(rotateBy([0, 70], 0, -400)).toEqual([0, 80]);
+  expect(rotateBy([0, -70], 0, 400)).toEqual([0, -80]);
 });
