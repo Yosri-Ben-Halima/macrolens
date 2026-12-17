@@ -15,7 +15,7 @@
 :root, :root:is(*, [data-theme]) body { background: var(--mon-bg); color: var(--mon-ink); font-family: var(--mon-sans); }
 
 /* Shell */
-:root:is(*, [data-theme]) .topbar { max-width: none; height: 46px; margin: 0; padding: 0 14px; background: var(--mon-panel); border-bottom: 1px solid var(--mon-line); gap: 18px; }
+:root:is(*, [data-theme]) .topbar { position: sticky; top: 0; z-index: 40; max-width: none; height: 46px; margin: 0; padding: 0 14px; background: var(--mon-panel); border-bottom: 1px solid var(--mon-line); gap: 18px; }
 :root:is(*, [data-theme]) .brand { font: 700 14px var(--mon-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mon-ink); }
 :root:is(*, [data-theme]) .brand-symbol { color: var(--mon-cy); }
 :root:is(*, [data-theme]) .brand-tag { display: none; }
@@ -222,3 +222,8 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 .map-zoom button:hover:not(:disabled) { color: var(--mon-bg); background: var(--mon-cy); }
 .map-zoom button:disabled { color: var(--mon-mute); opacity: .5; cursor: default; }
 .map-zoom button:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }
+
+/* Panels that stick while scrolling sit below the anchored top bar. */
+:root:is(*, [data-theme]) .desktop-assistant { top: 56px; }
+:root:is(*, [data-theme]) .explore-toolbar { top: 54px; }
+:root:is(*, [data-theme]) .foundry-recipe { top: 60px; }
