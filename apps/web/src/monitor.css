@@ -9,9 +9,9 @@
   --mon-bg: #050608; --mon-panel: #0b0d10; --mon-panel-2: #101318; --mon-line: #1d2127; --mon-ink: #e6e8eb;
   --mon-mute: #7c8592; --mon-cy: #39d5e5; --mon-grn: #33d17a; --mon-org: #ff8a1f; --mon-red: #ff4d4f;
   --map-pos: #8ff3fc; --map-neg: #ff4d4f; --map-zero: #16313a; --map-empty: #14171c; --map-stroke: #050608;
-  --surface: #0b0d10; --line: #1d2127; --muted: #7c8592; --forest: #e6e8eb; --emerald: #39d5e5; --mint: #0c1a1e;
+  --surface: #0b0d10; --line: #1d2127; --muted: #7c8592; --forest: var(--mon-ink); --emerald: var(--mon-cy); --mint: color-mix(in srgb, var(--mon-cy) 9%, var(--mon-panel));
 }
-:root { --surface: var(--mon-panel); --line: var(--mon-line); }
+:root { --surface: var(--mon-panel); --line: var(--mon-line); --forest: var(--mon-ink); --emerald: var(--mon-cy); --muted: var(--mon-mute); --mint: color-mix(in srgb, var(--mon-cy) 9%, var(--mon-panel)); }
 :root, :root:is(*, [data-theme]) body { background: var(--mon-bg); color: var(--mon-ink); font-family: var(--mon-sans); }
 
 /* Shell */

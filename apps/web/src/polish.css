@@ -30,11 +30,11 @@
 /* Page footer */
 .footer, .footer button { font-size: 11px; }
 .footer button { min-height: 24px; }
-.footer { color: #53606c; }
-.footer button { color: #44515d; }
-:root[data-theme="dark"] .footer { color: #aab8c8; }
+.footer { color: var(--mon-mute); }
+.footer button { color: var(--mon-mute); }
+:root[data-theme="dark"] .footer { color: var(--mon-mute); }
 :root[data-theme="dark"] .footer button,
-:root[data-theme="dark"] .footer > span:first-child { color: #cfdceb; }
+:root[data-theme="dark"] .footer > span:first-child { color: var(--mon-mute); }
 
 /* Tap targets */
 .dashboard-card-heading .card-handle { width: 24px; height: 28px; }
@@ -50,8 +50,8 @@
 .variable-plot-heading h2 { text-wrap: balance; }
 .plot-provenance { justify-content: space-between; flex-wrap: nowrap; }
 .plot-provenance > span { width: auto; }
-.plot-refresh { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: 11px; color: #24526b; }
-:root[data-theme="dark"] .plot-refresh { color: #9fdcec; }
+.plot-refresh { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: 11px; color: var(--mon-cy); }
+:root[data-theme="dark"] .plot-refresh { color: var(--mon-cy); }
 
 /* Phones */
 @media (max-width: 650px) {
@@ -90,13 +90,13 @@
 
 /* Range buttons under each Explore chart, like a trading chart's period picker. */
 .chart-ranges { display: inline-flex; gap: 2px; }
-.chart-ranges button { min-width: 34px; height: 26px; padding: 0 7px; border: 0; border-radius: 6px; background: transparent; color: #53647c; font: inherit; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.chart-ranges button:hover:not(:disabled) { background: #eef3f8; color: #152b46; }
-.chart-ranges button[aria-pressed="true"] { background: #087a97; color: #fff; }
+.chart-ranges button { min-width: 34px; height: 26px; padding: 0 7px; border: 0; border-radius: 6px; background: transparent; color: var(--mon-mute); font: inherit; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.chart-ranges button:hover:not(:disabled) { background: var(--mon-panel-2); color: var(--mon-ink); }
+.chart-ranges button[aria-pressed="true"] { background: var(--mon-cy); color: var(--mon-bg); }
 .chart-ranges button:disabled { opacity: .5; cursor: default; }
-:root[data-theme="dark"] .chart-ranges button { color: #aab8c8; }
-:root[data-theme="dark"] .chart-ranges button:hover:not(:disabled) { background: #1e3448; color: #e4edf7; }
-:root[data-theme="dark"] .chart-ranges button[aria-pressed="true"] { background: #55cbe2; color: #102438; }
+:root[data-theme="dark"] .chart-ranges button { color: var(--mon-mute); }
+:root[data-theme="dark"] .chart-ranges button:hover:not(:disabled) { background: var(--mon-line); color: var(--mon-ink); }
+:root[data-theme="dark"] .chart-ranges button[aria-pressed="true"] { background: var(--mon-cy); color: var(--mon-ink); }
 
 /* Ask can be hidden on desktop: the analysis takes the full width and a floating button brings Ask back. */
 .workspace.ask-hidden { grid-template-columns: minmax(0, 1fr); }
@@ -104,16 +104,16 @@
 .workspace.ask-sized:not(.ask-hidden) { grid-template-columns: minmax(0, 1fr) var(--ask-width); }
 .ask-resizer { position: absolute; top: 0; bottom: 0; left: -14px; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; border-radius: 6px; }
 .ask-resizer::after { content: ""; position: absolute; top: 50%; left: 4px; width: 4px; height: 44px; margin-top: -22px; border-radius: 4px; background: #8fa5bb66; transition: background .15s, height .15s, margin .15s; }
-.ask-resizer:hover::after, .ask-resizer:focus-visible::after, .ask-resizer:active::after { height: 80px; margin-top: -40px; background: #087e9b; }
+.ask-resizer:hover::after, .ask-resizer:focus-visible::after, .ask-resizer:active::after { height: 80px; margin-top: -40px; background: var(--mon-cy); }
 .ask-resizer:focus-visible { outline: none; }
 /* Chart grids follow the main column's own width (which Ask's size changes): one chart per row once two would be cramped. */
 main.analysis { container-type: inline-size; }
-@container (max-width: 760px) { main.analysis :is(.variable-grid, .dashboard-charts, .dashboard-categories) { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 760px) { main.analysis:is(.variable-grid, .dashboard-charts, .dashboard-categories) { grid-template-columns: minmax(0, 1fr); } }
 .ask-hidden .desktop-assistant { display: none; }
 .assistant-hide { margin-left: auto; color: #e6f7fb; }
 .assistant-hide:hover { background: #ffffff1f !important; }
 .assistant-drawer .assistant-hide { display: none; }
-.ask-restore { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px; border: 0; border-radius: 10px; background: #087a97; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px #12334c33; cursor: pointer; }
+.ask-restore { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px; border: 0; border-radius: 10px; background: var(--mon-cy); color: var(--mon-bg); font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px #12334c33; cursor: pointer; }
 .ask-restore:hover { background: #066b85; }
 @media (max-width: 1050px) { .ask-restore, .assistant-hide { display: none; } }
 @media (max-width: 650px) { .chart-ranges button { height: 32px; min-width: 36px; } }

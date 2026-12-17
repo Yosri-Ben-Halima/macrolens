@@ -1,16 +1,16 @@
 .foundry { display: grid; gap: 16px; --foundry-glow: #39d5e5; --foundry-warn: #c27a12; --foundry-fail: #c2412d; --foundry-ok: #0b8f6b; }
 
 /* Hero */
-.foundry-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 22px 24px; border-radius: 14px; color: #f2f8ff; background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, #0b5a78 100%); }
+.foundry-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 22px 24px; border-radius: 14px; color: #f2f8ff; background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, var(--mon-cy) 100%); }
 .foundry-hero-glow { position: absolute; inset: -60% -10% auto auto; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, #39d5e555 0%, transparent 65%); animation: foundry-drift 9s ease-in-out infinite alternate; pointer-events: none; }
 .foundry-hero-mark { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #ffffff14; color: var(--foundry-glow); box-shadow: inset 0 0 0 1px #ffffff22, 0 0 24px #39d5e540; }
 .foundry-hero h2 { position: relative; margin: 0; font-size: 19px; letter-spacing: -0.02em; }
 .foundry-hero p { position: relative; margin: 5px 0 0; max-width: 68ch; font-size: 12px; line-height: 1.55; color: #c9dcee; }
 .foundry-steps { position: relative; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.foundry-steps li { counter-increment: step; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px; font-size: 11px; color: #b8cde2; background: #ffffff10; }
+.foundry-steps li { counter-increment: step; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px; font-size: 11px; color: var(--mon-mute); background: #ffffff10; }
 .foundry-steps li::before { content: counter(step); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 700; background: #ffffff1c; }
 .foundry-steps li.done { color: #fff; }
-.foundry-steps li.done::before { content: "✓"; background: var(--foundry-glow); color: #0c2e46; }
+.foundry-steps li.done::before { content: "✓"; background: var(--foundry-glow); color: var(--mon-ink); }
 
 .foundry-grid { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .foundry-recipe, .foundry-bay { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
@@ -47,7 +47,7 @@
 .foundry-shape { display: grid; gap: 10px; }
 .foundry-shape > div, .foundry-forge > div { display: grid; gap: 5px; }
 
-.foundry-run { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 11px; font-weight: 650; color: #fff; background: linear-gradient(120deg, #172d4b, #087e9b 60%, #23b8cf); box-shadow: 0 10px 24px -14px #087e9b; }
+.foundry-run { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 11px; font-weight: 650; color: #fff; background: linear-gradient(120deg, #172d4b, var(--mon-cy) 60%, var(--mon-cy)); box-shadow: 0 10px 24px -14px #087e9b; }
 .foundry-run::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff40 50%, transparent 70%); transform: translateX(-100%); animation: foundry-shine 3.2s ease-in-out infinite; }
 
 /* Inspection bay */
@@ -128,7 +128,7 @@
 
 :root[data-theme="dark"] .foundry-stale { background: #3a2a10; color: #f2c27a; }
 :root[data-theme="dark"] .foundry-error { background: #3b1a14; color: #f3a597; }
-:root[data-theme="dark"] .foundry-step-number { color: #0d1926; }
+:root[data-theme="dark"] .foundry-step-number { color: var(--mon-bg); }
 
 @keyframes foundry-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes foundry-spin { to { transform: rotate(360deg); } }
@@ -151,17 +151,17 @@
 }
 
 /* Year range slider (Foundry only since Explore moved to per-chart ranges). */
-.explore-year-range { min-width: 0; color: #152b46; }
+.explore-year-range { min-width: 0; color: var(--mon-ink); }
 .explore-year-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .explore-year-heading output { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .explore-range-sliders { position: relative; height: 28px; margin: 1px 0 0; }
-.explore-range-track { position: absolute; left: 12px; right: 12px; height: 4px; top: 12px; border-radius: 2px; background: #d9e3ed; }
-.explore-range-track span { position: absolute; left: var(--range-start); right: calc(100% - var(--range-end)); height: 100%; background: #087a97; }
+.explore-range-track { position: absolute; left: 12px; right: 12px; height: 4px; top: 12px; border-radius: 2px; background: var(--mon-panel-2); }
+.explore-range-track span { position: absolute; left: var(--range-start); right: calc(100% - var(--range-end)); height: 100%; background: var(--mon-cy); }
 .explore-range-sliders input { position: absolute; inset: 0; margin: 0; width: 100%; height: 28px; padding: 0; appearance: none; background: transparent; pointer-events: none; }
-.explore-range-sliders input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: #087a97; box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
-.explore-range-sliders input::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: #087a97; box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
+.explore-range-sliders input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: var(--mon-cy); box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
+.explore-range-sliders input::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 5px solid #fff; background: var(--mon-cy); box-shadow: 0 1px 4px #152b4640; cursor: grab; pointer-events: auto; }
 .explore-range-sliders input:focus-visible { outline: none; z-index: 3; }
-.explore-range-sliders input:focus-visible::-webkit-slider-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
-.explore-range-sliders input:focus-visible::-moz-range-thumb { outline: 2px solid #087a97; outline-offset: 2px; }
+.explore-range-sliders input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--mon-cy); outline-offset: 2px; }
+.explore-range-sliders input:focus-visible::-moz-range-thumb { outline: 2px solid var(--mon-cy); outline-offset: 2px; }
 .explore-range-sliders .explore-range-min.on-top { z-index: 2; }
-.explore-range-bounds { display: flex; justify-content: space-between; font-size: 11px; color: #53647c; font-variant-numeric: tabular-nums; }
+.explore-range-bounds { display: flex; justify-content: space-between; font-size: 11px; color: var(--mon-mute); font-variant-numeric: tabular-nums; }

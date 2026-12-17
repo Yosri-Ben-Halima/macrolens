@@ -5,7 +5,7 @@
 /* Heroes: Overview's headline strip and Explore's page heading. */
 .snapshot-strip, .page-heading.page-hero {
   position: relative; overflow: hidden; isolation: isolate;
-  background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, #0b5a78 100%);
+  background: linear-gradient(120deg, #13273f 0%, #172d4b 45%, var(--mon-cy) 100%);
   box-shadow: 0 18px 40px -26px #0b5a78;
 }
 :root:is(*, [data-theme]) .snapshot-strip, :root:is(*, [data-theme]) .page-heading.page-hero { border-radius: 14px; }
@@ -52,7 +52,7 @@
 
 /* "Use in Ask" becomes a pill; once chosen it carries Foundry's run gradient. */
 :root:is(*, [data-theme]) .variable-plot .plot-focus { height: 36px; border-radius: 999px; border-color: var(--line); background: var(--surface); color: var(--forest); }
-:root:is(*, [data-theme]) .variable-plot .plot-focus.selected { border-color: transparent; color: #fff; background: linear-gradient(120deg, #172d4b, #087e9b 60%, #23b8cf); box-shadow: 0 8px 20px -12px #087e9b; }
+:root:is(*, [data-theme]) .variable-plot .plot-focus.selected { border-color: transparent; color: #fff; background: linear-gradient(120deg, #172d4b, var(--mon-cy) 60%, var(--mon-cy)); box-shadow: 0 8px 20px -12px #087e9b; }
 
 /* Range buttons as Foundry preset pills. */
 :root:is(*, [data-theme]) .chart-ranges { gap: 4px; }
@@ -139,10 +139,10 @@ button:not(:disabled):active { transform: scale(.97); }
 :root:is(*, [data-theme]) :is(.about-panel h2, .about-panel h3, .catalog-list h4) { color: var(--forest); }
 
 .brand-text { display: grid; line-height: 1.1; }
-.brand-tag { margin-top: 3px; color: #b8cde2; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.brand-tag { margin-top: 3px; color: var(--mon-mute); font-size: 11px; font-weight: 500; letter-spacing: 0; }
 .topbar-sources { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff1f; color: #dff6fb; font-size: 11.5px; white-space: nowrap; }
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #2dc49a; box-shadow: 0 0 0 3px #2dc49a33; animation: live-pulse 2.4s ease-in-out infinite; }
-@keyframes live-pulse { 50% { box-shadow: 0 0 0 6px #2dc49a00; } }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mon-grn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mon-grn) 20%, transparent); animation: live-pulse 2.4s ease-in-out infinite; }
+@keyframes live-pulse { 50% { box-shadow: 0 0 0 6px transparent; } }
 @media (max-width: 960px) { .topbar-sources { display: none; } }
 @media (max-width: 650px) {
   .brand-tag { display: none; }
