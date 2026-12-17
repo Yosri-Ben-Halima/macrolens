@@ -7,12 +7,12 @@ export const chartPalettes = {
   light: {
     background: "#ffffff", text: "#5b6673", title: "#0f1720", grid: "#e8ecf1",
     crosshair: "#9aa6b2", crosshairSoft: "#c3ccd5", label: "#0891b2",
-    series: ["#0891b2", "#ea6a0a", "#7c3aed", "#16a34a", "#b7791f"],
+    series: ["#16a34a", "#ea6a0a", "#7c3aed", "#0891b2", "#b7791f"],
   },
   dark: {
     background: "#0b0d10", text: "#8b94a1", title: "#e6e8eb", grid: "#1a1e24",
     crosshair: "#4a5563", crosshairSoft: "#323a45", label: "#39d5e5",
-    series: ["#39d5e5", "#ff8a1f", "#a78bfa", "#33d17a", "#f5c84b"],
+    series: ["#33d17a", "#ff8a1f", "#a78bfa", "#39d5e5", "#f5c84b"],
   },
 } as const;
 

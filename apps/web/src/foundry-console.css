@@ -83,8 +83,11 @@
 :root:is(*, [data-theme]) .fa .fa-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 14px 0 12px; }
 :root:is(*, [data-theme]) .fa .fa-run { height: 42px; padding: 0 20px; font-size: 12.5px; box-shadow: 0 0 18px color-mix(in srgb, var(--mon-cy) 35%, transparent); }
 :root:is(*, [data-theme]) .fa .fa-cta span { color: var(--mon-mute); font-size: 11px; }
-:root:is(*, [data-theme]) .fa .fa-todo { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; color: var(--mon-mute); font-size: 11.5px; }
-:root:is(*, [data-theme]) .fa .fa-todo li::before { content: "○"; margin-right: 8px; color: var(--mon-line); }
+:root:is(*, [data-theme]) .fa .fa-todo { display: grid; margin: 8px 0 0; padding: 0; list-style: none; color: var(--mon-ink); font-size: 11.5px; line-height: 1.45; }
+/* A checklist: an empty box per item with a hanging indent, so wrapped lines align with the text, not the box. */
+:root:is(*, [data-theme]) .fa .fa-todo li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--mon-line); }
+:root:is(*, [data-theme]) .fa .fa-todo li::before { content: ""; width: 10px; height: 10px; margin-top: 3px; border: 1px solid var(--mon-mute); border-radius: 2px; }
+:root:is(*, [data-theme]) .fa .fa-cta + .fa-label { margin-top: 16px; }
 :root:is(*, [data-theme]) .fa .foundry-heatmap.is-empty td { background: none; border: 1px dashed var(--mon-line); color: var(--mon-mute); animation: none; }
 :root:is(*, [data-theme]) .fa .fa-idle.is-checking .foundry-heatmap.is-empty td { animation: fa-pulse 1.2s ease-in-out infinite; }
 
