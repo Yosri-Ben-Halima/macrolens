@@ -76,9 +76,9 @@
 .map-readout small { grid-column: 1 / -1; color: var(--mon-mute); font-size: 10.5px; }
 .map-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 10px 10px; padding: 6px 10px; border: 1px solid var(--mon-line); border-radius: 6px; font: 10.5px var(--mon-mono); color: var(--mon-mute); background: var(--mon-panel); }
 .map-legend em { margin-left: auto; font-style: normal; }
-.map-classes { position: relative; display: flex; width: 320px; margin: 0 14px 14px; }
-.map-classes i { flex: 1; height: 8px; }
-.map-classes b { position: absolute; top: 11px; transform: translateX(-50%); font-weight: 400; white-space: nowrap; font-size: 9.5px; }
+.map-classes { position: relative; display: flex; width: 260px; margin: 0 14px 11px; }
+.map-classes i { flex: 1; height: 4px; }
+.map-classes b { position: absolute; top: 6px; transform: translateX(-50%); font-weight: 400; white-space: nowrap; font-size: 8.5px; }
 .monitor-badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--mon-cy); border-radius: 3px; font: 600 9.5px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mon-cy); }
 .monitor-badge.muted { border-color: var(--mon-line); color: var(--mon-mute); }
 .monitor-badge.source-wb { border-color: var(--mon-grn); color: var(--mon-grn); }
