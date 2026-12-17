@@ -7,6 +7,7 @@
   --mon-mono: "IBM Plex Mono", ui-monospace, monospace; --mon-sans: "IBM Plex Sans", system-ui, sans-serif;
 }
 :root[data-theme="dark"] {
+  --wm-green: #16a34a;
   --mon-bg: #050608; --mon-panel: #0b0d10; --mon-panel-2: #101318; --mon-line: #1d2127; --mon-ink: #e6e8eb;
   --mon-mute: #7c8592; --mon-cy: #39d5e5; --mon-grn: #33d17a; --mon-org: #ff8a1f; --mon-red: #ff4d4f;
   --map-best: #2fbf71; --map-good: #9ad66b; --map-fair: #f2c14e; --map-poor: #ff8a3d; --map-worst: #ff4d4f; --map-cold: #7f9cc4; --map-empty: #14171c; --map-stroke: #050608;
@@ -232,19 +233,19 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root:is(*, [data-theme]) .assistant { --mon-cy: #aab4b8; --emerald: #aab4b8; }
 /* The globe card fits the first screen below the headline tiles instead of stretching to the right column's height. */
 :root:is(*, [data-theme]) .monitor-map { align-self: start; height: clamp(400px, calc(100dvh - 300px), 720px); }
-/* Explore and Foundry, dark: controls go neutral like Ask; cyan stays only on data (series lines and swatches).
+/* Explore and Foundry, dark: selected and primary controls use one green (World Monitor's #16a34a); cyan stays only on data (series lines and swatches).
    `:not(#_)` lifts these above the older layered theme rules without !important. */
 :root[data-theme="dark"]:not(#_) :is(.foundry-presets, .foundry-segment, .chart-type-switch, .chart-ranges) button[aria-pressed="true"],
-:root[data-theme="dark"]:not(#_) .plot-focus.selected { background: #e6e8eb; color: #0b0d10; box-shadow: none; border-color: #e6e8eb; font-weight: 600; }
-:root[data-theme="dark"]:not(#_) .fa-run { background: #e6e8eb; color: #0b0d10; box-shadow: none; }
-:root[data-theme="dark"]:not(#_) .explore-range-track span { background: #c9d0d4; }
-:root[data-theme="dark"]:not(#_) .variable-plot.active-plot { box-shadow: 0 0 0 1px #8d989d; border-color: #8d989d; }
-:root[data-theme="dark"]:not(#_) .foundry-variable.chosen { box-shadow: inset 3px 0 0 #e6e8eb; background: #161b1f; }
+:root[data-theme="dark"]:not(#_) .plot-focus.selected { background: var(--wm-green); color: #0a0a0a; box-shadow: none; border-color: var(--wm-green); font-weight: 600; }
+:root[data-theme="dark"]:not(#_) .fa-run { background: var(--wm-green); color: #0a0a0a; box-shadow: none; }
+:root[data-theme="dark"]:not(#_) .explore-range-track span { background: var(--wm-green); }
+:root[data-theme="dark"]:not(#_) .variable-plot.active-plot { box-shadow: 0 0 0 1px var(--wm-green); border-color: var(--wm-green); }
+:root[data-theme="dark"]:not(#_) .foundry-variable.chosen { box-shadow: inset 3px 0 0 var(--wm-green); background: #44ff880f; }
 :root[data-theme="dark"]:not(#_) :is(.explore-selection-count, .fa-count, .foundry-variable-category, .plot-refresh, .fa-label em, .explore-year-heading output, .variable-plot a) { color: #9aa5aa; border-color: #2c343a; }
-:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-webkit-slider-thumb { background: #c9d0d4; }
-:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-moz-range-thumb { background: #c9d0d4; }
-:root[data-theme="dark"]:not(#_) .fa { --foundry-glow: #c9d0d4; }
+:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-webkit-slider-thumb { background: var(--wm-green); }
+:root[data-theme="dark"]:not(#_) .explore-range-sliders input::-moz-range-thumb { background: var(--wm-green); }
+:root[data-theme="dark"]:not(#_) .fa { --foundry-glow: var(--wm-green); }
 :root[data-theme="dark"]:not(#_) .fa :is(.foundry-steps li, .fa-steps li) { box-shadow: none; border-color: #2c343a; }
 :root[data-theme="dark"]:not(#_) .fa .fa-intro { background: #0b0d10; }
-:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done { border-color: #8d989d; }
-:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done::before { background: #e6e8eb; color: #0b0d10; }
+:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done { border-color: #44ff888c; }
+:root[data-theme="dark"]:not(#_) .fa .fa-intro li.is-done::before { background: var(--wm-green); color: #0a0a0a; }
