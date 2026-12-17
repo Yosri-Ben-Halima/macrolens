@@ -178,11 +178,12 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     if (reduced) { zoom.current = zoomTarget.current; draw(); }
     schedule();
   }, [draw, reduced, schedule]);
-  // React's wheel listener is passive, so the page would scroll; a native one can keep the wheel on the globe.
+  // A plain wheel scrolls the page; Ctrl or Cmd + wheel (and a trackpad pinch, which sends ctrlKey) zooms.
+  // React's wheel listener is passive, so a native one is needed to keep that zoom off the page.
   useEffect(() => {
     const node = svg.current;
     if (!node) return;
-    const wheel = (event: WheelEvent) => { event.preventDefault(); zoomTo(zoomTarget.current * Math.exp(-event.deltaY * 0.0015)); };
+    const wheel = (event: WheelEvent) => { if (!event.ctrlKey && !event.metaKey) return; event.preventDefault(); zoomTo(zoomTarget.current * Math.exp(-event.deltaY * 0.0015)); };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
   }, [zoomTo]);
@@ -219,7 +220,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
       {error && <p className="dashboard-error" role="alert">{error}</p>}
       <div className="monitor-map-body">
         <svg ref={svg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-globe" role="img" tabIndex={0}
-          aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it, scroll or press plus and minus to zoom; choose a country with the country picker, the ranking or a click.`}
+          aria-label={`${label} by country on a globe. Drag or use the arrow keys to turn it, Ctrl + scroll or press plus and minus to zoom; choose a country with the country picker, the ranking or a click.`}
           onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; touched.current = performance.now(); setHover(null); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys}>
           <path className="map-sphere" />
           <path className="map-graticule" />
@@ -233,7 +234,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
             </path>;
           })}
         </svg>
-        <div className="map-zoom" role="group" aria-label="Globe zoom">
+        <div className="map-zoom" role="group" aria-label="Globe zoom" title="Ctrl + scroll also zooms">
           <button type="button" aria-label="Zoom in" disabled={zoomLevel >= MAX_ZOOM} onClick={() => zoomTo(zoomTarget.current * 1.5)}>+</button>
           <button type="button" aria-label="Zoom out" disabled={zoomLevel <= MIN_ZOOM} onClick={() => zoomTo(zoomTarget.current / 1.5)}>−</button>
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
@@ -245,7 +246,7 @@ export default function WorldMap({ catalog, indicatorId, country, onCountry }: P
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>
       <header className="monitor-head"><h2>Ranking · {label}</h2><span>{ranked.length} countries</span></header>
       <ol>{rows.map(row => <li key={row.country} className={row.country === country ? "is-selected" : ""}>
-        <button onClick={() => onCountry(row.country)}><span className="rank-n">{ranked.indexOf(row) + 1}</span><span className="rank-name">{name(row.country)}</span>
+        <button onClick={() => onCountry(row.country)}><span className="rank-n">{ranked.indexOf(row) + 1}</span><span className="rank-name" title={name(row.country)}>{name(row.country)}</span>
           <span className="rank-bar" aria-hidden="true"><i className={row.value < 0 ? "is-negative" : ""} style={{ width: `${Math.max(Math.abs(row.value) / best * 100, 2)}%` }} /></span>
           <b className={row.value < 0 ? "tone-negative" : ""}>{formatValue(row.value, unit)}</b></button>
       </li>)}</ol>

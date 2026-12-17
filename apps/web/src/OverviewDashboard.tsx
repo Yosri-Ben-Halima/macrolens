@@ -50,34 +50,6 @@ function Value({ id, value, children }: { id: string; value: number | null | und
   return <strong className={tone.className} style={tone.style} title={tone.title}>{children}</strong>;
 }
 
-function MiniTrend({ card }: { card: Card }) {
-  const points = card.sparkline ?? [];
-  const values = points.flatMap(point => point.value == null ? [] : [point.value]);
-  if (values.length < 2) return <span className="mini-trend-empty">{card.period ?? "Awaiting data"}</span>;
-  const low = Math.min(...values), span = Math.max(...values) - low || 1;
-  const segments: { line: string; area: string }[] = [];
-  let path = "", startX = "", endX = "";
-  const close = () => { if (path) segments.push({ line: path, area: `${path}L${endX},28 L${startX},28 Z` }); path = ""; };
-  points.forEach((point, index) => {
-    if (point.value == null) { close(); return; }
-    const x = (index / Math.max(points.length - 1, 1) * 120).toFixed(1);
-    if (!path) startX = x;
-    endX = x;
-    path += `${path ? "L" : "M"}${x},${(24 - (point.value - low) / span * 20).toFixed(1)} `;
-  });
-  close();
-  const lastIndex = points.reduce((found, point, index) => point.value != null ? index : found, -1);
-  const last = points[lastIndex];
-  const signal = changeSignal(card.indicator.id, card.value, card.previous_value);
-  const tone = toneStyle(signal);
-  return <svg viewBox="0 0 120 28" className={`mini-trend ${tone.className}`} style={tone.style} role="img" aria-label={`${card.indicator.label}, ${points[0]?.period} to ${points.at(-1)?.period}${signal.reason ? `; ${signal.reason}` : ""}; exact values in Explore`}>
-    {signal.reason && <title>{signal.reason}</title>}
-    {signal.tone !== "neutral" && segments.map((segment, index) => <path key={`area-${index}`} d={segment.area} fill="currentColor" opacity="0.14" stroke="none" />)}
-    {segments.map((segment, index) => <path key={index} d={segment.line} fill="none" stroke="currentColor" strokeWidth={signal.tone === "neutral" ? 1.5 : 2} strokeLinejoin="round" strokeLinecap="round" />)}
-    {last?.value != null && <circle cx={(lastIndex / Math.max(points.length - 1, 1) * 120).toFixed(1)} cy={(24 - (last.value - low) / span * 20).toFixed(1)} r={signal.tone === "neutral" ? 2.2 : 3} fill="currentColor" />}
-  </svg>;
-}
-
 export default function OverviewDashboard({ catalog, overview, selection, onIndicator, onCountry, onExplore, onInspect, onRefresh, refreshing, error }: Props) {
   const country = selection.countries[0];
   const countryName = catalog.countries.find(item => item.code === country)?.label ?? country;
@@ -113,17 +85,6 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
   const drag = useCardDrag((id, target) => setLayout(current => ({ ...current, order: moveItem(current.order, id as OverviewChart, target as OverviewChart | number) })));
   const focusExport = useRef<(() => void) | null>(null);
   const growthExport = useRef<(() => void) | null>(null);
-  const inflation = find("inflation_cpi"), labor = find("unemployment"), population = find("population"), output = find("gdp_per_capita"), trade = find("exports_pct_gdp");
-
-  function metric(card: Card | undefined, label?: string) {
-    if (!card) return null;
-    return <button className="category-metric" onClick={() => onExplore(card.indicator.id)} key={card.indicator.id}>
-      <span>{label ?? card.indicator.label}</span>
-      <Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value>
-      <small>{card.period ?? "No observation"} · {card.indicator.unit}</small>
-      <MiniTrend card={card} />
-    </button>;
-  }
 
   /** The source listing every chart card keeps in its footer, matching Explore. */
   const provider = (data: Series) => sourceName(data.lineage[0]?.source ?? data.indicator.source);
@@ -149,7 +110,10 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
       <div className="snapshot-metrics">{cards.map(card => <button aria-label={`Select ${card.indicator.label}`} aria-pressed={selection.indicator_id === card.indicator.id} className={`snapshot-metric ${selection.indicator_id === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => onIndicator(card.indicator.id)}>
         <span>{({inflation_cpi: "CPI inflation", exports_pct_gdp: "Exports · % GDP"} as Record<string,string>)[card.indicator.id] ?? card.indicator.label}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
         <ChangeChip card={card} />
-      </button>)}</div>
+      </button>)}
+      <button aria-label="Select Monthly CPI inflation" aria-pressed={selection.indicator_id === "cpi_monthly"} className={`snapshot-metric ${selection.indicator_id === "cpi_monthly" ? "is-selected" : ""}`} disabled={!monthly} onClick={() => onIndicator("cpi_monthly")}>
+        <span>CPI · monthly</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD` : "No monthly data"}</small>
+      </button></div>
     </section>
 
     <div className="monitor-grid">
@@ -161,11 +125,5 @@ export default function OverviewDashboard({ catalog, overview, selection, onIndi
       {layout.order.map(id => <section key={id} aria-label={`${id === "focus" ? focus?.indicator.label ?? "Selected indicator" : "GDP growth"} chart card`} className={`dashboard-chart-card chart-card${layout.expanded.includes(id) ? " card-expanded" : ""}${drag.cardClass(id)}`} {...drag.cardProps(id)}>{charts[id]}</section>)}
     </div>
 
-    <div className="dashboard-categories">
-      <section className="dashboard-category"><header><h2>Prices & inflation</h2><span>Annual / monthly</span><button aria-label="Explore price data" onClick={() => onExplore("inflation_cpi")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(inflation, "Consumer price inflation")}<button className="category-metric" disabled={!monthly} onClick={() => onExplore("cpi_monthly")}><span>Monthly inflation</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD CPI` : "No monthly data for this country"}</small>{latestMonthly?.status === "E" && <small>Estimated observation</small>}<span className="monthly-source">Monthly · annual rate</span></button></div></section>
-      <section className="dashboard-category"><header><h2>Labor & population</h2><span>World Bank</span><button aria-label="Explore labor data" onClick={() => onExplore("unemployment")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(labor, "Unemployment rate")}{metric(population, "Total population")}</div></section>
-      <section className="dashboard-category"><header><h2>Output & income</h2><span>Annual</span><button aria-label="Explore output data" onClick={() => onExplore("gdp_per_capita")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(output, "GDP per person")}{metric(growthCard, "Real GDP growth")}</div></section>
-      <section className="dashboard-category"><header><h2>Trade & openness</h2><span>World Bank</span><button aria-label="Explore trade data" onClick={() => onExplore("exports_pct_gdp")}><ArrowUpRight size={14} /></button></header><div className="category-metrics">{metric(trade, "Exports of goods & services")}<div className="category-metric trade-change"><span>Change from prior year</span><strong>{trade?.change == null ? "—" : formatValue(trade.change, "percentage points")}</strong><small>{trade?.previous_period && trade?.period ? `${trade.previous_period} → ${trade.period}` : "No prior observation"}</small><p>Observed values. No interpolation.</p></div></div></section>
-    </div>
   </div>;
 }

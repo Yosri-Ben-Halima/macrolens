@@ -88,7 +88,7 @@
 .monitor-ranking li.is-selected button { color: var(--mon-cy); }
 .monitor-ranking li button:hover .rank-name { text-decoration: underline; }
 .rank-n { width: 22px; color: var(--mon-mute); }
-.rank-name { width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-name { flex: none; width: clamp(110px, 42%, 190px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--mon-panel-2); position: relative; }
 .rank-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--mon-org); }
 .monitor-ranking li.is-selected .rank-bar i { background: var(--mon-cy); }
@@ -96,7 +96,10 @@
 .monitor-ranking b { width: 64px; text-align: right; }
 .monitor-ranking b.tone-negative { color: var(--mon-red); }
 .monitor-releases { display: flex; flex-direction: column; min-height: 0; }
-.monitor-releases ul { overflow: auto; max-height: 330px; padding: 0 11px; }
+.monitor-releases ul { padding: 0 11px; }
+.monitor-releases .releases-more { margin: auto 11px 10px; padding: 7px 0; border: 1px solid var(--mon-line); border-radius: 4px; background: var(--mon-panel-2); color: var(--mon-mute); font: 500 11px var(--mon-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.monitor-releases .releases-more:hover { color: var(--mon-ink); }
+.monitor-releases .releases-more:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: 2px; }
 .monitor-releases li a { display: grid; gap: 5px; padding: 9px 0; border-bottom: 1px solid var(--mon-line); color: var(--mon-ink); }
 .monitor-releases li:last-child a { border-bottom: 0; }
 .monitor-releases li a:hover .release-title { color: var(--mon-cy); }
@@ -141,7 +144,7 @@
 :root:is(*, [data-theme]) .foundry-variable-category { font: 600 10px var(--mon-mono); color: var(--mon-cy); }
 :root:is(*, [data-theme]) .foundry-variable-meta { font-size: 10px; letter-spacing: -.01em; color: var(--mon-mute); }
 /* Keep the recipe column short: the variable list scrolls in its own box and the cards are tighter. */
-:root:is(*, [data-theme]) .foundry-variables { max-height: 172px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--mon-line) transparent; }
+:root:is(*, [data-theme]) .foundry-variables { max-height: 172px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--mon-line) transparent; }
 :root:is(*, [data-theme]) .foundry-variable { border-radius: 4px; }
 :root:is(*, [data-theme]) .foundry-variable > button { gap: 1px; padding: 6px 9px; border-radius: 4px; }
 :root:is(*, [data-theme]) .foundry-variable-meta { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

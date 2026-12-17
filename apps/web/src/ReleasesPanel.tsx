@@ -4,6 +4,7 @@ import { api } from "./api";
 import type { ReleaseFeed } from "./types";
 
 const REFRESH_MS = 10 * 60 * 1000;
+const SHOWN = 5; // fits the panel beside the globe without a scroll box of its own
 
 export function ago(iso: string, now = Date.now()) {
   const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
@@ -20,6 +21,7 @@ const BADGE: Record<string, string> = { ECB: "ecb", Fed: "fed", BoE: "boe", "Wor
 export default function ReleasesPanel() {
   const [feed, setFeed] = useState<ReleaseFeed | null>(null);
   const [error, setError] = useState("");
+  const [all, setAll] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const load = () => api.releases(controller.signal).then(result => { setFeed(result); setError(""); }).catch(failure => {
@@ -36,11 +38,12 @@ export default function ReleasesPanel() {
     {down.length > 0 && <p className="monitor-note">{down.join(" and ")} unavailable right now; showing the rest.</p>}
     {!feed && !error && <p className="monitor-note" role="status">Loading releases…</p>}
     {feed && !feed.items.length && <p className="monitor-note">No releases could be loaded. Retrying in a few minutes.</p>}
-    <ul>{feed?.items.map(item => <li key={item.url}>
+    <ul>{feed?.items.slice(0, all ? undefined : SHOWN).map(item => <li key={item.url}>
       <a href={item.url} target="_blank" rel="noopener noreferrer">
         <span className="release-meta"><span className={`monitor-badge source-${BADGE[item.source] ?? "ecb"}`}>{item.source}</span><span className="monitor-badge muted">{item.kind}</span><time dateTime={item.published_at}>{ago(item.published_at)}</time></span>
         <span className="release-title">{item.title}<ArrowUpRight size={12} aria-hidden="true" /></span>
       </a>
     </li>)}</ul>
+    {feed && feed.items.length > SHOWN && <button type="button" className="releases-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${feed.items.length}`}</button>}
   </section>;
 }
