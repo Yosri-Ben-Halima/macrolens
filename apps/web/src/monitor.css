@@ -189,7 +189,7 @@
 .map-globe:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: -2px; }
 
 /* Explore (mockup D): no banner, flat square panels, mono headers with a unit chip, cyan-filled toggles, taller plots. */
-main:has(> .explore-workspace) > .page-hero, main:has(.explore-workspace) > .page-hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 1051px) { main:has(.explore-workspace) > .page-hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 :root:is(*, [data-theme]) .explore-toolbar { background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; box-shadow: none; backdrop-filter: none; }
 :root:is(*, [data-theme]) .explore-toolbar .explore-control-label { font: 600 10px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); }
 :root:is(*, [data-theme]) .explore-toolbar .explore-select-trigger { background: var(--mon-panel-2); border: 1px solid var(--mon-line); border-radius: 3px; font: 500 12px var(--mon-mono); color: var(--mon-ink); }
