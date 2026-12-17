@@ -10,7 +10,7 @@ import { binOf, binsFor } from "./map-bins";
 import type { Catalog, WorldValues } from "./types";
 import { formatValue } from "./types";
 
-const WIDTH = 960, HEIGHT = 470, RADIUS = 222;
+const WIDTH = 720, HEIGHT = 470, RADIUS = 222;
 const topology = world as unknown as Topology<{ countries: GeometryCollection }>;
 const features = (feature(topology, topology.objects.countries) as unknown as { features: { id?: string | number; properties: { name: string } }[] }).features
   .map(shape => ({ shape, code: isoNumeric[String(shape.id).padStart(3, "0")] ?? null, name: shape.properties.name }));

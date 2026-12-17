@@ -230,3 +230,5 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root:is(*, [data-theme]) .foundry-recipe { top: 60px; }
 /* Ask stays near-black: its accents use a muted slate instead of the bright cyan. */
 :root:is(*, [data-theme]) .assistant { --mon-cy: #6b7f85; --emerald: #6b7f85; }
+/* The globe card fits the first screen below the headline tiles instead of stretching to the right column's height. */
+:root:is(*, [data-theme]) .monitor-map { align-self: start; height: clamp(400px, calc(100dvh - 300px), 720px); }
