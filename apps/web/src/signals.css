@@ -4,42 +4,42 @@
  * ones are fully saturated. Neutral values use plain ink instead of the old accent blue, so colour always means something.
  */
 .macro-dashboard {
-  --tone-base: #213e57; --tone-good: #0a9a4a; --tone-bad: #e0261b;
+  --tone-base: var(--mon-ink); --tone-good: #0a9a4a; --tone-bad: #e0261b;
 }
 .tone-favorable { color: color-mix(in srgb, var(--tone-good) calc(70% + var(--tone-strength, 100%) * .3), var(--tone-base)) !important; }
 .tone-unfavorable { color: color-mix(in srgb, var(--tone-bad) calc(70% + var(--tone-strength, 100%) * .3), var(--tone-base)) !important; }
 .tone-neutral { color: var(--tone-base) !important; }
 
 /* Snapshot strip: navy in both themes. */
-.snapshot-strip { --tone-base: #f2f8fd; --tone-good: #3ef08e; --tone-bad: #ff6a5e; }
+.snapshot-strip { --tone-base: var(--mon-ink); --tone-good: #3ef08e; --tone-bad: #ff6a5e; }
 .snapshot-metric.is-selected { --tone-base: #0c2e46; --tone-good: #006b33; --tone-bad: #a8140b; }
 
 /* Change chips: tinted green or red, with dark text for small-size contrast. */
-.snapshot-metric .change-chip { --tone-base: #24455f; --tone-good: #06733a; --tone-bad: #b91c12; font-weight: 650; }
+.snapshot-metric .change-chip { --tone-base: var(--mon-mute); --tone-good: #06733a; --tone-bad: #b91c12; font-weight: 650; }
 .snapshot-metric .change-chip.tone-favorable { background: #c9f7dc; }
 .snapshot-metric .change-chip.tone-unfavorable { background: #ffd9d4; }
-.snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #062e1a; --tone-bad: #4a0a05; }
+.snapshot-metric.is-selected .change-chip { --tone-base: #e3f9ec; --tone-good: #062e1a; --tone-bad: #4a0a05; }
 .snapshot-metric.is-selected .change-chip.tone-favorable { background: #7af0ae; }
 .snapshot-metric.is-selected .change-chip.tone-unfavorable { background: #ffa59c; }
 .change-chip span { font-size: .85em; }
 
 /* Mini graphs: neutral ones are muted grey so they read as context, not signal. */
-.category-metric .mini-trend.tone-neutral { --tone-base: #8a9bb0; }
+.category-metric .mini-trend.tone-neutral { --tone-base: var(--mon-mute); }
 
-:root[data-theme="dark"] .macro-dashboard { --tone-base: #e4edf7; --tone-good: #34e07f; --tone-bad: #ff5f55; }
-:root[data-theme="dark"] .snapshot-strip { --tone-base: #f2f8fd; --tone-good: #3ef08e; --tone-bad: #ff6a5e; }
+:root[data-theme="dark"] .macro-dashboard { --tone-base: var(--mon-ink); --tone-good: #34e07f; --tone-bad: #ff5f55; }
+:root[data-theme="dark"] .snapshot-strip { --tone-base: var(--mon-ink); --tone-good: #3ef08e; --tone-bad: #ff6a5e; }
 :root[data-theme="dark"] .snapshot-metric.is-selected { --tone-base: #0c2e46; --tone-good: #006b33; --tone-bad: #a8140b; }
-:root[data-theme="dark"] .snapshot-metric .change-chip { --tone-base: #24455f; --tone-good: #06733a; --tone-bad: #b91c12; }
-:root[data-theme="dark"] .snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #062e1a; --tone-bad: #4a0a05; }
-:root[data-theme="dark"] .category-metric .mini-trend.tone-neutral { --tone-base: #6f869d; }
+:root[data-theme="dark"] .snapshot-metric .change-chip { --tone-base: var(--mon-mute); --tone-good: #06733a; --tone-bad: #b91c12; }
+:root[data-theme="dark"] .snapshot-metric.is-selected .change-chip { --tone-base: #e3f9ec; --tone-good: #062e1a; --tone-bad: #4a0a05; }
+:root[data-theme="dark"] .category-metric .mini-trend.tone-neutral { --tone-base: var(--mon-mute); }
 
 /* Dark theme: metric labels and the trade-change figure were left in light-theme ink. */
-:root[data-theme="dark"] .category-metric { color: #e4edf7; }
-:root[data-theme="dark"] .category-metric > span:first-child { color: #aab8c8; }
+:root[data-theme="dark"] .category-metric { color: var(--mon-ink); }
+:root[data-theme="dark"] .category-metric > span:first-child { color: var(--mon-mute); }
 :root[data-theme="dark"] .category-metric strong { color: var(--tone-base); }
-:root[data-theme="dark"] .category-metric .monthly-source { color: #9fdcec; }
+:root[data-theme="dark"] .category-metric .monthly-source { color: var(--mon-cy); }
 :root[data-theme="dark"] .trade-change p,
-:root[data-theme="dark"] .mini-trend-empty { color: #aab8c8; }
+:root[data-theme="dark"] .mini-trend-empty { color: var(--mon-mute); }
 
 /* The 18px chart headline is below "large text" size, so on white it needs a deeper green for 4.5:1 contrast. */
 .dashboard-chart-meta { --tone-good: #078040; }

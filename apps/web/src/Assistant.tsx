@@ -152,6 +152,8 @@ export default function Assistant({
   onHide,
   onChangeContext,
 }: AssistantProps) {
+  // With no AI provider every question gets the same "not configured" reply, so do not invite one.
+  const aiOff = capabilities?.agent_mode === "disabled";
   const messageId = useId();
   const [message, setMessage] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -443,7 +445,7 @@ export default function Assistant({
         <span className="ask-chip" title={countryNames}><Globe2 size={12} /><span>{countryNames}</span></span>
         <span className="ask-chip" title={indicator.label}>{indicator.label} · {transformLabels[selection.transform] ?? selection.transform}</span>
         <span className="ask-chip">
-          {selection.start_period ?? "Earliest"} – {selection.end_period ?? "Latest"}
+          {selection.start_period || selection.end_period ? `${selection.start_period ?? "Earliest"} – ${selection.end_period ?? "Latest"}` : "All years"}
           {selection.base_period ? ` · base ${selection.base_period}` : ""}
         </span>
         {onChangeContext && <button type="button" className="ask-change" onClick={onChangeContext}><Pencil size={12} /> Change</button>}
@@ -469,9 +471,9 @@ export default function Assistant({
           <div className="assistant-welcome">
             <div className="assistant-intro">
               <h3>Hi, I’m MacroLens.</h3>
-              <p>Ask about the data above, or start with one of these.</p>
+              <p>{aiOff ? "AI answers are turned off on this server." : "Ask about the data above, or start with one of these."}</p>
             </div>
-            <div className="suggestions">
+            {!aiOff && <div className="suggestions">
               <button
                 onClick={() =>
                   void ask(
@@ -502,13 +504,13 @@ export default function Assistant({
               >
                 Build a chart from this selection <Plus size={14} />
               </button>
-            </div>
+            </div>}
             {capabilities && capabilities.agent_mode !== "live" && (
               <p className="assistant-mode">
                 <Info size={13} />
                 {capabilities.agent_mode === "fixture"
                   ? "Test fixture mode · deterministic responses"
-                  : "Guided data mode · AI is not configured"}
+                  : "Explore still shows every series, country and source."}
               </p>
             )}
           </div>
@@ -823,8 +825,8 @@ export default function Assistant({
         <div className="ask-input">
           <textarea
             id={messageId}
-            disabled={!available}
-            placeholder="What changed, and what does the data show?"
+            disabled={!available || aiOff}
+            placeholder={aiOff ? "AI answers are off on this server" : "What changed, and what does the data show?"}
             value={message}
             maxLength={2000}
             onChange={(event) => setMessage(event.target.value)}
@@ -857,16 +859,16 @@ export default function Assistant({
               key="send"
               type="submit"
               className="ask-send"
-              disabled={!available || !message.trim()}
+              disabled={!available || aiOff || !message.trim()}
               aria-label="Send question"
             >
               <Send size={16} />
             </button>
           )}
         </div>
-        <p className="ask-hint">
+        {!aiOff && <p className="ask-hint">
           Enter to send · Shift+Enter for a new line · Check sources before drawing conclusions.
-        </p>
+        </p>}
       </form>
     </aside>
   );

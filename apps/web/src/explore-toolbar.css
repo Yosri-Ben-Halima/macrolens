@@ -17,11 +17,11 @@
 
 
 .explore-filter-help { position: relative; flex: none; }
-.explore-filter-help summary { list-style: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: #53647c; cursor: pointer; }
+.explore-filter-help summary { list-style: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--mon-mute); cursor: pointer; }
 .explore-filter-help summary::-webkit-details-marker { display: none; }
-.explore-filter-help summary:hover, .explore-filter-help[open] summary { background: #eef3f8; color: #087a97; }
-.explore-filter-help summary:focus-visible { outline: 2px solid #087a97; outline-offset: 2px; }
-.explore-toolbar .explore-filter-note { position: absolute; right: 0; top: calc(100% + 6px); width: min(340px, calc(100vw - 40px)); margin: 0; padding: 10px 12px; border: 1px solid #dce4ee; border-radius: 8px; background: #fff; box-shadow: 0 6px 20px #152b461a; font-size: 12px; z-index: 41; }
+.explore-filter-help summary:hover, .explore-filter-help[open] summary { background: var(--mon-panel-2); color: var(--mon-cy); }
+.explore-filter-help summary:focus-visible { outline: 2px solid var(--mon-cy); outline-offset: 2px; }
+.explore-toolbar .explore-filter-note { position: absolute; right: 0; top: calc(100% + 6px); width: min(340px, calc(100vw - 40px)); margin: 0; padding: 10px 12px; border: 1px solid var(--mon-line); border-radius: 8px; background: #fff; box-shadow: 0 6px 20px #152b461a; font-size: 12px; z-index: 41; }
 
 @media (max-width: 760px) {
   .explore-filters.explore-toolbar { gap: 8px; padding: 8px 10px; }
@@ -34,8 +34,8 @@
   .explore-toolbar .explore-multiselect .explore-control-label { width: 70px; }
 }
 
-:root[data-theme="dark"] .explore-filters.explore-toolbar { background: color-mix(in srgb, #142332 92%, transparent); box-shadow: 0 2px 12px #0006; }
-:root[data-theme="dark"] .explore-filter-help summary { color: #aab8c8; }
+:root[data-theme="dark"] .explore-filters.explore-toolbar { background: color-mix(in srgb, var(--mon-panel) 92%, transparent); box-shadow: 0 2px 12px #0006; }
+:root[data-theme="dark"] .explore-filter-help summary { color: var(--mon-mute); }
 :root[data-theme="dark"] .explore-filter-help summary:hover,
-:root[data-theme="dark"] .explore-filter-help[open] summary { background: #1e3448; color: #9fe6f5; }
-:root[data-theme="dark"] .explore-toolbar .explore-filter-note { background: #1b2d40; border-color: #355169; color: #cfdceb; }
+:root[data-theme="dark"] .explore-filter-help[open] summary { background: var(--mon-line); color: var(--mon-cy); }
+:root[data-theme="dark"] .explore-toolbar .explore-filter-note { background: var(--mon-panel-2); border-color: var(--mon-line); color: var(--mon-mute); }

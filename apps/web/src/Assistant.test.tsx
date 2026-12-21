@@ -52,6 +52,12 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("live assistant", () => {
+  it("offers no questions when the server has no AI provider", () => {
+    render(<Assistant {...props()} capabilities={{ ai_enabled: false, agent_mode: "disabled" }} />);
+    expect(screen.queryByRole("button", { name: "Summarize this trend" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Ask about your selection" })).toBeDisabled();
+    expect(screen.getByText("AI answers are turned off on this server.")).toBeInTheDocument();
+  });
   it("labels a provider limit honestly and enables retry after its countdown", async () => {
     const user = userEvent.setup();
     render(<Assistant {...props()} />);

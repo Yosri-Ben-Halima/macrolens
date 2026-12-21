@@ -2,17 +2,17 @@ import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
-/** Colors drawn into chart canvases, which cannot read CSS. Kept in step with the dark rules in styles.css. */
+/** Colors drawn into chart canvases, which cannot read CSS. Kept in step with the Macro Monitor tokens in monitor.css. */
 export const chartPalettes = {
   light: {
-    background: "#ffffff", text: "#607288", title: "#152b46", grid: "#e8edf2",
-    crosshair: "#9bb3c4", crosshairSoft: "#b8c8d3", label: "#152b46",
-    series: ["#06a6c1", "#152b46", "#8471bb", "#b27b32", "#4c7b78"],
+    background: "#ffffff", text: "#5b6673", title: "#0f1720", grid: "#e8ecf1",
+    crosshair: "#9aa6b2", crosshairSoft: "#c3ccd5", label: "#15803d",
+    series: ["#16a34a", "#ea6a0a", "#7c3aed", "#0891b2", "#b7791f"],
   },
   dark: {
-    background: "#142332", text: "#aab8c8", title: "#e4edf7", grid: "#22374b",
-    crosshair: "#5d7d96", crosshairSoft: "#46637b", label: "#55cbe2",
-    series: ["#55cbe2", "#e4edf7", "#b7a6ef", "#e0aa5f", "#7fc2bc"],
+    background: "#0b0d10", text: "#8b94a1", title: "#e6e8eb", grid: "#1a1e24",
+    crosshair: "#4a5563", crosshairSoft: "#323a45", label: "#33d17a",
+    series: ["#33d17a", "#ff8a1f", "#a78bfa", "#39d5e5", "#f5c84b"],
   },
 } as const;
 

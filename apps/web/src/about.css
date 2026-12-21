@@ -1,0 +1,40 @@
+/* About page in the D Macro Monitor style. */
+:root:is(*, [data-theme]) .about-d { display: grid; gap: 12px; padding: 4px 0 24px; color: var(--mon-ink); }
+:root:is(*, [data-theme]) .about-d .ab-card { padding: 12px 14px; background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; }
+:root:is(*, [data-theme]) .about-d .ab-hero { padding: 22px 22px 20px; border: 1px solid var(--mon-line); border-radius: 4px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--mon-cy) 14%, transparent), transparent 55%), var(--mon-panel); }
+:root:is(*, [data-theme]) .about-d .ab-kicker { display: inline-flex; align-items: center; gap: 7px; font: 600 11px var(--mon-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mon-grn); }
+:root:is(*, [data-theme]) .about-d .ab-hero h2 { margin: 10px 0 6px; font: 700 30px/1.15 var(--mon-mono); letter-spacing: -.01em; color: var(--mon-ink); }
+:root:is(*, [data-theme]) .about-d .ab-hero em { font-style: normal; color: var(--mon-cy); }
+:root:is(*, [data-theme]) .about-d .ab-hero p { max-width: 70ch; margin: 0; color: var(--mon-mute); font-size: 13px; }
+:root:is(*, [data-theme]) .about-d .ab-label { margin: 6px 0 0; font: 600 11px var(--mon-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+:root:is(*, [data-theme]) .about-d .ab-sources .ab-card { display: grid; gap: 2px; }
+:root:is(*, [data-theme]) .about-d .ab-name { font: 600 12px var(--mon-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-sources strong { font: 700 30px var(--mon-mono); color: var(--mon-ink); }
+:root:is(*, [data-theme]) .about-d .ab-sources span:not(.ab-name):not(.monitor-badge) { color: var(--mon-mute); font-size: 12px; }
+:root:is(*, [data-theme]) .about-d .ab-sources footer { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--mon-line); }
+:root:is(*, [data-theme]) .about-d .ab-news { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+:root:is(*, [data-theme]) .about-d .ab-news .ab-card { display: grid; align-content: start; gap: 8px; }
+:root:is(*, [data-theme]) .about-d .ab-news .monitor-badge { justify-self: start; }
+:root:is(*, [data-theme]) .about-d .ab-news p { margin: 0; font-size: 12.5px; color: var(--mon-ink); }
+:root:is(*, [data-theme]) .about-d .ab-site { font: 12px var(--mon-mono); color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-note { grid-column: 1 / -1; margin: 0; color: var(--mon-mute); font-size: 12px; }
+:root:is(*, [data-theme]) .about-d .ab-rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+:root:is(*, [data-theme]) .about-d .ab-step { font: 600 11px var(--mon-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mon-cy); }
+:root:is(*, [data-theme]) .about-d .ab-rules h4 { margin: 6px 0 4px; font: 600 14px var(--mon-mono); color: var(--mon-ink); }
+:root:is(*, [data-theme]) .about-d .ab-rules p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; align-items: start; }
+:root:is(*, [data-theme]) .about-d .ab-table .ab-label { margin: 0 0 8px; }
+:root:is(*, [data-theme]) .about-d dl { margin: 0; }
+:root:is(*, [data-theme]) .about-d dl div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--mon-line); }
+:root:is(*, [data-theme]) .about-d dt { font: 600 12px var(--mon-mono); color: var(--mon-cy); }
+:root:is(*, [data-theme]) .about-d dd { margin: 0; font-size: 12.5px; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-catalog { margin: 0; padding: 0; list-style: none; }
+:root:is(*, [data-theme]) .about-d .ab-catalog button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; width: 100%; padding: 7px 0; border-top: 1px solid var(--mon-line); color: var(--mon-ink); text-align: left; }
+:root:is(*, [data-theme]) .about-d .ab-catalog button span { font: 600 12.5px var(--mon-mono); }
+:root:is(*, [data-theme]) .about-d .ab-catalog button small { grid-column: 1; font-size: 12px; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-catalog button svg { grid-row: 1 / 3; grid-column: 2; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-catalog button:hover span, :root:is(*, [data-theme]) .about-d .ab-catalog button:hover svg { color: var(--mon-cy); }
+:root:is(*, [data-theme]) .about-d .ab-credit { margin: 0; font-size: 12px; color: var(--mon-mute); }
+:root:is(*, [data-theme]) .about-d .ab-credit a { color: var(--mon-cy); }
+@media (max-width: 1280px) { :root:is(*, [data-theme]) .about-d :is(.ab-news, .ab-rules) { grid-template-columns: repeat(2, minmax(0, 1fr)); } :root:is(*, [data-theme]) .about-d .ab-row { grid-template-columns: 1fr; } }
