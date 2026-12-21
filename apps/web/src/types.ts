@@ -194,7 +194,8 @@ export interface AskResult {
 export interface Capabilities {
   ai_enabled: boolean;
   agent_mode: "live" | "fixture" | "disabled";
-  model?: string;
+  provider?: string | null;
+  model?: string | null;
   snapshot_version?: string;
 }
 export const initialSelection: Selection = {

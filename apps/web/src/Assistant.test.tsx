@@ -58,6 +58,13 @@ describe("live assistant", () => {
     expect(screen.getByRole("textbox", { name: "Ask about your selection" })).toBeDisabled();
     expect(screen.getByText("AI answers are turned off on this server.")).toBeInTheDocument();
   });
+  it("names the provisioned model under the typing box, and only when answers are live", () => {
+    const { unmount } = render(<Assistant {...props()} capabilities={{ ai_enabled: true, agent_mode: "live", provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b" }} />);
+    expect(screen.getByTitle("The model answering on this server")).toHaveTextContent("Modelnvidia/nemotron-3-ultra-550b-a55b · OpenRouter");
+    unmount();
+    render(<Assistant {...props()} capabilities={{ ai_enabled: false, agent_mode: "disabled" }} />);
+    expect(screen.queryByTitle("The model answering on this server")).not.toBeInTheDocument();
+  });
   it("labels a provider limit honestly and enables retry after its countdown", async () => {
     const user = userEvent.setup();
     render(<Assistant {...props()} />);
