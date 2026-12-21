@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Download, LoaderCircle, RefreshCw, Sparkles, XCircle } from "lucide-react";
 import MultiSelect from "./MultiSelect";
 import YearRange from "./YearRange";
@@ -113,8 +113,6 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const published = variables.reduce((sum, item) => sum + countries.filter(code => catalog.indicators.find(indicator => indicator.id === item.id)?.countries.includes(code)).length, 0);
   const label = (id: string) => catalog.indicators.find(item => item.id === id)?.label ?? id;
   const failing = report?.checks.filter(item => item.status === "fail").length ?? 0;
-  const forgeLabel = `Forge ${format === "csv" ? "CSV" : "Parquet"}`;
-  const forgeBlocker = !report ? "Run the check first" : checking ? "Checking the recipe…" : stale ? "Recipe changed: re-checking" : report.verdict === "blocked" ? "Blocked: fix the red rule in Check" : "";
   const shown = catalog.indicators.filter(item => `${item.label} ${item.category} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   // An edit after a check re-runs it once the user pauses, so the result never sits stale for long.
@@ -125,17 +123,21 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runCheck reads the recipe that `key` encodes
   }, [key]);
 
-  return <div className="foundry fa">
+  const fileType = format === "csv" ? "CSV" : "Parquet";
+  // One button for the whole page: it checks, then downloads, and only waits while a request is in flight.
+  const canDownload = !!report && !stale && !checking && report.verdict !== "blocked";
+  const actionHint = checking ? "Reading the official series…" : !report ? "Reads the official series and writes nothing. Download opens here once it passes."
+    : stale ? "Settings changed since the check, so the file would not match." : report.verdict === "blocked" ? "Blocked: fix the red rule below, then check again."
+    : `${report.stats?.rows.toLocaleString() ?? "?"} rows · ${fileType}`;
+  const head = (step: number, title: string, extra?: ReactNode) => <header className="fa-head"><span className="fa-num" aria-hidden="true">{step}</span><h2>{title}</h2>{extra}</header>;
+
+  return <div className="foundry fa fa-c">
     <header className="fa-intro">
-      <div><h2>Data Foundry</h2><p>Build a CSV or Parquet file from official series. Pick what you need, run the check, then download.</p></div>
-      <ol aria-label="Steps">
-        <li className="is-done">Pick variables and countries</li>
-        <li className={report && !stale ? "is-done" : ""}>Check what the file will hold</li>
-        <li className={built ? "is-done" : ""}>Download the file</li>
-      </ol>
+      <div><h2>Data Foundry</h2><p>Build a CSV or Parquet file from official series. Fill in blocks 1 to 3, then check and download in block 4.</p></div>
     </header>
-    <section className="fa-rail" aria-label="Variables">
-      <header className="fa-head"><h2>Variables</h2><span className={`fa-count${full ? " is-full" : ""}`}>{variables.length} / {MAX_VARIABLES}</span>{full && <span className="fa-head-note is-warn">limit reached</span>}</header>
+    <div className="fa-builder">
+    <section className="fa-rail fa-block" aria-label="1. Variables">
+      {head(1, "Variables", <><span className={`fa-count${full ? " is-full" : ""}`}>{variables.length} / {MAX_VARIABLES}</span>{full && <span className="fa-head-note is-warn">limit reached</span>}</>)}
       <input className="fa-search" type="search" aria-label="Search variables" placeholder="Search variables…" value={query} onChange={event => setQuery(event.target.value)} />
       <div className="foundry-variables">
         {shown.length === 0 && <p className="fa-none">No variable matches “{query}”.</p>}
@@ -159,10 +161,11 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
       </div>
     </section>
 
-    <div className="fa-main">
-      <section className="fa-bar" aria-label="Countries, years and shape">
+    <div className="fa-stack">
+      <section className="fa-block" aria-label="2. Countries and years">
+        {head(2, "Countries & years", <span className="fa-count">{countries.length} selected</span>)}
         <div className="fa-field fa-countries">
-          <span className="fa-label">Countries <em>{countries.length} selected</em></span>
+          <span className="fa-label">Countries</span>
           <div className="foundry-presets">
             {[...Object.entries(PRESETS), ["All", catalog.countries.map(item => item.code)] as [string, string[]]].map(([name, codes]) =>
               <button key={name} type="button" aria-pressed={JSON.stringify(codes) === JSON.stringify(countries)} onClick={() => setCountries(codes)}>{name}</button>)}
@@ -177,45 +180,45 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
           </div>
         </div>
         <div className="fa-field fa-years"><YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} /></div>
-        <div className="fa-field"><span className="fa-label">Interval</span><Segmented label="Interval" value={interval} options={[["A", "Annual"], ["Q", "Quarterly"], ["M", "Monthly"]]} onChange={setCadence} /></div>
-        <div className="fa-field"><span className="fa-label">Layout</span><Segmented label="Layout" value={layout} options={[["long", "Long", LAYOUT_HINT.long], ["wide", "Wide", LAYOUT_HINT.wide]]} onChange={setLayout} /><small className="fa-hint">{LAYOUT_HINT[layout]}</small></div>
-        <div className="fa-field"><span className="fa-label">Missing values</span><Segmented label="Missing values" value={missing} options={[["keep", "Keep gaps", MISSING_HINT.keep], ["drop", "Drop rows", MISSING_HINT.drop]]} onChange={setMissing} /><small className="fa-hint">{MISSING_HINT[missing]}</small></div>
-        <div className="fa-field"><span className="fa-label">Format</span><Segmented label="File format" value={format} options={[["csv", "CSV"], ["parquet", "Parquet"]]} onChange={setFormat} /></div>
-        <div className="fa-actions">
-          <div className="fa-buttons">
-            {report && <button type="button" className={`fa-recheck${stale ? " is-hot" : ""}`} onClick={() => void runCheck()} disabled={checking}>
-              {checking ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />} {checking ? "Checking…" : "Re-check"}
-            </button>}
-            <button type="button" className="foundry-forge-button" aria-describedby="fa-forge-reason" disabled={!!forgeBlocker || building} onClick={() => void forge()}>
-              {building ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />} {building ? "Forging…" : built ? "Forge again" : forgeLabel}
-            </button>
-          </div>
-          <small id="fa-forge-reason" className="fa-hint">{forgeBlocker || "Ready: downloads the checked recipe"}</small>
+      </section>
+      <section className="fa-block" aria-label="3. File shape">
+        {head(3, "File shape")}
+        <div className="fa-shape">
+          <div className="fa-field"><span className="fa-label">Interval</span><Segmented label="Interval" value={interval} options={[["A", "Annual"], ["Q", "Quarterly"], ["M", "Monthly"]]} onChange={setCadence} /></div>
+          <div className="fa-field"><span className="fa-label">Layout</span><Segmented label="Layout" value={layout} options={[["long", "Long", LAYOUT_HINT.long], ["wide", "Wide", LAYOUT_HINT.wide]]} onChange={setLayout} /><small className="fa-hint">{LAYOUT_HINT[layout]}</small></div>
+          <div className="fa-field"><span className="fa-label">Missing values</span><Segmented label="Missing values" value={missing} options={[["keep", "Keep gaps", MISSING_HINT.keep], ["drop", "Drop rows", MISSING_HINT.drop]]} onChange={setMissing} /><small className="fa-hint">{MISSING_HINT[missing]}</small></div>
+          <div className="fa-field"><span className="fa-label">Format</span><Segmented label="File format" value={format} options={[["csv", "CSV"], ["parquet", "Parquet"]]} onChange={setFormat} /></div>
         </div>
       </section>
+    </div>
+    </div>
 
-      {checking && report && <div className="fa-progress" aria-hidden="true"><i /></div>}
+    <aside className="fa-receipt fa-block" aria-label="4. Check and download">
+      {head(4, "Check & download", <span className={`fa-verdict v-${!report || stale ? "idle" : report.verdict}`}>{checking ? "Checking…" : !report ? "Not checked yet" : stale ? "Out of date" : report.verdict === "ready" ? "Ready" : report.verdict === "warnings" ? "Ready · notes" : "Blocked"}</span>)}
+      <div className="fa-tiles">
+        <div><small>Variables</small><strong>{variables.length}</strong><span>{variables.map(item => label(item.id)).join(" · ")}</span></div>
+        <div><small>Countries</small><strong>{countries.length}</strong><span>{published} of {variables.length * countries.length} series published</span></div>
+        <div><small>{interval === "M" ? "Months" : interval === "Q" ? "Quarters" : "Years"}</small><strong>{periods}</strong><span>{years[0]}–{years[1]}</span></div>
+        <div><small>Up to</small><strong>{maxRows.toLocaleString()}</strong><span>rows</span></div>
+      </div>
+      <p className="fa-shape-line">{FREQUENCY[interval]} · {layout === "long" ? "Long" : "Wide"} · {missing === "keep" ? "Keep gaps" : "Drop rows"} · {fileType}</p>
+      {!report ? <>
+        <span className="fa-label">The check will confirm</span>
+        <ul className="fa-todo">{["Every variable is published for these countries and years", "Units kept as published, one per column", "Observed values only, nothing interpolated", "Source and series code on every row"].map(text => <li key={text}>{text}</li>)}</ul>
+      </> : <p className="fa-check-line">{report.checks.filter(item => item.status === "pass").length} passed · {report.checks.filter(item => item.status === "warn").length} warnings · {failing} blocking</p>}
+      {canDownload
+        ? <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={building} onClick={() => void forge()}>{building ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />} {building ? "Downloading…" : `Download ${fileType}`}</button>
+        : <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={checking} onClick={() => void runCheck()}>{checking ? <LoaderCircle size={17} className="spin" /> : <Sparkles size={17} />} {checking ? "Checking feasibility…" : report ? "Run the check again" : "Run feasibility check"}</button>}
+      <small id="fa-action-hint" className="fa-hint">{actionHint}</small>
+      {canDownload && <button type="button" className="fa-again" onClick={() => void runCheck()}><RefreshCw size={13} /> Check again</button>}
       {error && <p className="foundry-error" role="alert"><XCircle size={15} /> {error} <button type="button" onClick={() => void runCheck()}>Retry</button></p>}
-      {stale && !checking && !error && <p className="foundry-stale" role="status">The recipe changed since this check, so it runs again when you pause. <button type="button" onClick={() => void runCheck()}>Re-check now</button></p>}
       {built && !stale && <p className="foundry-built" role="status"><CheckCircle2 size={15} /> Downloaded {built.filename} · {built.rows.toLocaleString()} rows · {bytes(built.size)}</p>}
+    </aside>
 
+    <div className="fa-main">
+      {checking && report && <div className="fa-progress" aria-hidden="true"><i /></div>}
       {!report ? <div className={`fa-report fa-idle${checking ? " is-checking" : ""}`} aria-busy={checking} aria-label="Feasibility report">
         <div className="fa-row">
-          <section className="fa-panel">
-            <header className="fa-head"><h2>Recipe</h2><span className="fa-verdict v-idle">{checking ? "Checking…" : "Not checked yet"}</span><span className="fa-head-note">nothing has been fetched</span></header>
-            <div className="fa-tiles">
-              <div className="is-wide"><small>Variables</small><strong>{variables.length}</strong><span>{variables.map(item => label(item.id)).join(" · ")}</span></div>
-              <div><small>Countries</small><strong>{countries.length}</strong><span>{published} of {variables.length * countries.length} series published</span></div>
-              <div><small>{interval === "M" ? "Months" : interval === "Q" ? "Quarters" : "Years"}</small><strong>{periods}</strong><span>{years[0]}–{years[1]} · {FREQUENCY[interval].toLowerCase()}</span></div>
-              <div><small>Up to</small><strong>{maxRows.toLocaleString()}</strong><span>rows, {layout} format</span></div>
-            </div>
-            <div className="fa-cta">
-              <button type="button" className="fa-run" onClick={() => void runCheck()} disabled={checking}>{checking ? <LoaderCircle size={17} className="spin" /> : <Sparkles size={17} />} {checking ? "Checking feasibility…" : "Run feasibility check"}</button>
-              <span>Reads the official series and writes nothing.</span>
-            </div>
-            <span className="fa-label">The check will confirm</span>
-            <ul className="fa-todo">{["Every variable is published for these countries and years", "Units kept as published, one per column", "Observed values only, nothing interpolated", "Source and series code on every row"].map(text => <li key={text}>{text}</li>)}</ul>
-          </section>
           <section className="fa-panel">
             <header className="fa-head"><h2>Coverage</h2><span className="fa-head-note">fills in after the check</span></header>
             <div className="foundry-heatmap-scroll"><table className="foundry-heatmap is-empty">
@@ -223,17 +226,17 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
               <tbody>{variables.map(item => <tr key={item.id}><th scope="row">{label(item.id)}</th>{heatCountries.map(code => <td key={code}>?</td>)}</tr>)}</tbody>
             </table></div>
           </section>
+          <section className="fa-panel">
+            <header className="fa-head"><h2>Preview</h2><span className="fa-head-note">first rows after the check</span></header>
+            <div className="fa-ghost" aria-hidden="true">{Array.from({ length: 5 }, (_, row) => <div key={row}>{Array.from({ length: 7 }, (_, column) => <i key={column} />)}</div>)}</div>
+          </section>
         </div>
-        <section className="fa-panel">
-          <header className="fa-head"><h2>Preview</h2><span className="fa-head-note">the first rows of your file appear here after the check</span></header>
-          <div className="fa-ghost" aria-hidden="true">{Array.from({ length: 5 }, (_, row) => <div key={row}>{Array.from({ length: 7 }, (_, column) => <i key={column} />)}</div>)}</div>
-        </section>
       </div> : <div className={`fa-report${stale || checking ? " is-faded" : ""}`} aria-busy={checking} aria-label="Feasibility report">
         <div className="fa-row">
           <section className="fa-panel">
             <header className="fa-head"><h2>Check</h2>
               <span className={`fa-verdict v-${report.verdict}`}>{report.verdict === "ready" ? <CheckCircle2 size={14} /> : report.verdict === "warnings" ? <AlertTriangle size={14} /> : <XCircle size={14} />}
-                {report.verdict === "ready" ? "Feasible · ready to forge" : report.verdict === "warnings" ? "Feasible · notes to read" : "Blocked · cannot be built as specified"}</span>
+                {report.verdict === "ready" ? "Feasible · ready to download" : report.verdict === "warnings" ? "Feasible · notes to read" : "Blocked · cannot be built as specified"}</span>
               <span className="fa-head-note">{report.checks.filter(item => item.status === "pass").length} passed · {report.checks.filter(item => item.status === "warn").length} warnings · {failing} blocking</span>
             </header>
             <ol className="foundry-checks" key={checkedKey}>
