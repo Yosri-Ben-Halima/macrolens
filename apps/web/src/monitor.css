@@ -273,3 +273,35 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 /* Ranking filter: same look as the globe variable menu, pushed right before the count. */
 :root:is(*, [data-theme]) .monitor-ranking .rank-filter { margin-left: auto; max-width: 52%; text-overflow: ellipsis; }
 :root:is(*, [data-theme]) .rank-empty { margin: 10px 12px; color: var(--mon-mute); font: 12px var(--mon-mono); }
+
+/* Ask in light mode: the base Ask styles are written for a dark panel, so light mode maps them to the theme colours. */
+:root[data-theme="light"]:not(#_) .assistant { --ask-text: var(--mon-ink); --ask-muted: var(--mon-mute); --ask-cyan: #4b5a63; --ask-cyan-soft: #36444c; --ask-ink: #ffffff; background: var(--mon-panel); border-color: var(--mon-line); border-left-color: var(--brand-green); color: var(--mon-ink); }
+:root[data-theme="light"]:not(#_) .assistant .assistant-title { background: var(--mon-panel-2); border-bottom-color: var(--mon-line); color: var(--mon-ink); }
+:root[data-theme="light"]:not(#_) .assistant .assistant-title h2, :root[data-theme="light"]:not(#_) .assistant .assistant-intro h3, :root[data-theme="light"]:not(#_) .assistant .markdown, :root[data-theme="light"]:not(#_) .assistant .tool-trace li, :root[data-theme="light"]:not(#_) .assistant .assistant-error strong, :root[data-theme="light"]:not(#_) .assistant .ask-input textarea, :root[data-theme="light"]:not(#_) .assistant .suggestions button:hover:not(:disabled) { color: var(--mon-ink); }
+:root[data-theme="light"]:not(#_) .assistant .assistant-mark { background: #0f17200d; box-shadow: inset 0 0 0 1px var(--mon-line); color: #15803d; }
+:root[data-theme="light"]:not(#_) .assistant :is(.assistant-title .icon-button, .assistant-hide) { color: var(--mon-mute); background: transparent; }
+:root[data-theme="light"]:not(#_) .assistant :is(.assistant-title .icon-button, .assistant-hide):hover { background: #0f172010 !important; }
+:root[data-theme="light"]:not(#_) .assistant .ask-context, :root[data-theme="light"]:not(#_) .assistant .ask-form { background: var(--mon-panel-2); border-color: var(--mon-line); }
+:root[data-theme="light"]:not(#_) .assistant :is(.ask-chip, .next-step) { background: var(--mon-panel); box-shadow: inset 0 0 0 1px var(--mon-line); color: var(--mon-ink); }
+:root[data-theme="light"]:not(#_) .assistant .next-step:hover:not(:disabled), :root[data-theme="light"]:not(#_) .assistant .ask-change:hover, :root[data-theme="light"]:not(#_) .assistant .retry-pill:hover:not(:disabled) { background: #0f172010; }
+:root[data-theme="light"]:not(#_) .assistant .ask-change { box-shadow: inset 0 0 0 1px #4b5a6366; }
+:root[data-theme="light"]:not(#_) .assistant .assistant-body { scrollbar-color: #0f172040 transparent; }
+:root[data-theme="light"]:not(#_) .assistant .assistant-body::-webkit-scrollbar-thumb { background: #0f172040; }
+:root[data-theme="light"]:not(#_) .assistant .suggestions, :root[data-theme="light"]:not(#_) .assistant .suggestions button { border-color: var(--mon-line); }
+:root[data-theme="light"]:not(#_) .assistant .suggestions button, :root[data-theme="light"]:not(#_) .assistant .turn-collapsed > summary { color: #2b3640; }
+:root[data-theme="light"]:not(#_) .assistant .suggestions button svg { color: #0f172059; }
+:root[data-theme="light"]:not(#_) .assistant .turn-collapsed > summary { background: var(--mon-panel-2); }
+:root[data-theme="light"]:not(#_) .assistant .markdown .citation { background: #0f172012; }
+:root[data-theme="light"]:not(#_) .assistant .stream-request-id, :root[data-theme="light"]:not(#_) .assistant .ask-hint, :root[data-theme="light"]:not(#_) .assistant .ask-input textarea::placeholder { color: var(--mon-mute); }
+:root[data-theme="light"]:not(#_) .assistant :is(.assistant-unavailable, .view-receipt-note, .answer .notice) { background: #d39b001f; color: #7a5200; }
+:root[data-theme="light"]:not(#_) .assistant .view-receipt { background: #16a34a14; box-shadow: inset 0 0 0 1px #16a34a55; color: #14532d; }
+:root[data-theme="light"]:not(#_) .assistant .view-receipt-eyebrow { color: #15803d; }
+:root[data-theme="light"]:not(#_) .assistant .view-receipt li span { color: #166534; }
+:root[data-theme="light"]:not(#_) .assistant .view-undo { background: #16a34a; color: #ffffff; box-shadow: none; }
+:root[data-theme="light"]:not(#_) .assistant :is(.assistant-error, .stream-stopped) { color: #9f1d12; }
+:root[data-theme="light"]:not(#_) .assistant .assistant-error { background: #dc26261a; box-shadow: inset 0 0 0 1px #dc262655; }
+:root[data-theme="light"]:not(#_) .assistant .retry-pill { background: #0f17200d; color: var(--mon-ink); }
+:root[data-theme="light"]:not(#_) .assistant .ask-input { background: var(--mon-panel); box-shadow: inset 0 0 0 1px var(--mon-line); }
+:root[data-theme="light"]:not(#_) .assistant .ask-input:focus-within { box-shadow: inset 0 0 0 2px #16a34a99; }
+:root[data-theme="light"]:not(#_) .assistant .ask-generating { background: #ffffffcc; }
+:root[data-theme="light"]:not(#_) .assistant .generated-chart { box-shadow: inset 0 0 0 1px var(--mon-line); }
