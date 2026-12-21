@@ -36,4 +36,11 @@ npm --prefix apps/web run build
 
 port="${PORT:-8000}"
 echo "MacroLens is starting at http://127.0.0.1:$port (Ctrl+C to stop)"
+# Open the default browser once the server accepts connections (desktop sessions only).
+if command -v xdg-open >/dev/null && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  ( for _ in $(seq 120); do
+      sleep 1
+      if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then xdg-open "http://127.0.0.1:$port" >/dev/null 2>&1; break; fi
+    done ) &
+fi
 exec uv run --no-dev uvicorn apps.api.app.main:app --host 127.0.0.1 --port "$port"

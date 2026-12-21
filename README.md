@@ -36,7 +36,7 @@ sed 's|^OPENROUTER_API_KEY=.*|OPENROUTER_API_KEY=sk-or-...|' .env.example > .env
 ./install.sh
 ```
 
-The first run takes a few minutes: it installs uv, Python 3.12 and, if the system has none or an older one, Node 22 into `.node/`, then builds the interface. When it prints `MacroLens is starting at http://127.0.0.1:8000`, open [http://localhost:8000](http://localhost:8000). Stop it with `Ctrl+C`; run `./install.sh` again to restart, or `PORT=9000 ./install.sh` if port 8000 is taken.
+The first run takes a few minutes: it installs uv, Python 3.12 and, if the system has none or an older one, Node 22 into `.node/`, then builds the interface. When it prints `MacroLens is starting at http://127.0.0.1:8000`, your default browser opens the app a few seconds later. If it does not (no desktop, or over SSH), open [http://localhost:8000](http://localhost:8000) yourself; over SSH, first forward the port with `ssh -L 8000:localhost:8000 <host>`. Stop it with `Ctrl+C`; run `./install.sh` again to restart, or `PORT=9000 ./install.sh` if port 8000 is taken.
 
 Manual setup requires Python 3.12+, uv and Node 22.12+.
 
