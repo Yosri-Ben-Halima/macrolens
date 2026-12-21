@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PRESETS } from "./country-groups";
 import { AlertTriangle, CheckCircle2, Download, LoaderCircle, RefreshCw, Sparkles, XCircle } from "lucide-react";
 import MultiSelect from "./MultiSelect";
 import YearRange from "./YearRange";
@@ -10,11 +11,6 @@ import "./data-foundry.css";
 import "./foundry-console.css";
 
 type Variable = { id: string; transform: string; base?: string };
-const PRESETS: Record<string, string[]> = {
-  G7: ["USA", "JPN", "DEU", "GBR", "FRA", "ITA", "CAN"],
-  BRICS: ["BRA", "RUS", "IND", "CHN", "ZAF"],
-  EU: ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"],
-};
 const HEATMAP_COUNTRIES = 12;
 const MAX_VARIABLES = 12;
 const PER_YEAR: Record<string, number> = { A: 1, Q: 4, M: 12 };

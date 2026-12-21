@@ -5,6 +5,7 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/countries-110m.json";
 import { api } from "./api";
+import { countryGroups } from "./country-groups";
 import { isoNumeric } from "./iso-numeric";
 import { binOf, binsFor } from "./map-bins";
 import type { Catalog, WorldValues } from "./types";
@@ -195,7 +196,10 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
   const legend = useMemo(() => [...classes].sort((a, b) => a.rank - b.rank), [classes]);
   const name = (code: string) => catalog.countries.find(item => item.code === code)?.label ?? code;
   const unit = data?.indicator.unit ?? "";
-  const ranked = useMemo(() => [...(data?.values ?? [])].sort((a, b) => b.value - a.value), [data]);
+  const groups = useMemo(() => countryGroups(catalog.countries), [catalog.countries]);
+  const [groupId, setGroupId] = useState("");
+  const group = groups.find(item => item.id === groupId);
+  const ranked = useMemo(() => (data?.values ?? []).filter(row => !group || group.codes.has(row.country)).sort((a, b) => b.value - a.value), [data, group]);
   const top = ranked.slice(0, 6);
   const selectedRank = ranked.findIndex(row => row.country === country);
   const rows = selectedRank >= 6 ? [...top, ranked[selectedRank]] : top;
@@ -234,7 +238,11 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
       </div>
     </section>
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>
-      <header className="monitor-head"><h2>Ranking · {label}</h2><span>{ranked.length} countries</span></header>
+      <header className="monitor-head"><h2>Ranking · {label}</h2><select className="map-variable rank-filter" aria-label="Filter ranking" value={groupId} onChange={event => setGroupId(event.target.value)}>
+        <option value="">All countries</option>
+        {["Groups", "Regions", "Income"].map(kind => <optgroup key={kind} label={kind}>{groups.filter(item => item.kind === kind).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}
+      </select><span>{ranked.length} countries</span></header>
+      {data && !ranked.length && <p className="rank-empty">No observations for this group.</p>}
       <ol>{rows.map(row => <li key={row.country} className={row.country === country ? "is-selected" : ""}>
         <button onClick={() => onCountry(row.country)}><span className="rank-n">{ranked.indexOf(row) + 1}</span><span className="rank-name" title={name(row.country)}>{name(row.country)}</span>
           <span className="rank-bar" aria-hidden="true"><i className={row.value < 0 ? "is-negative" : ""} style={{ width: `${Math.max(Math.abs(row.value) / best * 100, 2)}%` }} /></span>
