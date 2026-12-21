@@ -1,6 +1,6 @@
 /* Data Foundry as a console (mockup A): variables rail on the left, one settings bar on top, and the
    report area below that is never empty. ":root:is(*, [data-theme]) .fa" outranks older Foundry rules. */
-:root:is(*, [data-theme]) .fa { display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); gap: 8px; align-items: start; font-family: var(--mon-mono); color: var(--mon-ink); }
+:root:is(*, [data-theme]) .fa { --mon-cy: var(--brand-green); display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); gap: 8px; align-items: start; font-family: var(--mon-mono); color: var(--mon-ink); }
 :root:is(*, [data-theme]) .fa :is(.fa-rail, .fa-bar, .fa-panel) { background: var(--mon-panel); border: 1px solid var(--mon-line); border-radius: 4px; box-shadow: none; }
 
 /* Shared header: mono uppercase title, a chip, a quiet note on the right. */

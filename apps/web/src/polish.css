@@ -114,6 +114,6 @@ main.analysis { container-type: inline-size; }
 .assistant-hide:hover { background: #ffffff1f !important; }
 .assistant-drawer .assistant-hide { display: none; }
 .ask-restore { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: inline-flex; align-items: center; gap: 7px; padding: 11px 16px; border: 0; border-radius: 10px; background: var(--mon-cy); color: var(--mon-bg); font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px #12334c33; cursor: pointer; }
-.ask-restore:hover { background: #066b85; }
+.ask-restore:hover { background: #15803d; }
 @media (max-width: 1050px) { .ask-restore, .assistant-hide { display: none; } }
 @media (max-width: 650px) { .chart-ranges button { height: 32px; min-width: 36px; } }

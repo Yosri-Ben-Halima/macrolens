@@ -18,7 +18,7 @@
 .snapshot-metric .change-chip { --tone-base: var(--mon-mute); --tone-good: #06733a; --tone-bad: #b91c12; font-weight: 650; }
 .snapshot-metric .change-chip.tone-favorable { background: #c9f7dc; }
 .snapshot-metric .change-chip.tone-unfavorable { background: #ffd9d4; }
-.snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #062e1a; --tone-bad: #4a0a05; }
+.snapshot-metric.is-selected .change-chip { --tone-base: #e3f9ec; --tone-good: #062e1a; --tone-bad: #4a0a05; }
 .snapshot-metric.is-selected .change-chip.tone-favorable { background: #7af0ae; }
 .snapshot-metric.is-selected .change-chip.tone-unfavorable { background: #ffa59c; }
 .change-chip span { font-size: .85em; }
@@ -30,7 +30,7 @@
 :root[data-theme="dark"] .snapshot-strip { --tone-base: var(--mon-ink); --tone-good: #3ef08e; --tone-bad: #ff6a5e; }
 :root[data-theme="dark"] .snapshot-metric.is-selected { --tone-base: #0c2e46; --tone-good: #006b33; --tone-bad: #a8140b; }
 :root[data-theme="dark"] .snapshot-metric .change-chip { --tone-base: var(--mon-mute); --tone-good: #06733a; --tone-bad: #b91c12; }
-:root[data-theme="dark"] .snapshot-metric.is-selected .change-chip { --tone-base: #e3f9fc; --tone-good: #062e1a; --tone-bad: #4a0a05; }
+:root[data-theme="dark"] .snapshot-metric.is-selected .change-chip { --tone-base: #e3f9ec; --tone-good: #062e1a; --tone-bad: #4a0a05; }
 :root[data-theme="dark"] .category-metric .mini-trend.tone-neutral { --tone-base: var(--mon-mute); }
 
 /* Dark theme: metric labels and the trade-change figure were left in light-theme ink. */

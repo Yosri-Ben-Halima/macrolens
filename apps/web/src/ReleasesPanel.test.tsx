@@ -32,8 +32,11 @@ it("puts each country in a fixed, named class that does not move with the other 
   expect(binOf(0, growth)?.label).toBe("Weak growth");
   expect(binOf(5, growth)?.color).toBe("--map-best");
   expect(binOf(undefined, growth)).toBeUndefined();
-  expect(binOf(2, binsFor("inflation_cpi", []))?.label).toBe("Near 2% target");
-  expect(binOf(-1, binsFor("inflation_cpi", []))?.label).toBe("Deflation");
+  const cpi = binsFor("inflation_cpi", []);
+  const labels = ["Deflation (<0%)", "0–<1%", "1–<3%", "3–<6%", "6–<10%", "≥10%"];
+  expect([...cpi].sort((a, b) => a.rank - b.rank).map(bin => bin.label)).toEqual(labels);
+  expect([-0.01, 0, 1, 3, 6, 10].map(value => binOf(value, cpi)?.label)).toEqual(labels);
+  expect(binsFor("cpi_monthly", [])).toEqual(cpi);
   expect(binsFor("unknown", [1, 2, 3, 4, 5]).map(bin => bin.upTo)).toEqual([2, 3, 4, 5, Infinity]);
 });
 

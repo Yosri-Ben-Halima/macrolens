@@ -40,7 +40,7 @@
   font-weight: 400;
   font-size: 14px;
   --forest: #13273b;
-  --emerald: #004284;
+  --emerald: var(--brand-green);
   --mint: #e6eef6;
   --muted: #626a72;
   --line: #dfe3e7;
@@ -103,7 +103,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #2468ad;
+  outline: 3px solid var(--brand-green);
   outline-offset: 3px;
 }
 ::selection {
@@ -493,7 +493,7 @@ small,
   color: #143454;
 }
 .country-options input {
-  accent-color: #004284;
+  accent-color: var(--brand-green);
   width: 12px;
   height: 12px;
   margin: 0;
@@ -563,7 +563,7 @@ small,
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #134f8c;
+  background: #166534;
 }
 .data-status.warning {
   color: #89611e;

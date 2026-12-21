@@ -28,7 +28,7 @@ export default function SeriesStats({ series, catalog, range, hidden = [], onTog
   const unit = unitFor(series);
   const stats = seriesStats(series, range);
   const cell = (point: { value: number; period: string } | null) => point ? <>{formatValue(point.value, unit)} <small>{point.period}</small></> : "—";
-  return <table className="series-stats">
+  return <div className="series-stats-scroll"><table className="series-stats">
     <caption>{range ? `Observed values, ${range[0]} to ${range[1]}` : "Observed values"}</caption>
     <thead><tr><th scope="col">Country</th><th scope="col">Latest</th><th scope="col">Avg</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead>
     <tbody>{stats.map((row, index) => {
@@ -39,5 +39,5 @@ export default function SeriesStats({ series, catalog, range, hidden = [], onTog
       <td>{cell(row.latest)}</td><td>{formatValue(row.average, unit)}</td><td>{cell(row.min)}</td><td>{cell(row.max)}</td>
     </tr>;
     })}</tbody>
-  </table>;
+  </table></div>;
 }
