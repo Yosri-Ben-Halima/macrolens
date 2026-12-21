@@ -37,8 +37,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(api.catalog).mockResolvedValue(catalog);
   vi.mocked(api.capabilities).mockResolvedValue({
-    ai_enabled: false,
-    agent_mode: "disabled",
+    ai_enabled: true,
+    agent_mode: "live",
   });
   vi.mocked(api.overview).mockResolvedValue(overview);
   vi.mocked(api.series).mockImplementation(async (selection: Selection) =>

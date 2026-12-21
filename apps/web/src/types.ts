@@ -295,3 +295,20 @@ export const validBase = (frequency: string, base: string) => BASE_FORMAT[freque
 
 /** Country picker rows: code, name and flag. */
 export const countryOptions = (catalog: Catalog) => catalog.countries.map(item => ({ value: item.code, label: item.label, flag: item.iso2 }));
+export interface WorldValues {
+  indicator: Indicator;
+  values: { country: string; period: string; value: number }[];
+  warnings: string[];
+}
+export interface Release {
+  source: string;
+  kind: string;
+  title: string;
+  url: string;
+  published_at: string;
+}
+export interface ReleaseFeed {
+  items: Release[];
+  sources: Record<string, "ok" | "unavailable">;
+  retrieved_at: string;
+}

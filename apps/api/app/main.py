@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from packages.data import foundry
 from packages.data.catalog import ALL_COUNTRIES
+from packages.data.releases import Releases
 from packages.data.service import DataService, DomainError
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -185,9 +186,10 @@ class _ReleasingStream(StreamingResponse):
             self._release()
 
 
-def create_app(service=None):
+def create_app(service=None, releases=None):
     app = FastAPI(title="MacroLens", version="0.1.0")
     data = service if service is not None else DataService()
+    feed = releases if releases is not None else Releases()
     app.state.data = data
     rate_windows = OrderedDict()
     active_asks = set()
@@ -301,6 +303,25 @@ def create_app(service=None):
         cards = await asyncio.gather(*(card(item) for item in indicators))
         return {"country": country, "cards": cards, "warnings": list(dict.fromkeys(
             warning for item in cards for warning in item["warnings"]))}
+
+    @app.get("/api/v1/world/{indicator_id}")
+    async def world(indicator_id: str, refresh: bool = False):
+        """Each country's latest observation, for the Overview map and ranking."""
+        indicator = next((item for item in data.catalog()["indicators"] if item["id"] == indicator_id), None)
+        if indicator is None:
+            raise DomainError("unknown_indicator", "Unknown indicator id.", 404)
+        result = await selected(Selection(indicator_id=indicator_id, countries=indicator["countries"]), refresh)
+        latest = {}
+        for row in result["observations"]:
+            kept = latest.get(row["country"])
+            if row["value"] is not None and not row.get("quality_flag") and (not kept or row["period"] >= kept["period"]):
+                latest[row["country"]] = {"country": row["country"], "period": row["period"], "value": row["value"]}
+        return {"indicator": indicator, "values": list(latest.values()), "lineage": result["lineage"][0],
+                "warnings": result["warnings"]}
+
+    @app.get("/api/v1/releases")
+    async def releases_feed():
+        return await feed.latest()
 
     @app.get("/api/v1/series/{indicator_id}")
     async def series(indicator_id: str, countries: str = "FRA", start: str | None = None,
