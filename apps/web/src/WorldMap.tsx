@@ -59,7 +59,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
   const svg = useRef<SVGSVGElement>(null);
   const frame = useRef(0);
   const motion = useRef<{ kind: "drift"; v: Rotation } | { kind: "tween"; from: Rotation; to: Rotation; start: number; ms: number } | null>(null);
-  const drag = useRef<{ x: number; y: number; start: Rotation; moved: boolean; last: { x: number; y: number; t: number }; v: Rotation } | null>(null);
+  const drag = useRef<{ x: number; y: number; k: number; start: Rotation; moved: boolean; last: { x: number; y: number; t: number }; v: Rotation } | null>(null);
   const dragged = useRef(false);
   // Zoom eases toward its target each frame; drag and spin slow down as you zoom in.
   const zoom = useRef(1);
@@ -98,7 +98,8 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
     } else {
       const idle = now - touched.current - IDLE_DELAY;
       const spinning = !reduced && !over.current && !drag.current && visible.current && idle > 0;
-      if (!spinning && !zooming) return !reduced;
+      // A drag redraws every frame, so the globe follows the pointer instead of jumping on release.
+      if (!spinning && !zooming && !drag.current?.moved) return !reduced;
       if (spinning) rotation.current = [rotation.current[0] + Math.min(idle / 1500, 1) * dt * SPIN_DEG_PER_MS / zoom.current, rotation.current[1]];
     }
     draw();
@@ -131,7 +132,9 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
     motion.current = null;
     touched.current = performance.now();
     const now = performance.now();
-    drag.current = { x: event.clientX, y: event.clientY, start: rotation.current, moved: false, last: { x: event.clientX, y: event.clientY, t: now }, v: [0, 0] };
+    // Screen pixels to rotateBy units, so the point grabbed near the centre stays under the pointer at any size and zoom.
+    const k = (WIDTH / event.currentTarget.getBoundingClientRect().width) * (180 / Math.PI / RADIUS / 0.25) / zoom.current;
+    drag.current = { x: event.clientX, y: event.clientY, k, start: rotation.current, moved: false, last: { x: event.clientX, y: event.clientY, t: now }, v: [0, 0] };
     dragged.current = false;
   }
   function move(event: PointerEvent<SVGSVGElement>) {
@@ -145,7 +148,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
     const vx = (event.clientX - state.last.x) / dt * 16, vy = (event.clientY - state.last.y) / dt * 16;
     state.v = [state.v[0] * 0.5 + vx * 0.5, state.v[1] * 0.5 + vy * 0.5];
     state.last = { x: event.clientX, y: event.clientY, t: now };
-    rotation.current = rotateBy(state.start, dx / zoom.current, dy / zoom.current);
+    rotation.current = rotateBy(state.start, dx * state.k, dy * state.k);
     schedule();
   }
   function up() {
@@ -154,7 +157,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
     drag.current = null;
     touched.current = performance.now();
     if (state?.moved && !reduced && performance.now() - state.last.t < 80) {
-      motion.current = { kind: "drift", v: [state.v[0] * 0.25 / zoom.current, -state.v[1] * 0.25 / zoom.current] };
+      motion.current = { kind: "drift", v: [state.v[0] * 0.25 * state.k, -state.v[1] * 0.25 * state.k] };
       schedule();
     }
   }
@@ -240,7 +243,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
     <section className="monitor-panel monitor-ranking" aria-label={`${label} ranking`}>
       <header className="monitor-head"><h2>Ranking · {label}</h2><select className="map-variable rank-filter" aria-label="Filter ranking" value={groupId} onChange={event => setGroupId(event.target.value)}>
         <option value="">All countries</option>
-        {["Groups", "Regions", "Income"].map(kind => <optgroup key={kind} label={kind}>{groups.filter(item => item.kind === kind).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}
+        {["Groups", "Regions"].map(kind => <optgroup key={kind} label={kind}>{groups.filter(item => item.kind === kind).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}
       </select><span>{ranked.length} countries</span></header>
       {data && !ranked.length && <p className="rank-empty">No observations for this group.</p>}
       <ol>{rows.map(row => <li key={row.country} className={row.country === country ? "is-selected" : ""}>

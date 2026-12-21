@@ -8,13 +8,11 @@ export const PRESETS: Record<string, string[]> = {
 
 export interface CountryGroup { id: string; label: string; kind: string; codes: Set<string> }
 
-/** Ranking filters: the named groups, then World Bank regions and income groups found in the catalog. */
+/** Ranking filters: the named groups, then the World Bank regions found in the catalog. */
 export function countryGroups(countries: Country[]): CountryGroup[] {
-  const by = (kind: string, key: "region" | "income") => [...new Set(countries.map(item => item[key]).filter(Boolean) as string[])].sort()
-    .map(value => ({ id: `${key}:${value}`, label: value, kind, codes: new Set(countries.filter(item => item[key] === value).map(item => item.code)) }));
+  const regions = [...new Set(countries.map(item => item.region).filter(Boolean) as string[])].sort();
   return [
     ...Object.entries(PRESETS).map(([name, codes]) => ({ id: `group:${name}`, label: name, kind: "Groups", codes: new Set(codes) })),
-    ...by("Regions", "region"),
-    ...by("Income", "income"),
+    ...regions.map(region => ({ id: `region:${region}`, label: region, kind: "Regions", codes: new Set(countries.filter(item => item.region === region).map(item => item.code)) })),
   ];
 }
