@@ -99,22 +99,13 @@ def test_resolved_range_years_are_not_measurements():
     assert "2019" in render(section, run)
 
 
-def test_provider_selection(monkeypatch):
+def test_provider_is_openrouter(monkeypatch):
     from packages.agent.service import provider
-    for name in ("AGENT_PROVIDER", "AGENT_MODEL", "GROQ_MODEL"):
-        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("AGENT_MODEL", raising=False)
     assert provider() == ("openrouter", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b")
-    monkeypatch.setenv("AGENT_PROVIDER", "groq")
-    assert provider() == ("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b")
-    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
     monkeypatch.setenv("AGENT_MODEL", "some/model")
-    assert provider()[1:] == ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "some/model")
-    monkeypatch.setenv("AGENT_PROVIDER", "nope")
-    try:
-        provider()
-    except ValueError:
-        return
-    raise AssertionError("unknown provider accepted")
+    assert provider()[3] == "some/model"
+
 
 
 def test_sections_and_next_steps_sent_as_json_text_are_unwrapped():

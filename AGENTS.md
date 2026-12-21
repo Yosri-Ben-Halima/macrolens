@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and TradingView Lightweight Charts; `apps/api/app/` owns REST/SSE, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded Groq tool calling.
+MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and TradingView Lightweight Charts; `apps/api/app/` owns REST/SSE, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded OpenRouter tool calling.
 
 Python tests live in `tests/unit/` and `tests/integration/`; frontend tests and Playwright scenarios live under `apps/web/`. `scripts/snapshot_data.py` regenerates public-data bundles. Root Docker/Render/CI files are executable; `macrolens-engineering/` preserves specifications, research and legacy templates.
 
@@ -23,7 +23,7 @@ Use four-space Python indentation, snake_case functions/modules and PascalCase c
 
 ## Testing Guidelines
 
-Use Pytest for backend contracts and numerical edge cases, Vitest for frontend behavior, and Playwright for the user journey. Name Python tests `test_*.py`. Cover missing periods, invalid transforms, source failures, provenance, stale UI responses and agent validation/budgets. Mock remote services in CI; check live data and live Groq separately. Fixture/fallback output never proves live model execution.
+Use Pytest for backend contracts and numerical edge cases, Vitest for frontend behavior, and Playwright for the user journey. Name Python tests `test_*.py`. Cover missing periods, invalid transforms, source failures, provenance, stale UI responses and agent validation/budgets. Mock remote services in CI; check live data and live OpenRouter calls separately. Fixture/fallback output never proves live model execution.
 
 ## Commits, Reviews & Configuration
 

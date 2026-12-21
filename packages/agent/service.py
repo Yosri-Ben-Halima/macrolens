@@ -43,33 +43,21 @@ MAX_CALLS = 6
 TIMEOUT_SECONDS = 30
 # Decided in "Set the retry and fallback policy": waiting for a retry may not push the answer past 20 s.
 RETRY_BUDGET_SECONDS = 20
-# About 3.5K tokens: well inside Groq's 8K tokens-per-minute cap, with room for app state and the answer schema.
-MAX_INPUT_BYTES = 13000
-# Without Groq's per-minute cap a request may carry more history: models that call one tool per round need it.
-WIDE_INPUT_BYTES = 40000
-# Reasoning models spend part of this on reasoning; 2K still fits Groq's 8K tokens-per-minute cap with the request.
-MAX_OUTPUT_TOKENS = 2000
-# Providers without Groq's per-minute cap get more room: some reasoning models spend over 2K tokens before answering.
-WIDE_OUTPUT_TOKENS = 8000
+# Enough history for models that call one tool per round; the byte ceiling bounds token input.
+MAX_INPUT_BYTES = 40000
+# Some reasoning models spend over 2K tokens before answering.
+MAX_OUTPUT_TOKENS = 8000
 _MODEL_SLOTS = asyncio.Semaphore(2)
-# OpenAI-compatible chat endpoints. AGENT_PROVIDER picks one; AGENT_MODEL overrides its default model.
+# OpenRouter's OpenAI-compatible chat endpoint; AGENT_MODEL overrides the default model.
 # The default is Nemotron 3 Ultra on OpenRouter's paid endpoint, chosen in the v2 model race
 # (docs/evidence/race-v2-2026-11-15.md): free endpoints were too unreliable for a live demo.
-_PROVIDERS = {
-    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b"),
-    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", "nvidia/nemotron-3-ultra-550b-a55b"),
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY", "gemini-3.8-flash"),
-}
+_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+_DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 
 
 def provider():
-    """Return (name, endpoint, key environment variable, model) for the configured provider."""
-    name = (os.getenv("AGENT_PROVIDER") or "openrouter").strip().lower()
-    if name not in _PROVIDERS:
-        raise ValueError(f"Unknown AGENT_PROVIDER {name!r}; choose one of {', '.join(_PROVIDERS)}.")
-    endpoint, key_env, default_model = _PROVIDERS[name]
-    model = os.getenv("AGENT_MODEL") or (os.getenv("GROQ_MODEL") if name == "groq" else None) or default_model
-    return name, endpoint, key_env, model
+    """Return (name, endpoint, key environment variable, model)."""
+    return "openrouter", _ENDPOINT, "OPENROUTER_API_KEY", os.getenv("AGENT_MODEL") or _DEFAULT_MODEL
 _PROMPTS = Path(__file__).with_name("prompts")
 _PERIOD = ANY_PERIOD
 
@@ -135,7 +123,7 @@ def capabilities():
             "provider": name if mode == "live" else None,
             "model": model if mode == "live" else None,
             "limits": {"rounds": MAX_ROUNDS, "tool_calls": MAX_CALLS, "seconds": TIMEOUT_SECONDS,
-                       "concurrent_model_requests": 2, "request_bytes": MAX_INPUT_BYTES if name == "groq" else WIDE_INPUT_BYTES}}
+                       "concurrent_model_requests": 2, "request_bytes": MAX_INPUT_BYTES}}
 
 
 def _selection(context):
@@ -690,7 +678,7 @@ _NO_FORCED_TOOL = set()
 def _body(messages, tools, require_tool=False, *, compose=None):
     body = {"model": provider()[3], "messages": copy.deepcopy(messages),
             "tools": tools, "tool_choice": "required" if require_tool else "auto", "stream": True, "stream_options": {"include_usage": True},
-            "temperature": 0.1, "max_completion_tokens": MAX_OUTPUT_TOKENS if provider()[0] == "groq" else WIDE_OUTPUT_TOKENS}
+            "temperature": 0.1, "max_completion_tokens": MAX_OUTPUT_TOKENS}
     if not tools:
         body.pop("tools")
         body.pop("tool_choice")
@@ -718,7 +706,7 @@ def _body(messages, tools, require_tool=False, *, compose=None):
     elif body["model"].startswith("qwen/qwen3.8"):
         body["reasoning_effort"] = "none"
     # The byte ceiling conservatively bounds token input without guessing English token ratios.
-    limit = MAX_INPUT_BYTES if provider()[0] == "groq" else WIDE_INPUT_BYTES
+    limit = MAX_INPUT_BYTES
     while len(_json(body).encode()) > limit:
         shortened = False
         for item in body["messages"][1:]:
@@ -898,9 +886,6 @@ async def _model_turn(client, body, run):
                             raise NarrativeFailure(emitted, draft, "The provider rejected the answer format.")
                         raise ProviderFailure("The AI provider interrupted this analysis. Retry shortly.")
                     usage = event.get("usage")
-                    groq = event.get("x_groq")
-                    if not isinstance(usage, dict):
-                        usage = groq.get("usage", {}) if isinstance(groq, dict) else {}
                     if not isinstance(usage, dict):
                         usage = {}
                     for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
