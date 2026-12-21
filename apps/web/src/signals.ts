@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 /**
  * How Overview colours a number: favourable, unfavourable or neutral, with a strength from 0 to 1 that drives
  * a colour gradient. Colour is only used where an indicator's direction has a conventional reading
- * (DESIGN.md: no economic good/bad colours without semantic justification); everything else stays neutral.
+ * (no economic good/bad colours without semantic justification); everything else stays neutral.
  * Colour is never the only cue: every tone carries a sentence explaining it.
  */
 export type Tone = "favorable" | "unfavorable" | "neutral";

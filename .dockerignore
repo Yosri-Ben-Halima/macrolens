@@ -10,7 +10,6 @@ apps/web/dist
 .ruff_cache
 **/__pycache__
 tests
-macrolens-engineering
 docs
 test-results
 playwright-report

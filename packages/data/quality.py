@@ -1,8 +1,8 @@
 """Published values that were checked and found not to be measurements.
 
 Each value stays as the provider published it. The row gets a ``quality_flag`` and a ``quality_note``,
-and calculations skip it (see ``is_usable``). Evidence: ``research/gap-audit-2026-11-15`` and the
-2026-11-16 inspection recorded in ``macrolens-engineering/docs/03``. Only confirmed cases are listed;
+and calculations skip it (see ``is_usable``). Evidence: the 2026-11-15 gap audit and the
+2026-11-16 data inspection. Only confirmed cases are listed;
 unverified zeros (AGO 1982, ASM 2011 and FJI 1966 GDP growth) are left unflagged.
 """
 

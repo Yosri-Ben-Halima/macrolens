@@ -48,7 +48,6 @@ test("Ask displays provider cooldown without presenting it as an analysis", asyn
   await expect(ask.getByText("Guided fallback", { exact: true })).toHaveCount(0);
   await expect(ask.locator(".live-activity summary")).toContainText("Reasoning");
   await expect(ask.getByRole("button", { name: "Retry question", exact: true })).toBeEnabled({ timeout: 4000 });
-  await page.screenshot({ path: "../../docs/evidence/ask-provider-cooldown.png" });
 });
 
 test("Ask source inspection shows a dated official report and its original link", async ({ page }, info) => {
@@ -69,7 +68,6 @@ test("Ask source inspection shows a dated official report and its original link"
   const inspector = page.getByRole("dialog", { name: "Sources & calculations", exact: true });
   await expect(inspector.getByText("World Bank · Published 2024-05-01")).toBeVisible();
   await expect(inspector.getByRole("link", { name: "Read original report" })).toHaveAttribute("href", "https://documents.worldbank.org/curated/en/123");
-  await page.screenshot({ path: "../../docs/evidence/ask-official-context.png" });
 });
 
 test("Ask keeps tool activity, follow-ups, sources and reading position", async ({ page }, info) => {
@@ -97,7 +95,6 @@ test("Ask keeps tool activity, follow-ups, sources and reading position", async 
   await expect(ask.locator(".answer .markdown").first()).not.toBeEmpty();
   await expect(ask.getByRole("button", { name: /Inspect source/ }).first()).toBeVisible();
   await ask.locator(".answer-label").first().scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `../../docs/evidence/ask-${info.project.name === "mobile" ? "mobile" : "desktop"}.png` });
   await info.attach("ask-ui-metrics", { contentType: "application/json", body: JSON.stringify(await ask.evaluate(element => ({
     answerFont: getComputedStyle(element.querySelector(".markdown")!).fontSize,
     controls: [...element.querySelectorAll("button, summary, textarea")].map(control => ({ label: control.getAttribute("aria-label") ?? control.textContent?.trim(), width: control.getBoundingClientRect().width, height: control.getBoundingClientRect().height })).filter(control => control.width > 0),

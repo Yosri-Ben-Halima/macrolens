@@ -26,7 +26,7 @@ from packages.data.service import DataService, DomainError
 
 ROOT = Path(__file__).resolve().parents[3]
 # Local settings live in one file; real environment variables (Render) win over it.
-load_dotenv(ROOT / "macrolens-engineering" / ".env")
+load_dotenv(ROOT / ".env")
 logger = logging.getLogger("macrolens")
 PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]))?$")
 
