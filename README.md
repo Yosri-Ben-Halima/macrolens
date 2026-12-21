@@ -6,6 +6,8 @@ Explore official macroeconomic data, compare countries, inspect calculations and
 
 These steps install and start MacroLens with the Ask assistant on Claude Sonnet 5.5 through OpenRouter. You need `git`, `bash` and `curl` (or `wget`), an internet connection and an OpenRouter API key. No sudo, Python or Node install is needed: the script fetches what it uses into the project folder and `~/.local/bin`.
 
+You may also inspect app directly on <https://macrolens-app.onrender.com> where it is deployed.
+
 **1. Clone the repository (main branch)**
 
 ```bash
@@ -20,7 +22,7 @@ cp .env.example .env
 nano .env
 ```
 
-Paste the key after `OPENROUTER_API_KEY=` on the same line, with no spaces or quotes, then save (`Ctrl+O`, `Enter`, `Ctrl+X`). The file already selects the model with `AGENT_MODEL=anthropic/claude-sonnet-5.5`. It is ignored by git, so the key never leaves the machine, and it is read only by the server: the browser never sees it.
+Paste the key after `OPENROUTER_API_KEY=` on the same line, with no spaces or quotes, then save (`Ctrl+O`, `Enter`, `Ctrl+X`). The file already selects the model with `AGENT_MODEL=anthropic/claude-sonnet-5.5`.
 
 Or do both in one command, replacing `sk-or-...` with the key:
 
@@ -35,10 +37,6 @@ sed 's|^OPENROUTER_API_KEY=.*|OPENROUTER_API_KEY=sk-or-...|' .env.example > .env
 ```
 
 The first run takes a few minutes: it installs uv, Python 3.12 and, if the system has none or an older one, Node 22 into `.node/`, then builds the interface. When it prints `MacroLens is starting at http://127.0.0.1:8000`, open [http://localhost:8000](http://localhost:8000). Stop it with `Ctrl+C`; run `./install.sh` again to restart, or `PORT=9000 ./install.sh` if port 8000 is taken.
-
-**4. Check that Ask uses Claude Sonnet**
-
-The bottom of the Ask pane shows `MODEL anthropic/claude-sonnet-5.5 · OpenRouter`. Try "Analyse France's economy" or "Compare GDP growth in France and Germany". If the pane says AI answers are turned off, the key is missing from `.env`: fix it and restart with `./install.sh`. Without a key the rest of the app still works.
 
 Manual setup requires Python 3.12+, uv and Node 22.12+.
 
