@@ -707,7 +707,7 @@ async def test_opt_in_evaluation_records_rejected_public_draft_without_publishin
     assert not result["fallback"]
     assert rejected[0]["draft"] == "France grew 999 percent."
     assert rejected[0]["reason"] == "Numerical statements must use verified fact markers."
-    assert "999" not in agent._json(result)
+    assert "999 percent" not in agent._json(result)  # the bare digits can appear in the random request id
     assert result["diagnostics"]["rejections"] == [rejected[0]["reason"]]
 
 
