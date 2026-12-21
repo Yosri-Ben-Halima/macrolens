@@ -80,8 +80,9 @@ def parse_rss(raw, source, host, today=None):
         if title and url and published.date() <= today:
             # Central-bank feeds title speeches and interviews "Speaker: Topic".
             kind = "Interview" if re.match(r"[^:]{3,60}: Interview", title) else "Speech" if re.match(r"[A-Z][\w.' -]{2,40}: ", title) else "Press release"
+            summary = _plain(item.findtext("description"), 300)
             items.append({"source": source, "kind": kind, "title": title, "url": url,
-                          "published_at": published.isoformat()})
+                          "published_at": published.isoformat(), **({"summary": summary} if summary and summary != title else {})})
     return items
 
 
