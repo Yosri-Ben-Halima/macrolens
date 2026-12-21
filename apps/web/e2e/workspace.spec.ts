@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }, info) => {
     await route.continue({ url: url.href });
   });
 });
-test("Explore merges variable plots, country choice, range buttons and sources", async ({ page }, info) => {
+test("Explore merges variable plots, country choice, range buttons and sources", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Macroeconomics", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Explore", exact: true }).click();
@@ -32,7 +32,6 @@ test("Explore merges variable plots, country choice, range buttons and sources",
   await expect(page.getByRole("dialog").getByText("Executed calculation")).toBeVisible();
   await page.getByRole("button", { name: "Close sources" }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
-  await page.screenshot({ path: `../../docs/evidence/explore-${info.project.name}.png`, fullPage: true });
 });
 test("Ask uses the focused plot and opens its generated chart in Explore", async ({ page }, info) => {
   await page.goto("/explore");

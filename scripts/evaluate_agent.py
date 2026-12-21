@@ -382,7 +382,7 @@ async def evaluate(case, result, service):
 
 
 async def run(args):
-    load_dotenv(ROOT / "macrolens-engineering" / ".env")
+    load_dotenv(ROOT / ".env")
     _, _, key_env, model = provider()
     if os.getenv("AGENT_MODE") == "fixture" or not os.getenv(key_env):
         raise ValueError(f"Live evaluation requires {key_env} and AGENT_MODE other than fixture.")
@@ -462,7 +462,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Explicitly authorize real model calls")
     parser.add_argument("--interval", type=float, default=40, help="Seconds between real queries")
-    parser.add_argument("--output", default="docs/evidence/agent-acceptance-live.json")
+    parser.add_argument("--output", default="agent-acceptance-live.json")
     parser.add_argument("--suite", default="tests/fixtures/agent_acceptance.json", help="Acceptance fixture JSON path")
     parser.add_argument("--runs", type=int, default=1, help="Repeat the selected cases this many times (the acceptance bar uses 3)")
     parser.add_argument("--timeout", type=float, default=None, help="Override the agent's per-answer time budget for this evaluation (recorded in the output)")

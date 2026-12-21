@@ -1,6 +1,6 @@
 /*
  * UI audit fixes, loaded last so they settle the cascade from styles.css and redesign.css.
- * Floors: 11px for supporting text, 12px for analytical labels (DESIGN.md); 4.5:1 contrast for small text;
+ * Floors: 11px for supporting text, 12px for analytical labels; 4.5:1 contrast for small text;
  * at least 24px hit areas on desktop and 32px on phones.
  */
 

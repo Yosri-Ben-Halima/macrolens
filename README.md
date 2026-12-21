@@ -2,15 +2,43 @@
 
 Explore official macroeconomic data, compare countries, inspect calculations and sources, download charts as PNG, and ask an evidence-backed assistant.
 
-## Run locally
+## Run locally (Linux)
 
-On Linux, one command installs everything without sudo and starts the app at [localhost:8000](http://localhost:8000):
+These steps install and start MacroLens with the Ask assistant on Claude Sonnet 5.5 through OpenRouter. You need `git`, `bash` and `curl` (or `wget`), an internet connection and an OpenRouter API key. No sudo, Python or Node install is needed: the script fetches what it uses into the project folder and `~/.local/bin`.
+
+**1. Clone the repository (main branch)**
+
+```bash
+git clone https://github.com/Yosri-Ben-Halima/macrolens.git
+cd macrolens
+```
+
+**2. Create the settings file and put the API key in it**
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Paste the key after `OPENROUTER_API_KEY=` on the same line, with no spaces or quotes, then save (`Ctrl+O`, `Enter`, `Ctrl+X`). The file already selects the model with `AGENT_MODEL=anthropic/claude-sonnet-5.5`. It is ignored by git, so the key never leaves the machine, and it is read only by the server: the browser never sees it.
+
+Or do both in one command, replacing `sk-or-...` with the key:
+
+```bash
+sed 's|^OPENROUTER_API_KEY=.*|OPENROUTER_API_KEY=sk-or-...|' .env.example > .env
+```
+
+**3. Install and start**
 
 ```bash
 ./install.sh
 ```
 
-It needs only `curl` or `wget`. It installs uv if missing, lets uv fetch Python 3.12, and downloads Node 22 into `.node/` when the system Node is missing or older than 22.12. Run it again to restart; use `PORT=9000 ./install.sh` if port 8000 is taken. To enable the assistant, add `OPENROUTER_API_KEY` to the `.env` it creates.
+The first run takes a few minutes: it installs uv, Python 3.12 and, if the system has none or an older one, Node 22 into `.node/`, then builds the interface. When it prints `MacroLens is starting at http://127.0.0.1:8000`, open [http://localhost:8000](http://localhost:8000). Stop it with `Ctrl+C`; run `./install.sh` again to restart, or `PORT=9000 ./install.sh` if port 8000 is taken.
+
+**4. Check that Ask uses Claude Sonnet**
+
+The bottom of the Ask pane shows `MODEL anthropic/claude-sonnet-5.5 · OpenRouter`. Try "Analyse France's economy" or "Compare GDP growth in France and Germany". If the pane says AI answers are turned off, the key is missing from `.env`: fix it and restart with `./install.sh`. Without a key the rest of the app still works.
 
 Manual setup requires Python 3.12+, uv and Node 22.12+.
 
@@ -29,7 +57,7 @@ For frontend development, run `uv run uvicorn apps.api.app.main:app --port 8000`
 
 ## Assistant configuration
 
-Ask runs on OpenRouter only. Locally, settings live in one file: copy `macrolens-engineering/.env.example` to the ignored `macrolens-engineering/.env` (`install.sh` does this) and set `OPENROUTER_API_KEY`; there is no root `.env`. Real environment variables win over the file, which is how Render supplies them (`render.yaml`, with the key entered in the dashboard). The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_MODEL` overrides it. For the demo, set `AGENT_MODEL=anthropic/claude-sonnet-5.5`: it gave the best answers in the race (33/36), at about five times the cost. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
+Ask runs on OpenRouter only. Locally, settings live in the ignored root `.env`, created from `.env.example` (`install.sh` copies it if missing); `.env.example` lists every setting the server reads, with its default. Real environment variables win over the file, which is how Render supplies them (`render.yaml`, with the key entered in the dashboard). `.env.example` selects Claude Sonnet 5.5 (`AGENT_MODEL=anthropic/claude-sonnet-5.5`), which gave the best answers in the model race (33/36). With `AGENT_MODEL` empty the server uses Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), about five times cheaper. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
 
 `AGENT_MODE=fixture` is a server-only, explicitly labelled deterministic test mode. Use `AGENT_MODE=live` for real integration. Conversation context stays in the current browser session; there are no accounts or persistent chat database.
 
@@ -66,7 +94,7 @@ E2E uses controlled responses rather than live model calls. Release evidence sep
 
 ```powershell
 docker build -t macrolens .
-docker run --rm -p 10000:10000 --env-file macrolens-engineering/.env macrolens
+docker run --rm -p 10000:10000 --env-file .env macrolens
 ```
 
 Root `render.yaml` is a Render Blueprint with two free services from this repository. Both use `/health/ready` and deploy only after CI passes (`checksPass`).
@@ -84,13 +112,9 @@ Free services share 750 instance hours a month and sleep after 15 idle minutes, 
 
 CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live model availability. Verify readiness and the complete public journey after deployment.
 
-## Project and planning
+## Project
 
-- [Implementation epic](https://github.com/Yosri-Ben-Halima/macrolens/issues/9) and [approved contract](docs/plans/mvp-implementation.md).
-- [Engineering blueprint](macrolens-engineering/README.md), [research](macrolens-engineering/docs/12-SHERLOCK-RESEARCH.md), [API feasibility](macrolens-engineering/docs/13-DATA-API-FEASIBILITY.md).
-- [Contributor guide](AGENTS.md) and [domain glossary](CONTEXT.md).
-
-`apps/` and `packages/` contain the executable application. Root Docker/Render/CI files are authoritative; `macrolens-engineering/` preserves specifications and legacy templates.
+`apps/` (FastAPI API and React interface) and `packages/` (data, analytics, agent) are the application; `tests/` and `apps/web/e2e/` test it; `scripts/` refreshes data snapshots and evaluates the agent. See the [contributor guide](AGENTS.md). The pre-cleanup history (specifications, research, run evidence) is kept on the `main-legacy` branch.
 
 ### Agent quality evaluation
 

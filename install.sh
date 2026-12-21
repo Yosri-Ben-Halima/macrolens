@@ -32,7 +32,7 @@ uv sync --locked --no-dev
 npm --prefix apps/web ci --no-audit --no-fund
 npm --prefix apps/web run build
 
-[ -f macrolens-engineering/.env ] || cp macrolens-engineering/.env.example macrolens-engineering/.env  # add OPENROUTER_API_KEY there to enable Ask
+[ -f .env ] || cp .env.example .env  # add OPENROUTER_API_KEY there to enable Ask
 
 port="${PORT:-8000}"
 echo "MacroLens is starting at http://127.0.0.1:$port (Ctrl+C to stop)"

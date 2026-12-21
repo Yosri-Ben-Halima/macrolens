@@ -26,5 +26,4 @@ test("charts load full history, open on recent observations and offer range butt
   await page.keyboard.press("Escape");
   // Monthly data gets shorter spans.
   await expect(page.getByRole("group", { name: /10-year.*visible period/ }).getByRole("button")).toHaveText(["1Y", "3Y", "5Y", "10Y", "Max"]);
-  await page.screenshot({ path: `../../docs/evidence/full-history-${info.project.name}.png` });
 });

@@ -4,7 +4,7 @@
 
 MacroLens serves a React/TypeScript dashboard and FastAPI API from one origin. `apps/web/src/` owns the interface and TradingView Lightweight Charts; `apps/api/app/` owns REST/SSE, CSV, health checks and static hosting. `packages/data/` owns catalogs, provider parsing, caching and verified snapshots; `packages/analytics/` owns calculations; `packages/agent/` owns bounded OpenRouter tool calling.
 
-Python tests live in `tests/unit/` and `tests/integration/`; frontend tests and Playwright scenarios live under `apps/web/`. `scripts/snapshot_data.py` regenerates public-data bundles. Root Docker/Render/CI files are executable; `macrolens-engineering/` preserves specifications, research and legacy templates.
+Python tests live in `tests/unit/` and `tests/integration/`; frontend tests and Playwright scenarios live under `apps/web/`. `scripts/snapshot_data.py` regenerates public-data bundles. Root Docker/Render/CI files are executable. Local settings live in the ignored root `.env`, created from `.env.example`. Pre-cleanup specifications and research are on the `main-legacy` branch.
 
 ## Build, Test, and Development Commands
 
@@ -28,5 +28,3 @@ Use Pytest for backend contracts and numerical edge cases, Vitest for frontend b
 ## Commits, Reviews & Configuration
 
 Use concise imperative commit subjects. PRs describe behavior, link issues, report checks and limitations, and include screenshots for UI changes. Keep credentials local; shared examples contain placeholders. Preserve provider identity, periods, units, estimates and provenance. Review manifests and hashes when updating snapshots.
-
-Use [tracker operations](docs/agents/issue-tracker.md) and [domain documentation](docs/agents/domain.md) for planning and decisions.

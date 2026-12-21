@@ -49,8 +49,7 @@ MAX_INPUT_BYTES = 40000
 MAX_OUTPUT_TOKENS = 8000
 _MODEL_SLOTS = asyncio.Semaphore(2)
 # OpenRouter's OpenAI-compatible chat endpoint; AGENT_MODEL overrides the default model.
-# The default is Nemotron 3 Ultra on OpenRouter's paid endpoint, chosen in the v2 model race
-# (docs/evidence/race-v2-2026-11-15.md): free endpoints were too unreliable for a live demo.
+# The fallback is Nemotron 3 Ultra on OpenRouter's paid endpoint: free endpoints were too unreliable for a live demo.
 _ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 _DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 

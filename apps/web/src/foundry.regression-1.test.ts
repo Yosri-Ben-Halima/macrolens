@@ -1,6 +1,5 @@
 // Regression: ISSUE-002 — a mistyped or wrong-frequency index base surfaced the API's regex error
 // Found by /qa on 2026-11-19
-// Report: .gstack/qa-reports/qa-report-localhost-2026-11-19.md
 import { describe, expect, it } from "vitest";
 import { validBase } from "./types";
 
