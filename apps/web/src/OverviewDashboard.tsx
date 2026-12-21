@@ -67,7 +67,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onCoun
   const country = selection.countries[0];
   const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.source === "world_bank").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
   const [monthly, setMonthly] = useState<Series | null>(null);
-  // The globe shows one of the headline variables, picked from its own title menu; the tiles only display.
+  // The globe and ranking show one headline variable, picked by clicking its tile or from the globe's title menu.
   const [mapIndicator, setMapIndicator] = useState("gdp_growth");
   useEffect(() => {
     const controller = new AbortController();
@@ -94,11 +94,11 @@ export default function OverviewDashboard({ catalog, overview, selection, onCoun
     <section className="snapshot-strip" aria-label="Economic snapshot">
       <div className="snapshot-heading"><h1>Macroeconomics</h1><div className="snapshot-country"><MultiSelect single label="Overview country" options={countryOptions(catalog)} value={[country]} onChange={next => onCountry(next[0])} /></div><span>World Bank · annual observations</span><button onClick={onRefresh} className="snapshot-refresh" disabled={refreshing} aria-label="Refresh dashboard"><RefreshCw size={13} className={refreshing ? "spin" : ""} /></button></div>
       {error && <p className="dashboard-error" role="alert">{error}</p>}
-      <div className="snapshot-metrics">{cards.map(card => <div aria-label={card.indicator.label} role="group" className={`snapshot-metric ${mapIndicator === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id}>
+      <div className="snapshot-metrics">{cards.map(card => <button type="button" aria-label={`Show ${card.indicator.label} on the globe`} aria-pressed={mapIndicator === card.indicator.id} className={`snapshot-metric ${mapIndicator === card.indicator.id ? "is-selected" : ""}`} key={card.indicator.id} onClick={() => setMapIndicator(card.indicator.id)}>
         <span>{shortLabel(card.indicator)}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
         <ChangeChip card={card} />
         <MiniTrend card={card} />
-      </div>)}
+      </button>)}
       <div aria-label="Monthly CPI inflation" role="group" className="snapshot-metric">
         <span>CPI · monthly</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD` : "No monthly data"}</small>
         {monthlyCard && <MiniTrend card={monthlyCard} />}

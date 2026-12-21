@@ -3,6 +3,8 @@ export interface Country {
   label: string;
   /** ISO 3166 alpha-2, for the flag. */
   iso2?: string;
+  /** World Bank region, for filtering. */
+  region?: string;
 }
 export interface Indicator {
   availability?: Record<string, { start: string; end: string }>;

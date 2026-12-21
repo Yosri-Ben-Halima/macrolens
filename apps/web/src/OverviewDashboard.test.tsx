@@ -9,15 +9,16 @@ vi.mock("./ReleasesPanel", () => ({ default: () => null }));
 vi.mock("./api", () => ({ api: { series: vi.fn(async () => series("cpi_monthly")) } }));
 afterEach(cleanup);
 
-it("shows headline tiles that only display, and lets the globe title pick the variable", async () => {
+it("lets a headline tile or the globe title pick the globe variable, GDP growth first", async () => {
   render(<OverviewDashboard catalog={catalog} overview={overview} selection={{ indicator_id: "gdp_growth", countries: ["FRA"], transform: "level" }} onCountry={vi.fn()} onRefresh={vi.fn()} refreshing={false} error="" />);
   expect(screen.getByRole("region", { name: "Economic snapshot" })).toBeInTheDocument();
   expect(screen.queryByTestId("compact-chart")).not.toBeInTheDocument();
   expect(screen.getByRole("group", { name: "Monthly CPI inflation" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Select / })).not.toBeInTheDocument();
-  expect(screen.getByRole("group", { name: "GDP growth" })).toHaveClass("is-selected");
-  fireEvent.click(screen.getByRole("button", { name: "globe gdp_growth" }));
+  expect(screen.getByRole("button", { name: "Show GDP growth on the globe" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "globe gdp_growth" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Show Population on the globe" }));
   expect(screen.getByRole("button", { name: "globe population" })).toBeInTheDocument();
-  expect(screen.getByRole("group", { name: "Population" })).toHaveClass("is-selected");
+  expect(screen.getByRole("button", { name: "Show Population on the globe" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Show GDP growth on the globe" })).toHaveAttribute("aria-pressed", "false");
   expect(screen.queryByText(/Treasury|Nonfarm|Housing/)).not.toBeInTheDocument();
 });

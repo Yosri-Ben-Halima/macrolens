@@ -1,8 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DataFoundry from "./DataFoundry";
 import { catalog } from "./test-fixtures";
+import { api } from "./api";
+import type { FoundryReport } from "./types";
 
 vi.mock("./api", () => ({ api: { foundryCheck: vi.fn(), foundryBuild: vi.fn() } }));
 afterEach(cleanup);
@@ -37,8 +39,16 @@ describe("Variable search", () => {
     expect(screen.getByText("No variable matches “zzzz”.")).toBeInTheDocument();
   });
 
-  it("explains why Forge is off before any check", () => {
+  it("uses one button in block 4: check first, then download", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.foundryCheck).mockResolvedValue({ verdict: "ready", checks: [], coverage: [], lineage: [], preview: [], columns: [], stats: { rows: 420, columns: 6, periods: 20, completeness: 1, observed_cells: 420, grid_cells: 420 } } as unknown as FoundryReport);
     render(<DataFoundry catalog={catalog} />);
-    expect(screen.getByRole("button", { name: /Forge CSV/ })).toHaveAccessibleDescription("Run the check first");
+    const receipt = screen.getByRole("complementary", { name: "4. Check and download" });
+    expect(within(receipt).queryByRole("button", { name: /Download/ })).not.toBeInTheDocument();
+    const run = within(receipt).getByRole("button", { name: /Run feasibility check/ });
+    expect(run).toBeEnabled();
+    expect(run).toHaveAccessibleDescription(/writes nothing/);
+    await user.click(run);
+    expect(await within(receipt).findByRole("button", { name: "Download CSV" })).toHaveAccessibleDescription("420 rows · CSV");
   });
 });

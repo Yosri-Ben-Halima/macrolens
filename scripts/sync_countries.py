@@ -24,7 +24,8 @@ def sync_countries():
     for country in records:
         if country["region"]["id"] == "NA" or country["id"] in EXCLUDED:
             continue  # Regional/income aggregates are not countries or economies.
-        entry = {"code": country["id"], "label": LABELS.get(country["id"], country["name"]), "iso2": country["iso2Code"]}
+        entry = {"code": country["id"], "label": LABELS.get(country["id"], country["name"]), "iso2": country["iso2Code"],
+                 "region": country["region"]["value"].strip()}
         countries.append(entry)
     if len(countries) < 200 or len({c["code"] for c in countries}) != len(countries):
         raise ValueError("Official country catalog is incomplete or contains duplicates.")

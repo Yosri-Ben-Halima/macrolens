@@ -16,6 +16,6 @@ test("changing the globe variable clears stale rankings and recovers after a fai
   await variable.selectOption("population");
   await expect(ranking).toHaveAccessibleName("Population ranking");
   await expect(ranking.getByRole("button").first()).toBeVisible();
-  await expect(page.getByRole("group", { name: "Population", exact: true })).toHaveClass(/is-selected/);
+  await expect(page.getByRole("button", { name: "Show Population on the globe" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".monitor-map").getByRole("alert")).toHaveCount(0);
 });
