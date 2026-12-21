@@ -305,3 +305,4 @@ button.chart-legend-item { border: 0; background: none; padding: 2px 0; font: in
 :root[data-theme="light"]:not(#_) .assistant .ask-input:focus-within { box-shadow: inset 0 0 0 2px #16a34a99; }
 :root[data-theme="light"]:not(#_) .assistant .ask-generating { background: #ffffffcc; }
 :root[data-theme="light"]:not(#_) .assistant .generated-chart { box-shadow: inset 0 0 0 1px var(--mon-line); }
+:root[data-theme="light"]:not(#_) .assistant .ask-model span { box-shadow: inset 0 0 0 1px var(--mon-line); }

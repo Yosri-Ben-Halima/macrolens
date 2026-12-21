@@ -869,6 +869,9 @@ export default function Assistant({
         {!aiOff && <p className="ask-hint">
           Enter to send · Shift+Enter for a new line · Check sources before drawing conclusions.
         </p>}
+        {capabilities?.agent_mode === "live" && capabilities.model && <p className="ask-model" title="The model answering on this server">
+          <span>Model</span>{capabilities.model}{capabilities.provider === "openrouter" && " · OpenRouter"}
+        </p>}
       </form>
     </aside>
   );

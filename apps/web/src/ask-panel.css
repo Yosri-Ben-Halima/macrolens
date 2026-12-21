@@ -169,3 +169,6 @@
 /* Phone drawer */
 .assistant-drawer .assistant { height: 85dvh; max-height: 85dvh; min-height: 0; }
 .assistant-drawer .mobile-close { display: grid; }
+/* The model this server is provisioned with, as a small tag under the typing box. */
+.ask-model { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px auto 0; max-width: 100%; overflow: hidden; color: var(--ask-muted); font: 500 10.5px var(--mon-mono, ui-monospace, monospace); white-space: nowrap; text-overflow: ellipsis; }
+.ask-model span { padding: 1px 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--ask-glass-line); text-transform: uppercase; letter-spacing: .08em; }
