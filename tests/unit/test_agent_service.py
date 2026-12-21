@@ -60,14 +60,14 @@ def response(calls=None, content=None, deltas=None):
 
 @pytest.fixture(autouse=True)
 def settings(monkeypatch):
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("AGENT_MODE", raising=False)
     monkeypatch.setattr(agent, "_MODEL_SLOTS", asyncio.Semaphore(2))
 
 
 async def scripted(monkeypatch, replies, *, message="Summarize growth", data=None,
                    context=None, conversation=None, stream=False, on_rejected=None):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only-secret")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-secret")
     bodies = []
     data = data or Data()
 
@@ -97,7 +97,7 @@ async def test_missing_key_does_not_substitute_dashboard_analysis():
 
 async def test_fixture_is_explicit_and_never_calls_model(monkeypatch):
     monkeypatch.setenv("AGENT_MODE", "fixture")
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: pytest.fail("No network"))) as client:
         result = await agent.answer("Compare", CONTEXT, [], 0, Data(), client=client)
     assert result["fallback"] is True
@@ -270,7 +270,7 @@ async def test_compact_model_input_excludes_global_country_catalog_and_full_obse
 
 
 async def test_two_model_requests_in_flight_maximum(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     in_flight = peak = 0
 
     async def transport(_):
@@ -307,7 +307,7 @@ async def test_stream_orders_tools_and_emits_model_paragraphs_without_private_re
 
 @pytest.mark.parametrize("pending_tool", [False, True])
 async def test_timeout_finishes_activity_and_returns_grounded_evidence_only_if_fetched(monkeypatch, pending_tool):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     monkeypatch.setattr(agent, "TIMEOUT_SECONDS", 0.02)
 
     class PendingData(Data):
@@ -334,7 +334,7 @@ async def test_timeout_finishes_activity_and_returns_grounded_evidence_only_if_f
 
 @pytest.mark.parametrize("pending_tool", [False, True])
 async def test_closing_stream_cancels_pending_provider_or_data(monkeypatch, pending_tool):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     started, cancelled = asyncio.Event(), asyncio.Event()
 
     async def wait_until_cancelled():
@@ -418,7 +418,7 @@ async def test_data_failure_is_explicit_and_does_not_leak_provider_body(monkeypa
 
 
 async def test_stream_emits_public_answer_before_provider_finishes(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     release = asyncio.Event()
     finished = asyncio.Event()
 
@@ -751,7 +751,7 @@ async def test_structured_answer_assembles_selected_facts_and_natural_interpreta
 
 
 async def test_structured_sections_stream_before_provider_completion(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only")
     release, finished = asyncio.Event(), asyncio.Event()
 
     def chunk(arguments, initial=False):
@@ -958,7 +958,7 @@ async def test_economy_does_not_skip_planning_for_a_changed_country_or_single_ye
 
 
 async def test_provider_output_parse_failure_gets_a_repair_round(monkeypatch):
-    # Groq returns output_parse_failed when the model writes a stray note instead of a tool call.
+    # A provider returns output_parse_failed when the model writes a stray note instead of a tool call.
     error = httpx.Response(200, text='data: {"error":{"code":"output_parse_failed","failed_generation":"We have source info. Need answer."}}\n\n')
     result, _, _ = await scripted(monkeypatch, [response([call()]), error,
         response(content="GDP growth is published by the World Bank. [E1]")], message="What is the source of GDP growth?")
@@ -1025,11 +1025,8 @@ async def test_other_bad_requests_still_fall_back(monkeypatch):
     assert result["fallback"] and len(bodies) == 2
 
 
-def test_only_groq_keeps_the_small_output_cap(monkeypatch):
-    monkeypatch.setenv("AGENT_PROVIDER", "groq")
+def test_requests_use_the_output_cap():
     assert agent._body([], [])["max_completion_tokens"] == agent.MAX_OUTPUT_TOKENS
-    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
-    assert agent._body([], [])["max_completion_tokens"] == agent.WIDE_OUTPUT_TOKENS
 
 
 async def test_a_model_that_calls_one_tool_per_round_can_still_change_the_view_and_answer(monkeypatch):
@@ -1041,11 +1038,8 @@ async def test_a_model_that_calls_one_tool_per_round_can_still_change_the_view_a
     assert len(bodies) == 6
 
 
-def test_only_groq_keeps_the_small_input_cap(monkeypatch):
-    history = [{"role": "system", "content": "x"}, {"role": "user", "content": "y" * 20000}]
-    monkeypatch.setenv("AGENT_PROVIDER", "openrouter")
-    assert len(agent._json(agent._body(history, [])).encode()) > agent.MAX_INPUT_BYTES
-    monkeypatch.setenv("AGENT_PROVIDER", "groq")
+def test_long_history_is_trimmed_to_the_input_cap():
+    history = [{"role": "system", "content": "x"}, {"role": "user", "content": "y" * (agent.MAX_INPUT_BYTES + 10000)}]
     try:
         trimmed = agent._body(history, [])
     except ValueError:

@@ -29,7 +29,7 @@ For frontend development, run `uv run uvicorn apps.api.app.main:app --port 8000`
 
 ## Assistant configuration
 
-Copy `.env.example` to the ignored root `.env` and set `OPENROUTER_API_KEY` for live server-side tool calling. The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_PROVIDER=groq` with `GROQ_API_KEY` still works. For the demo, set `AGENT_MODEL=anthropic/claude-sonnet-5.5`: it gave the best answers in the race (33/36), at about five times the cost. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
+Ask runs on OpenRouter only. Locally, settings live in one file: copy `macrolens-engineering/.env.example` to the ignored `macrolens-engineering/.env` (`install.sh` does this) and set `OPENROUTER_API_KEY`; there is no root `.env`. Real environment variables win over the file, which is how Render supplies them (`render.yaml`, with the key entered in the dashboard). The default model is Nemotron 3 Ultra on OpenRouter's paid endpoint (`nvidia/nemotron-3-ultra-550b-a55b`), chosen in the [v2 model race](docs/evidence/race-v2-2026-11-15.md); `AGENT_MODEL` overrides it. For the demo, set `AGENT_MODEL=anthropic/claude-sonnet-5.5`: it gave the best answers in the race (33/36), at about five times the cost. Keys never reach the browser. Missing credentials display a configuration notice; provider failures display a labelled partial result when verified facts are available.
 
 `AGENT_MODE=fixture` is a server-only, explicitly labelled deterministic test mode. Use `AGENT_MODE=live` for real integration. Conversation context stays in the current browser session; there are no accounts or persistent chat database.
 
@@ -60,13 +60,13 @@ npm --prefix apps/web run test -- --run
 npm --prefix apps/web run test:e2e
 ```
 
-E2E uses controlled responses rather than live Groq quota. Release evidence separately demonstrates real source refresh and live model-selected tool execution.
+E2E uses controlled responses rather than live model calls. Release evidence separately demonstrates real source refresh and live model-selected tool execution.
 
 ## Container and Render
 
 ```powershell
 docker build -t macrolens .
-docker run --rm -p 10000:10000 --env-file .env macrolens
+docker run --rm -p 10000:10000 --env-file macrolens-engineering/.env macrolens
 ```
 
 Root `render.yaml` is a Render Blueprint with two free services from this repository. Both use `/health/ready` and deploy only after CI passes (`checksPass`).

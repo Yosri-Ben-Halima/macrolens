@@ -12,7 +12,7 @@ def client():
 
 
 def test_snapshot_dashboard_is_ready_without_upstream_or_ai(monkeypatch):
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     with client() as api:
         assert api.get("/health/live").status_code == 200
         assert api.get("/health/ready").status_code == 200
@@ -48,7 +48,7 @@ def test_context_validation():
 
 def test_fixture_ask_is_labelled_and_preserves_selection(monkeypatch):
     monkeypatch.setenv("AGENT_MODE", "fixture")
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     with client() as api:
         capabilities = api.get("/api/v1/runtime/capabilities").json()
         assert capabilities["agent_mode"] == "fixture"
@@ -64,7 +64,7 @@ def test_fixture_ask_is_labelled_and_preserves_selection(monkeypatch):
         assert "fixture" in str(result["warnings"]).lower()
 
 
-def test_api_unknown_routes_are_not_spa_and_ready_ignores_groq():
+def test_api_unknown_routes_are_not_spa_and_ready_ignores_the_model_provider():
     with client() as api:
         assert api.get("/api/v1/does-not-exist").status_code == 404
         assert api.get("/api/v1/runtime/capabilities").json()["providers"] == ["world_bank", "oecd"]
