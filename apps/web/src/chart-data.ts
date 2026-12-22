@@ -3,8 +3,8 @@ import type {
   UTCTimestamp,
   WhitespaceData,
 } from "lightweight-charts";
-import type { Series } from "./types";
-import { sourceName } from "./types";
+import type { Indicator, Observation, Series } from "./types";
+import { frequencyLabel, sourceName } from "./types";
 
 /** Annual (YYYY), quarterly (YYYY-Qn) and monthly (YYYY-MM) periods, placed at their first day. */
 export function periodToTime(period: string): UTCTimestamp {
@@ -79,12 +79,67 @@ export function exportSourceLines(series: Series, countryLabel: (code: string) =
   });
 }
 
-/**
- * Provider warnings worth showing in the interface. The standard note that missing observations stay gaps is
- * dropped: the chart already shows gaps as breaks, and Ask still receives the full warning list from the API.
- */
-export function displayWarnings(warnings: string[]): string[] {
-  return warnings.filter((warning) => !warning.startsWith("Missing observations remain gaps"));
+/** API warnings that `dataNotes` and `uncoveredNotes` restate with country names and exact periods. */
+const restated = /^(Missing observations remain gaps|Some published values are flagged|Some provider observations are estimates)|: requested (start|end) .* source (coverage|period) |: no observed values in the selected window|left as a gap\.$/;
+
+const interval = (start: string, end: string) => (start === end ? start : `${start}–${end}`);
+const list = new Intl.ListFormat("en-GB");
+
+/** Runs of consecutive rows that match, as "2003–2005, 2009". Rows are one country's, in period order, gaps included. */
+function runs(rows: Observation[], matches: (row: Observation) => boolean): string {
+  const found: [string, string][] = [];
+  rows.forEach((row, index) => {
+    if (!matches(row)) return;
+    if (index && matches(rows[index - 1])) found[found.length - 1][1] = row.period;
+    else found.push([row.period, row.period]);
+  });
+  return found.map(([start, end]) => interval(start, end)).join(", ");
+}
+
+/** What a reader should know about a plot's data: which country, which periods. Other API warnings are kept as sent. */
+export function dataNotes(series: Series, countryLabel: (code: string) => string): string[] {
+  const covered = series.countries.flatMap(code => {
+    const rows = series.observations.filter(row => row.country === code);
+    const observed = rows.filter(row => row.value !== null);
+    // Cut to the country's own first and last value, so only real holes count as missing.
+    return observed.length ? [{ name: countryLabel(code), rows: rows.slice(rows.indexOf(observed[0]), rows.indexOf(observed[observed.length - 1]) + 1) }] : [];
+  });
+  const start = covered.map(item => item.rows[0].period).sort()[0];
+  const end = covered.map(item => item.rows[item.rows.length - 1].period).sort().at(-1);
+  const notes = covered.flatMap(({ name, rows }) => {
+    const [from, to] = [rows[0].period, rows[rows.length - 1].period];
+    const missing = runs(rows, row => row.value === null);
+    const flagged = runs(rows, row => !!row.quality_flag);
+    const estimated = runs(rows, row => row.status === "E");
+    const parts = [
+      from !== start || to !== end ? `data covers ${interval(from, to)} only` : "",
+      missing && `no data for ${missing}`,
+      flagged && `flagged as unreliable and left out of calculations: ${flagged}`,
+      estimated && `provider estimates: ${estimated}`,
+    ].filter(Boolean);
+    return parts.length ? [`${name}: ${parts.join("; ")}.`] : [];
+  });
+  return [...notes, ...series.warnings.filter(warning => !restated.test(warning))];
+}
+
+/** Selected countries an indicator has no data for, and the years its other frequencies do cover. */
+export function uncoveredNotes(indicator: Indicator, variants: Indicator[], selected: string[], countryLabel: (code: string) => string): { countries: string[]; summary: string; alternatives: string[] } | null {
+  const availability = indicator.availability ?? {};
+  const known = Object.keys(availability).length > 0;
+  const codes = selected.filter(code => !indicator.countries.includes(code) || (known && !availability[code]));
+  if (!codes.length) return null;
+  const missing = `No ${frequencyLabel(indicator.frequency).toLowerCase()} data from ${sourceName(indicator.source)} for`;
+  return {
+    countries: codes.map(countryLabel),
+    summary: codes.length > 6 ? `${missing} ${codes.length} of ${selected.length} selected countries.` : `${missing} ${list.format(codes.map(countryLabel))}.`,
+    alternatives: variants.filter(variant => variant.id !== indicator.id).flatMap(variant => {
+      const spans = codes.flatMap(code => {
+        const span = variant.availability?.[code];
+        return span ? [`${countryLabel(code)} (${interval(span.start, span.end)})`] : [];
+      });
+      return spans.length ? [`${frequencyLabel(variant.frequency)} data is available for ${list.format(spans)}.`] : [];
+    }),
+  };
 }
 
 /** Observations a chart opens on: the latest ones, so long histories start readable and older data is a drag away. */
