@@ -1,4 +1,4 @@
-# Two free web services from one repository:
+# Two web services from one repository:
 #   macrolens-app  deploys `main` (production) and answers with Claude Sonnet 5.5.
 #   dev-macrolens  deploys `dev` and answers with Nemotron 3 Ultra (about a fifth of the cost).
 # Both use OpenRouter; the key is entered once per service in Render (sync: false).
@@ -7,7 +7,8 @@ services:
   - type: web
     name: macrolens-app
     runtime: docker
-    plan: free
+    # Paid ($7/month, billed by the second) so production never sleeps; back to `free` on 2027-01-01.
+    plan: 0.5c-512mb
     branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health/ready
