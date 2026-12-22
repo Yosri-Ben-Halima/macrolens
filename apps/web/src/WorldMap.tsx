@@ -236,7 +236,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
           <button type="button" aria-label="Zoom out" disabled={zoomLevel <= MIN_ZOOM} onClick={() => zoomTo(zoomTarget.current / 1.5)}>−</button>
           {zoomLevel > MIN_ZOOM && <button type="button" aria-label="Reset zoom" onClick={() => zoomTo(MIN_ZOOM)}>1×</button>}
         </div>
-        {focus && focusBin && <div className="map-readout" aria-live="polite" style={{ "--category-color": `var(${focusBin.color})` } as CSSProperties}><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit)}</strong><small>{focus.period}</small></div>}
+        {focus && focusBin && <div className="map-readout" aria-live="polite" style={{ "--category-color": `var(${focusBin.color})` } as CSSProperties}><b>{name(focus.country)}</b>{focus.country === country && <span className="monitor-badge">selected</span>}<strong>{formatValue(focus.value, unit, true)}</strong><small>{focus.period}</small></div>}
         <div className="map-legend"><ul className="map-classes">{legend.map(bin => <li key={bin.label}><i style={{ background: `var(${bin.color})` }} />{bin.label}</li>)}</ul><em>No observation shown grey · gaps never interpolated</em></div>
       </div>
     </section>
@@ -249,7 +249,7 @@ export default function WorldMap({ catalog, indicatorId, options, onIndicator, c
       <ol>{rows.map(row => <li key={row.country} className={row.country === country ? "is-selected" : ""}>
         <button onClick={() => onCountry(row.country)}><span className="rank-n">{ranked.indexOf(row) + 1}</span><span className="rank-name" title={name(row.country)}>{name(row.country)}</span>
           <span className="rank-bar" aria-hidden="true"><i className={row.value < 0 ? "is-negative" : ""} style={{ width: `${Math.max(Math.abs(row.value) / best * 100, 2)}%` }} /></span>
-          <b className={row.value < 0 ? "tone-negative" : ""}>{formatValue(row.value, unit)}</b></button>
+          <b className={row.value < 0 ? "tone-negative" : ""} title={formatValue(row.value, unit)}>{formatValue(row.value, unit, true)}</b></button>
       </li>)}</ol>
     </section>
   </>;
