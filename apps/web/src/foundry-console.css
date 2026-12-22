@@ -88,6 +88,14 @@
 :root:is(*, [data-theme]) .fa .fa-todo li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--mon-line); }
 :root:is(*, [data-theme]) .fa .fa-todo li::before { content: ""; width: 10px; height: 10px; margin-top: 3px; border: 1px solid var(--mon-mute); border-radius: 2px; }
 :root:is(*, [data-theme]) .fa .fa-cta + .fa-label { margin-top: 16px; }
+/* The checklist lives in a popover on the label's info button: shown on hover or keyboard focus, Escape hides it. */
+:root:is(*, [data-theme]) .fa .fa-tip { position: relative; display: flex; align-items: center; gap: 6px; }
+:root:is(*, [data-theme]) .fa .fa-tip-button { display: inline-flex; padding: 2px; border: 0; border-radius: 3px; background: none; color: var(--mon-mute); cursor: help; }
+:root:is(*, [data-theme]) .fa .fa-tip-button:hover, :root:is(*, [data-theme]) .fa .fa-tip-button:focus-visible { color: var(--mon-cy); }
+:root:is(*, [data-theme]) .fa .fa-tip-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; width: min(300px, 80vw); margin: 0; padding: 2px 12px; border: 1px solid var(--mon-line); border-radius: 6px; background: var(--mon-panel-2); box-shadow: 0 8px 24px rgb(0 0 0 / 25%); font: 400 11.5px var(--mon-sans); letter-spacing: 0; text-transform: none; opacity: 0; visibility: hidden; transition: opacity .12s, visibility .12s; }
+:root:is(*, [data-theme]) .fa .fa-tip-pop li:first-child { border-top: 0; }
+:root:is(*, [data-theme]) .fa .fa-tip-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; } /* keeps hover alive across the gap */
+:root:is(*, [data-theme]) .fa .fa-tip:hover .fa-tip-pop, :root:is(*, [data-theme]) .fa .fa-tip-button:focus-visible + .fa-tip-pop { opacity: 1; visibility: visible; }
 :root:is(*, [data-theme]) .fa .foundry-heatmap.is-empty td { background: none; border: 1px dashed var(--mon-line); color: var(--mon-mute); animation: none; }
 :root:is(*, [data-theme]) .fa .fa-idle.is-checking .foundry-heatmap.is-empty td { animation: fa-pulse 1.2s ease-in-out infinite; }
 
