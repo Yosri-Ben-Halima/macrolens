@@ -289,6 +289,7 @@ export interface FoundryReport {
   verdict: "ready" | "warnings" | "blocked";
   checks: FoundryCheck[];
   stats: { rows: number; columns: number; grid_cells: number; observed_cells: number; completeness: number; periods: number } | null;
+  file: { bytes: number; estimated: boolean } | null;
   coverage: { variable: string; country: string; supported: boolean; observed: number; expected: number; first: string | null; last: string | null }[];
   columns: { name: string; type: string; unit?: string; description: string }[];
   preview: Record<string, string | number | boolean | null>[];
