@@ -112,6 +112,7 @@ class Releases:
     def __init__(self, client=None, *, clock=time.monotonic):
         self.client, self.clock = client, clock
         self._cache = None
+        self._last_good = {}
         self._lock = asyncio.Lock()
 
     async def _fetch(self, client):
@@ -128,8 +129,11 @@ class Releases:
         results = await asyncio.gather(*(rss(name) for name in FEEDS), world_bank(), return_exceptions=True)
         sources = {name: "ok" if not isinstance(result, BaseException) else "unavailable"
                    for name, result in zip(names, results, strict=True)}
+        # A source that fails keeps its last good items; `sources` still reports it as unavailable.
+        self._last_good.update((name, result) for name, result in zip(names, results, strict=True)
+                               if not isinstance(result, BaseException))
         # A few per source, so one busy source cannot push the others off the list.
-        items = [item for result in results if not isinstance(result, BaseException)
+        items = [item for result in self._last_good.values()
                  for item in sorted((item for item in result if is_economic(item["title"])),
                                     key=lambda item: item["published_at"], reverse=True)[:PER_SOURCE]]
         items.sort(key=lambda item: item["published_at"], reverse=True)
@@ -149,6 +153,6 @@ class Releases:
                 async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=4), headers={"User-Agent": "MacroLens/1.0"}) as client:
                     result = await self._fetch(client)
             # A total outage is not cached, so the next visitor retries.
-            if result["items"]:
+            if result["items"] and "ok" in result["sources"].values():
                 self._cache = (self.clock(), result)
             return result
