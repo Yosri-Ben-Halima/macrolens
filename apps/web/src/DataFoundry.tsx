@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PRESETS } from "./country-groups";
-import { AlertTriangle, CheckCircle2, Download, LoaderCircle, RefreshCw, Sparkles, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, Info, LoaderCircle, RefreshCw, Sparkles, XCircle } from "lucide-react";
 import MultiSelect from "./MultiSelect";
 import YearRange from "./YearRange";
 import { api } from "./api";
@@ -199,9 +199,11 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
       </div>
       <p className="fa-shape-line">{FREQUENCY[interval]} · {layout === "long" ? "Long" : "Wide"} · {missing === "keep" ? "Keep gaps" : "Drop rows"} · {fileType}</p>
       {!report ? <>
-        <span className="fa-label">The check will confirm</span>
-        <ul className="fa-todo">{["Every variable is published for these countries and years", "Units kept as published, one per column", "Observed values only, nothing interpolated", "Source and series code on every row"].map(text => <li key={text}>{text}</li>)}</ul>
-      </> : <p className="fa-check-line">{report.checks.filter(item => item.status === "pass").length} passed · {report.checks.filter(item => item.status === "warn").length} warnings · {failing} blocking</p>}
+        <div className="fa-label fa-tip">What the check confirms
+          <button type="button" className="fa-tip-button" aria-label="What the check confirms" aria-describedby="fa-check-list" onKeyDown={event => event.key === "Escape" && event.currentTarget.blur()}><Info size={13} /></button>
+          <ul id="fa-check-list" role="tooltip" className="fa-todo fa-tip-pop">{["Every variable is published for these countries and years", "Units kept as published, one per column", "Observed values only, nothing interpolated", "Source and series code on every row"].map(text => <li key={text}>{text}</li>)}</ul>
+        </div>
+      </> :<p className="fa-check-line">{report.checks.filter(item => item.status === "pass").length} passed · {report.checks.filter(item => item.status === "warn").length} warnings · {failing} blocking</p>}
       {canDownload
         ? <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={building} onClick={() => void forge()}>{building ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />} {building ? "Downloading…" : `Download ${fileType}`}</button>
         : <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={checking} onClick={() => void runCheck()}>{checking ? <LoaderCircle size={17} className="spin" /> : <Sparkles size={17} />} {checking ? "Checking feasibility…" : report ? "Run the check again" : "Run feasibility check"}</button>}

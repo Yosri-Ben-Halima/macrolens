@@ -97,6 +97,21 @@ class DataService:
     def ready(self):
         return len(self._snapshots) == len(INDICATORS)
 
+    async def warm(self):
+        """Fetch every catalog series once, so the globe and ranking show the same live data as any other
+        long-running server instead of the bundled snapshot. Best effort: a failing provider keeps its snapshot."""
+        gate = asyncio.Semaphore(4)  # a few at a time: faster than one by one, gentle on the providers
+
+        async def one(indicator):
+            async with gate:
+                try:
+                    await self._live(indicator)
+                    return True
+                except Exception:  # noqa: BLE001 - background warm-up must never take the server down
+                    return False
+
+        return sum(await asyncio.gather(*(one(indicator) for indicator in INDICATORS)))
+
     def _validate(self, indicator_id, countries, start, end, transform, base):
         indicator = next((i for i in catalog()["indicators"] if i["id"] == indicator_id), None)
         if indicator is None:
@@ -176,6 +191,8 @@ class DataService:
         ttl = 86400 if indicator["source"] == "world_bank" else 3600
         if cached and self.clock() - cached[0] < ttl:
             payload, mode = cached[1], "live"
+        elif indicator_id in self._inflight:
+            refresh = True  # a fetch (the start-up warm-up) is already running: wait for it, not the older snapshot
         if refresh or payload is None:
             try:
                 payload = await self._live(indicator)
