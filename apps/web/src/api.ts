@@ -300,8 +300,8 @@ async function foundryBuild(recipe: FoundryRecipe, format: "csv" | "parquet", si
 export const api = {
   streamAsk,
   foundryBuild,
-  foundryCheck: (recipe: FoundryRecipe, signal?: AbortSignal) =>
-    request<FoundryReport>("/api/v1/foundry/check", signal, recipe),
+  foundryCheck: (recipe: FoundryRecipe, format: "csv" | "parquet", signal?: AbortSignal) =>
+    request<FoundryReport>(`/api/v1/foundry/check?format=${format}`, signal, recipe),
   catalog: (signal?: AbortSignal) =>
     request<Catalog>("/api/v1/catalog", signal),
   capabilities: (signal?: AbortSignal) =>

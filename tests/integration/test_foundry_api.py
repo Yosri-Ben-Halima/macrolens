@@ -5,6 +5,7 @@ import pyarrow.parquet as pq
 from fastapi.testclient import TestClient
 
 from apps.api.app.main import create_app
+from packages.data import foundry
 
 RECIPE = {
     "variables": [{"id": "gdp_growth"}, {"id": "population", "transform": "index_100", "base_period": "2015"}],
@@ -104,3 +105,23 @@ def test_every_catalog_source_and_frequency_can_be_built_annually():
         report = api.post("/api/v1/foundry/check", json=recipe).json()
         assert report["verdict"] != "blocked", report["checks"]
         assert {item["source"] for item in report["lineage"]} == sources
+
+
+def test_check_reports_the_size_of_the_file_build_returns():
+    with client() as api:
+        for file_format in ("csv", "parquet"):
+            file = api.post(f"/api/v1/foundry/check?format={file_format}", json=RECIPE).json()["file"]
+            built = api.post(f"/api/v1/foundry/build?format={file_format}", json=RECIPE)
+            assert file == {"bytes": len(built.content), "estimated": False}
+        blocked = {**RECIPE, "variables": [{"id": "gdp_growth"}], "interval": "M"}
+        assert api.post("/api/v1/foundry/check", json=blocked).json()["file"] is None
+
+
+def test_large_csv_size_is_estimated_from_a_sample(monkeypatch):
+    report = {"columns": [{"name": "n"}, {"name": "text"}]}
+    rows = [{"n": i, "text": "é" * (i % 7)} for i in range(1000)]
+    exact = foundry.file_size(report, rows, "csv")
+    assert exact == {"bytes": len(foundry.to_csv(report["columns"], rows).encode()), "estimated": False}
+    monkeypatch.setattr(foundry, "SIZE_SAMPLE", 300)
+    sampled = foundry.file_size(report, rows, "csv")
+    assert sampled["estimated"] and abs(sampled["bytes"] / exact["bytes"] - 1) < 0.02

@@ -378,9 +378,9 @@ def create_app(service=None, releases=None, warm=False):
         return await selected(query_selection(indicator_id, countries, start, end, transform, base_period), refresh)
 
     @app.post("/api/v1/foundry/check")
-    async def foundry_check(recipe: FoundryRecipe):
-        report, _ = await foundry.assemble(data, recipe.model_dump())
-        return report
+    async def foundry_check(recipe: FoundryRecipe, format: Literal["csv", "parquet"] = "csv"):
+        report, rows = await foundry.assemble(data, recipe.model_dump())
+        return {**report, "file": foundry.file_size(report, rows, format)}
 
     @app.post("/api/v1/foundry/build")
     async def foundry_build(recipe: FoundryRecipe, format: Literal["csv", "parquet"] = "csv"):
