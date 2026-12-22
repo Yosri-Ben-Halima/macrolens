@@ -83,3 +83,11 @@ def test_speeches_are_labelled():
 <item><title>Monetary policy decisions</title><link>https://www.ecb.europa.eu/b.html</link><pubDate>Mon, 14 Dec 2026 10:00:00 +0100</pubDate></item>
 </channel></rss>"""
     assert [item["kind"] for item in parse_rss(raw, "ECB", "www.ecb.europa.eu", TODAY)] == ["Speech", "Press release"]
+
+
+def test_feed_description_becomes_a_plain_summary():
+    raw = b"""<rss><channel><item><title>Monetary policy decisions</title><link>https://www.ecb.europa.eu/p.html</link>
+<description>&lt;p&gt;The Governing Council kept the three key  rates unchanged.&lt;/p&gt;</description>
+<pubDate>Mon, 14 Dec 2026 14:15:00 +0100</pubDate></item></channel></rss>"""
+    [item] = parse_rss(raw, "ECB", "www.ecb.europa.eu", TODAY)
+    assert item["summary"] == "The Governing Council kept the three key rates unchanged."

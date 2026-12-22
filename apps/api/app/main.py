@@ -8,7 +8,7 @@ import re
 import time
 import uuid
 from collections import OrderedDict, deque
-from contextlib import aclosing
+from contextlib import aclosing, asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -186,9 +186,18 @@ class _ReleasingStream(StreamingResponse):
             self._release()
 
 
-def create_app(service=None, releases=None):
-    app = FastAPI(title="MacroLens", version="0.1.0")
+def create_app(service=None, releases=None, warm=False):
     data = service if service is not None else DataService()
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        # Off in tests (no network); on for the served app, so a fresh install matches a long-running server.
+        task = asyncio.create_task(data.warm()) if warm else None
+        yield
+        if task:
+            task.cancel()
+
+    app = FastAPI(title="MacroLens", version="0.1.0", lifespan=lifespan)
     feed = releases if releases is not None else Releases()
     app.state.data = data
     rate_windows = OrderedDict()
@@ -370,7 +379,8 @@ def create_app(service=None, releases=None):
             await selected(payload.context)
             return await answer(payload.message.strip(), payload.context.model_dump(),
                                 [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
-                                app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None)
+                                app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None,
+                                releases=feed)
         finally:
             active_asks.discard(identity)
 
@@ -394,6 +404,7 @@ def create_app(service=None, releases=None):
                     payload.message, payload.context.model_dump(),
                     [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
                     app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None,
+                    releases=feed,
                 )
                 async with aclosing(iterator):
                     async for event in iterator:
@@ -423,11 +434,11 @@ def create_app(service=None, releases=None):
         if path not in ("", "explore", "compare", "foundry", "about"):
             return failure(request, "NOT_FOUND", "Unknown page", 404)
         if (static / "index.html").is_file():
-            return FileResponse(static / "index.html")
+            return FileResponse(static / "index.html", headers={"Cache-Control": "no-cache"})
         return JSONResponse({"name": "MacroLens", "message": "Build apps/web to serve the dashboard",
                              "api": "/docs"}, status_code=503)
 
     return app
 
 
-app = create_app()
+app = create_app(warm=True)

@@ -18,7 +18,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, model_validator
 
 from packages.agent import actions as app_actions
-from packages.agent import charts
+from packages.agent import charts, news
 from packages.agent import claims as comparisons
 from packages.agent import next_steps as suggestions
 from packages.agent.facts import build_facts
@@ -104,10 +104,11 @@ class Publications(_Arguments):
 
 _TOOLS = {"find_indicators": Discovery, "resolve_countries": Discovery, "analyze_series": Analyze,
           "find_publications": Publications, "change_view": app_actions.ChangeView,
-          "make_chart": charts.MakeChart}
+          "make_chart": charts.MakeChart, "latest_releases": news.LatestReleases}
 _DESCRIPTIONS = {
     "change_view": app_actions.DESCRIPTION,
     "make_chart": charts.DESCRIPTION,
+    "latest_releases": news.DESCRIPTION,
     "find_indicators": "Discover indicator definitions, sources, units, frequencies and coverage.",
     "resolve_countries": "Resolve names or aliases to up to ten registered ISO3 country codes.",
     "analyze_series": "Get verified observations, trend/recovery and shared-period gaps. Omitted fields inherit resolved scope. chart_type creates a chart only when explicitly requested.",
@@ -233,7 +234,9 @@ def _needs_context(message):
 def _instructions(message, countries, economy=False):
     text = message.casefold()
     skills = []
-    if _needs_context(message):
+    if news.requested(message):
+        skills.append("news")
+    elif _needs_context(message):
         skills.append("explanations")
     elif economy:
         skills.append("economy")
@@ -248,15 +251,17 @@ def _instructions(message, countries, economy=False):
     if not skills and len(countries) > 1:
         skills.append("comparisons")
     if not skills or re.search(r"trend|worst|recover|lowest|highest|summari", text):
-        if not skills or skills[0] not in ("economy", "interpretation", "discovery"):
+        if not skills or skills[0] not in ("economy", "interpretation", "discovery", "news"):
             skills.insert(0, "trends")
     return (_PROMPTS / "system.md").read_text(encoding="utf-8") + "\n\n" + "\n\n".join(
         (_PROMPTS / "skills" / f"{skill}.md").read_text(encoding="utf-8") for skill in skills[:1])
 
 
 class _Run:
-    def __init__(self, service, context, message="", conversation=None, on_event=None):
+    def __init__(self, service, context, message="", conversation=None, on_event=None, releases=None):
         self.service = service
+        self.releases = releases
+        self.wants_news = releases is not None and news.requested(message)
         self.started = monotonic()
         self.catalog = service.catalog()
         self.context = _working_context(context, conversation or [], self.catalog)
@@ -286,7 +291,7 @@ class _Run:
             and named == set(self.context["countries"])
             and re.search(r"^\s*summari[sz]e\b.*\bGDP\b", message, re.I)
             and re.search(r"\b" + re.escape(countries[0]["label"]) + r"\b", message, re.I)
-            and not re.search(r"[,;]|\band\b|then|compar|versus|\bvs\b|\bUS\b|\bUK\b|chart|plot|why|explain|source|definition|per.capita|total|level", message, re.I)
+            and not re.search(r"[,;]|\band\b|then|compar|versus|\bvs\b|\bUS\b|\bUK\b|chart|plot|why|explain|source|definition|per.capita|total|level|news|release|headline", message, re.I)
             and (not years or years == [self.context.get("start_period"), self.context.get("end_period")]))
         self.direct_explanation = bool(
             self.explanation and not self.economy and len(named) == 1 and len(years) == 2 and years[0] <= years[1]
@@ -485,6 +490,23 @@ class _Run:
                           "warnings": sorted(series.get("warnings", []), key=lambda warning: "estimate" not in warning.casefold())[:2]}
                 if set(context["countries"]) - {fact.get("country") for fact in facts}:
                     result["note"] += " Some selected countries are omitted from the compact findings; explicitly disclose partial coverage and refer to Explore for the full selection."
+            elif name == "latest_releases":
+                if not self.wants_news:
+                    raise ValueError("The user did not ask about news or releases.")
+                args = news.LatestReleases.model_validate(raw)
+                feed = await self.releases.latest()
+                eid = f"E{len(self.evidence) + 1}"
+                made, shown = news.facts(feed, args.source, eid, len(self.facts) + 1)
+                self.facts.update(made)
+                self.evidence.append({"evidence_id": eid, "purpose": "news", "data": {"kind": "releases", "items": shown,
+                                      "sources": feed.get("sources", {}), "retrieved_at": feed.get("retrieved_at")},
+                                      "analysis": {"facts": [{"id": fid, **fact} for fid, fact in made.items()]}})
+                down = [source for source, state in feed.get("sources", {}).items() if state != "ok"]
+                result = {"evidence_id": eid, "releases": shown,
+                          "note": "Newest first. Cite each release you mention with its {{F#}} slot; the slot renders source, date and title. "
+                                  "Summarize only what titles and summaries say; do not invent details, causes or figures."
+                                  + (f" Unavailable right now: {', '.join(down)}; say so." if down else "")
+                                  + ("" if shown else " No releases could be loaded; say so and suggest retrying later.")}
             elif name == "find_publications":
                 args = Publications.model_validate(raw)
                 code = args.country_code or (self.context["countries"][0] if len(self.context["countries"]) == 1 else None)
@@ -594,7 +616,7 @@ class _Run:
             kinds = ("minimum", "next_after_minimum", "recovery", "comparison") if re.search(r"worst|recover|lowest", self.message, re.I) else ("latest", "comparison")
             selected = [fact for fact in facts if fact["kind"] in kinds][:4]
             if not selected:
-                selected = [fact for fact in facts if fact["kind"] == "source_quote"][:1]
+                selected = [fact for fact in facts if fact["kind"] == "release"][:5] or [fact for fact in facts if fact["kind"] == "source_quote"][:1]
                 return reason + "\n\nRetrieved report context; AI interpretation is unavailable:\n\n" + "\n\n".join(f"{fact['statement']} [{fact['evidence_id']}]" for fact in selected)
             return reason + "\n\nVerified data only; AI interpretation is unavailable:\n\n" + "\n\n".join(f"{fact['statement']} [{fact['evidence_id']}]" for fact in selected)
         return reason
@@ -608,7 +630,7 @@ def _argument_error(error):
     return ("Invalid tool arguments. " + "; ".join(problems))[:300]
 
 
-def _schemas(publications=False, actions=False, chart=False):
+def _schemas(publications=False, actions=False, chart=False, releases=False):
     def clean(value):
         if isinstance(value, dict):
             # "X or null" doubles the schema for every optional field; omitting a field already means null.
@@ -621,7 +643,7 @@ def _schemas(publications=False, actions=False, chart=False):
     return [{"type": "function", "function": {"name": name, "description": _DESCRIPTIONS[name],
              "parameters": clean(schema.model_json_schema())}} for name, schema in _TOOLS.items()
             if (publications or name != "find_publications") and (actions or name != "change_view")
-            and (chart or name != "make_chart")]
+            and (chart or name != "make_chart") and (releases or name != "latest_releases")]
 
 
 def _messages(message, context, conversation, run):
@@ -1017,12 +1039,12 @@ async def _model_loop(run, message, context, conversation, client):
         await run.emit("status", phase="waiting_model", message="Analyzing the question and verified facts.", round=round_no + 1)
         # Keep tools available for compound requests; compact results rather than
         # prematurely forcing an answer after the first successful lookup.
-        require_tool = run.calls == 0 and bool(re.search(r"GDP|growth|population|inflation|summari|compar|chart|worst|recover|source|available|indicator|econom|analy[sz]|interpret|why|explain|what about|how about", message, re.I))
+        require_tool = run.calls == 0 and bool(re.search(r"GDP|growth|population|inflation|summari|news|release|headline|compar|chart|worst|recover|source|available|indicator|econom|analy[sz]|interpret|why|explain|what about|how about", message, re.I))
         economy_complete = run.economy and {"gdp_growth", "inflation_cpi", "unemployment"}.issubset(
             {scope["indicator_id"] for scope in run.selections.values()})
         # The economy checklist is complete; spend its remaining budget on synthesis.
         ready = ((economy_complete or run.direct_summary or run.followup_year or run.since_followup) and not run.explanation) or (run.explanation and run.context_searched and run.selections)
-        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action, chart=run.wants_chart)
+        tools = [] if repaired or ready or run.calls >= MAX_CALLS else _schemas(publications=run.explanation, actions=run.wants_action, chart=run.wants_chart, releases=run.wants_news)
         compose = narrative_schema(run.facts, run.evidence) if run.evidence or repaired or ready else None
         body = _body(messages, tools, require_tool, compose=compose)
         run.max_request_bytes = max(run.max_request_bytes, len(_json(body).encode()))
@@ -1077,13 +1099,13 @@ async def _model_loop(run, message, context, conversation, client):
     raise ValueError("The tool-round budget was exhausted before the analysis completed.")
 
 
-async def answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, _on_event=None, _on_rejected=None):
+async def answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, releases=None, _on_event=None, _on_rejected=None):
     if not isinstance(message, str) or not message.strip() or len(message) > 2000:
         raise ValueError("Question must contain between one and two thousand characters.")
     if type(context_revision) is not int or context_revision < 0 or not isinstance(conversation, list):
         raise ValueError("Invalid conversation revision or history.")
     _validate_selection(_selection(context), service.catalog())
-    run = _Run(service, context, message, conversation, _on_event)
+    run = _Run(service, context, message, conversation, _on_event, releases)
     run.on_rejected = _on_rejected
     run.app_state = app_state if isinstance(app_state, dict) else None
     await run.emit("status", phase="checking_context", message="Resolving the question and analysis context.")
@@ -1162,12 +1184,12 @@ async def answer(message, context, conversation, context_revision, service, *, c
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
 
 
-async def stream_answer(message, context, conversation, context_revision, service, *, client=None, app_state=None):
+async def stream_answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, releases=None):
     queue = asyncio.Queue(maxsize=32)
 
     async def produce():
         try:
-            result = await answer(message, context, conversation, context_revision, service, client=client, app_state=app_state, _on_event=queue.put)
+            result = await answer(message, context, conversation, context_revision, service, client=client, app_state=app_state, releases=releases, _on_event=queue.put)
             await queue.put({"event": "result", "data": result})
         except ValueError:
             await queue.put({"event": "error", "data": {"code": "INVALID_REQUEST", "message": "The analysis request is invalid."}})
