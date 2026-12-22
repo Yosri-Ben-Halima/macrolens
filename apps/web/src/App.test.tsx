@@ -86,6 +86,17 @@ describe("merged exploration workspace", () => {
     expect(screen.getByRole("button", { name: /^Countries/ })).toHaveTextContent("United States");
     expect(screen.getAllByRole("region", { name: / plot$/ })).toHaveLength(3);
   });
+  it("hides Ask on About and Data Foundry without losing the draft", async () => {
+    const user = userEvent.setup(); render(<App />);
+    await user.type(await screen.findByLabelText("Ask about your selection"), "Keep this draft");
+    for (const name of [/^About$/, /^Data Foundry$/]) {
+      await user.click(screen.getByRole("link", { name }));
+      expect(screen.queryByRole("textbox", { name: /Ask about your selection/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^(Show )?Ask$/ })).not.toBeInTheDocument();
+    }
+    await user.click(screen.getByRole("link", { name: /^Explore$/ }));
+    expect(screen.getByRole("textbox", { name: /Ask about your selection/ })).toHaveValue("Keep this draft");
+  });
   it("preserves provider warnings in each plot", async () => {
     const user = userEvent.setup();
     vi.mocked(api.series).mockImplementation(async context => ({ ...series(context.indicator_id, context.countries), warnings: ["Some observations are estimates."] }));

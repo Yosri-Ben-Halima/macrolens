@@ -181,7 +181,7 @@ export default function App() {
     setUndoSnapshot(null);
     setSetByAsk(null);
   }
-  // Ask works on every page; what it can see is described by the app state.
+  // What Ask can see is described by the app state.
   const appState = buildAppState({
     page, dark: darkMode, view: exploreView, plotErrors,
     // What the focused chart shows, so Ask's "years" match the screen.
@@ -190,8 +190,8 @@ export default function App() {
     overviewCards: overview?.cards.map(card => card.indicator.label) ?? [],
     sourcesFor: inspector ? (inspector.data as { indicator?: { label?: string } } | undefined)?.indicator?.label ?? inspector.evidence_id : null,
   });
-  // Foundry builds files; Ask has nothing to act on there, so the page gets the full width.
-  const noAsk = page === "Foundry";
+  // Ask has nothing to act on in Foundry or About, so they get the full width. It stays mounted to keep the conversation.
+  const noAsk = page === "Foundry" || page === "About";
   const assistant = <Assistant {...assistantProps} appState={appState} viewVersion={viewVersion} onAppAction={applyAgentAction} canUndo={!!undoSnapshot} onUndo={() => { if (undoSnapshot) restore(undoSnapshot); }} onHide={() => setAskHidden(true)} />;
   return <>
     <a className="skip-link" href="#main">Skip to analysis</a>
@@ -201,7 +201,7 @@ export default function App() {
       {page === "Overview" ? <OverviewDashboard catalog={catalog} overview={overview} selection={selection} onCountry={code => { userChanged(); focus({ ...initialSelection, countries: [code] }); }} onRefresh={() => setRetry(value => value + 1)} refreshing={refreshing} error={overviewError} /> : page === "Explore" ? null : page === "Foundry" ? <DataFoundry catalog={catalog} /> : <AboutPage catalog={catalog} onExplore={chooseIndicator} />}
       {workspaceOpened && exploreView && <div hidden={page !== "Explore"}><ExploreWorkspace catalog={catalog} view={exploreView} onViewChange={view => { userChanged(); setExploreView(view); }} active={page === "Explore"} onFocus={focus} onPlotError={reportPlotError} inspect={data => setInspector({ evidence_id: "plot", data })} setByAsk={setByAsk} openSourcesFor={sourcesRequest} onSourcesOpened={() => setSourcesRequest(null)} /></div>}
       <footer className="footer"><span>MacroLens</span><span>Built on public data. Grounded in sources.</span><button onClick={() => { userChanged(); navigate("About"); }}>Sources & methodology <ArrowRight size={12} /></button></footer>
-    </main>{!noAsk && <div className="desktop-assistant"><AskResizer width={askWidth} onWidth={setAskWidth} />{assistant}</div>}{askHidden && !noAsk && <button className="ask-restore" onClick={() => setAskHidden(false)} aria-label="Show Ask"><MessageCircle size={17} /> Ask</button>}</div>
+    </main><div className="desktop-assistant" hidden={noAsk}><AskResizer width={askWidth} onWidth={setAskWidth} />{assistant}</div>{askHidden && !noAsk && <button className="ask-restore" onClick={() => setAskHidden(false)} aria-label="Show Ask"><MessageCircle size={17} /> Ask</button>}</div>
     <dialog ref={drawer} className="assistant-drawer" aria-label="Ask MacroLens" onCancel={() => setAssistantOpen(false)} onClick={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>{assistantOpen && assistant}</dialog>
     {inspector && <SourceInspector series={null} evidence={inspector} close={() => setInspector(null)} countryName={code => catalog.countries.find(item => item.code === code)?.label ?? code} />}
   </>;
