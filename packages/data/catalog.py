@@ -290,6 +290,11 @@ def _catalog():
     return result
 
 
+def find_indicator(indicator_id):
+    """One indicator, without copying the whole catalog."""
+    return deepcopy(next((item for item in _catalog()["indicators"] if item["id"] == indicator_id), None))
+
+
 def catalog():
     # Callers may mutate their copy; the cached original stays pristine.
     return deepcopy(_catalog())
