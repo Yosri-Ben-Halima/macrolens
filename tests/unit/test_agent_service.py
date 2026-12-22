@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import re
 
 import httpx
 import pytest
@@ -13,6 +14,9 @@ INDICATOR = {"id": "gdp_growth", "label": "GDP growth", "definition": "Annual gr
              "category": "Growth", "unit": "percent", "frequency": "A", "source": "world_bank",
              "source_code": "NY.GDP.MKTP.KD.ZG", "countries": ["FRA", "DEU"],
              "allowed_transforms": ["level"]}
+
+# The invented figure, but not the same digits inside a random hex request ID.
+INVENTED_999 = re.compile(r"(?<![0-9a-f])999(?![0-9a-f])")
 
 
 class Data:
@@ -458,7 +462,7 @@ async def test_unverified_draft_is_rewritten_once_before_publication(monkeypatch
     assert result["diagnostics"]["failure"] is None
     assert "2.5% in 2022. [E1]" in result["answer_markdown"]
     assert "1.5% in 2023. [E1]" in result["answer_markdown"]
-    assert "999" not in json.dumps(events)
+    assert not INVENTED_999.search(json.dumps(events))
     assert "".join(event["data"]["delta"] for event in events
                    if event["event"] == "answer_delta") == result["answer_markdown"]
 
@@ -535,7 +539,7 @@ async def test_invalid_tail_can_be_repaired_without_replaying_published_paragrap
     assert not result["fallback"]
     assert result["answer_markdown"].count("Growth slowed") == 1
     assert "1.5% in 2023" in result["answer_markdown"]
-    assert "999" not in json.dumps(events)
+    assert not INVENTED_999.search(json.dumps(events))
     assert len(bodies) == 3
     assert "".join(event["data"]["delta"] for event in events if event["event"] == "answer_delta") == result["answer_markdown"]
 
