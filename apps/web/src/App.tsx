@@ -1,23 +1,33 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Globe2, LoaderCircle, MessageCircle, Moon, Sun } from "lucide-react";
-import AboutPage from "./AboutPage";
-import Assistant from "./Assistant";
 import AskResizer from "./AskResizer";
 import { clampAskWidth } from "./ask-width";
-import DataFoundry from "./DataFoundry";
-import ExploreWorkspace from "./ExploreWorkspace";
 import { viewBounds, viewFromSelection, type ChartType, type ExploreView } from "./explore-view";
 import { buildAppState } from "./app-state";
 import { applyExplore, type ActionOutcome, type ViewChange } from "./agent-actions";
+// Styles of the pages loaded on demand: the theme files below override them, so they must come first.
+import "./about.css";
+import "./ask-panel.css";
+import "./exploration-controls.css";
+import "./data-foundry.css";
+import "./foundry-console.css";
+import "./chart-card.css";
+import "./explore-workspace.css";
+import "./explore-toolbar.css";
 import OverviewDashboard from "./OverviewDashboard";
 import SourceInspector from "./SourceInspector";
 import UpdateNotice from "./UpdateNotice";
 import { api } from "./api";
 import type { Capabilities, Catalog, Evidence, Overview, Selection } from "./types";
-import { initialSelection, normalizeSelection } from "./types";
+import { initialSelection, isLive, normalizeSelection } from "./types";
 import "./polish.css";
 import "./foundry-look.css";
 import "./monitor.css";
+
+// The Overview paints first; the other pages and Ask (charts, markdown) load beside it.
+const loadPages = [() => import("./ExploreWorkspace"), () => import("./DataFoundry"), () => import("./AboutPage")] as const;
+const ExploreWorkspace = lazy(loadPages[0]), DataFoundry = lazy(loadPages[1]), AboutPage = lazy(loadPages[2]);
+const Assistant = lazy(() => import("./Assistant"));
 
 type Page = "Overview" | "Explore" | "Foundry" | "About";
 const pages: Page[] = ["Overview", "Explore", "Foundry", "About"];
@@ -104,6 +114,7 @@ export default function App() {
       try {
         const result = await api.overview(country, false, controller.signal);
         if (!controller.signal.aborted) { setOverview(result); cached = true; }
+        if (!controller.signal.aborted && isLive(result.cards.map(card => card.lineage))) { setRefreshing(false); return; }
       } catch { /* Attempt refresh if a snapshot could not load. */ }
       if (controller.signal.aborted) return;
       try {
@@ -115,6 +126,8 @@ export default function App() {
     })();
     return () => controller.abort();
   }, [catalog, page, country, retry]);
+  // Once the Overview has its data, fetch the other pages' code so opening one is instant.
+  useEffect(() => { if (overview) loadPages.forEach(load => void load().catch(() => {})); }, [overview]);
   // Pin Explore's view once, when it first opens, so later focus changes do not rebuild it.
   useEffect(() => {
     if (catalog && workspaceOpened && !exploreView) setExploreView(viewFromSelection(catalog, selection));
@@ -192,14 +205,16 @@ export default function App() {
   });
   // Ask has nothing to act on in Foundry or About, so they get the full width. It stays mounted to keep the conversation.
   const noAsk = page === "Foundry" || page === "About";
-  const assistant = <Assistant {...assistantProps} appState={appState} viewVersion={viewVersion} onAppAction={applyAgentAction} canUndo={!!undoSnapshot} onUndo={() => { if (undoSnapshot) restore(undoSnapshot); }} onHide={() => setAskHidden(true)} />;
+  const assistant = <Suspense fallback={<aside className="assistant" aria-hidden="true" />}><Assistant {...assistantProps} appState={appState} viewVersion={viewVersion} onAppAction={applyAgentAction} canUndo={!!undoSnapshot} onUndo={() => { if (undoSnapshot) restore(undoSnapshot); }} onHide={() => setAskHidden(true)} /></Suspense>;
   return <>
     <a className="skip-link" href="#main">Skip to analysis</a>
     <UpdateNotice />
     <header className="topbar"><a className="brand" href="/" onClick={event => { event.preventDefault(); userChanged(); navigate("Overview"); }}><span className="brand-symbol"><Globe2 size={22} /></span><span className="brand-text">MacroLens<small className="brand-tag">Official macro data, explained</small></span></a><nav aria-label="Main navigation">{pages.map(target => <a key={target} href={target === "Overview" ? "/" : `/${target.toLowerCase()}`} className={page === target ? "active" : ""} aria-current={page === target ? "page" : undefined} onClick={event => { event.preventDefault(); userChanged(); navigate(target); }}>{pageLabel(target)}</a>)}</nav><span className="topbar-sources"><span className="live-dot" aria-hidden="true" />World Bank · OECD · ECB · Fed · BoE</span><button className="icon-button theme-toggle" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} onClick={() => { userChanged(); setDarkMode(value => !value); }}>{darkMode ? <Sun size={18} /> : <Moon size={18} />}</button></header>
     <div className={`workspace${page === "Overview" ? " overview-workspace" : " detail-workspace"}${askHidden || noAsk ? " ask-hidden" : ""}${askWidth ? " ask-sized" : ""}`} style={askWidth ? { "--ask-width": `${askWidth}px` } as CSSProperties : undefined}><main id="main" className="analysis"><div key={page} className={`page-heading${page === "Overview" ? " overview-heading" : page === "Explore" ? " page-hero" : page === "Foundry" || page === "About" ? " foundry-heading" : ""}`}><div><h1>{page === "Overview" ? "Macroeconomics" : page === "Explore" ? "Explore & compare" : page === "Foundry" ? "Data Foundry" : "About MacroLens"}</h1><p>{page === "Explore" ? "Choose your countries and variables. Compare the economy one variable at a time." : page === "Foundry" ? "Build a custom dataset, check it transparently, download CSV or Parquet." : page === "About" ? "Public data, visible provenance." : "Official observations in one place."}</p></div>{!noAsk && <button className="mobile-ask" onClick={() => setAssistantOpen(true)}><MessageCircle size={17} /> Ask</button>}</div>
+      <Suspense fallback={<p role="status"><LoaderCircle className="spin" size={18} /> Opening…</p>}>
       {page === "Overview" ? <OverviewDashboard catalog={catalog} overview={overview} selection={selection} onCountry={code => { userChanged(); focus({ ...initialSelection, countries: [code] }); }} onRefresh={() => setRetry(value => value + 1)} refreshing={refreshing} error={overviewError} /> : page === "Explore" ? null : page === "Foundry" ? <DataFoundry catalog={catalog} /> : <AboutPage catalog={catalog} onExplore={chooseIndicator} />}
       {workspaceOpened && exploreView && <div hidden={page !== "Explore"}><ExploreWorkspace catalog={catalog} view={exploreView} onViewChange={view => { userChanged(); setExploreView(view); }} active={page === "Explore"} onFocus={focus} onPlotError={reportPlotError} inspect={data => setInspector({ evidence_id: "plot", data })} setByAsk={setByAsk} openSourcesFor={sourcesRequest} onSourcesOpened={() => setSourcesRequest(null)} /></div>}
+      </Suspense>
       <footer className="footer"><span>MacroLens</span><span>Built on public data. Grounded in sources.</span><button onClick={() => { userChanged(); navigate("About"); }}>Sources & methodology <ArrowRight size={12} /></button></footer>
     </main><div className="desktop-assistant" hidden={noAsk}><AskResizer width={askWidth} onWidth={setAskWidth} />{assistant}</div>{askHidden && !noAsk && <button className="ask-restore" onClick={() => setAskHidden(false)} aria-label="Show Ask"><MessageCircle size={17} /> Ask</button>}</div>
     <dialog ref={drawer} className="assistant-drawer" aria-label="Ask MacroLens" onCancel={() => setAssistantOpen(false)} onClick={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>{assistantOpen && assistant}</dialog>

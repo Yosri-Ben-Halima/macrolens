@@ -8,7 +8,7 @@ import { useCardDrag } from "./card-layout";
 import MultiSelect from "./MultiSelect";
 import { api } from "./api";
 import type { Catalog, Indicator, Selection, Series } from "./types";
-import { countryOptions, frequencyLabel, sourceName, transformLabels, unitFor } from "./types";
+import { countryOptions, frequencyLabel, isLive, sourceName, transformLabels, unitFor } from "./types";
 import { chartTypeOf, familyHeads, isExpanded, moveVariable, pickerValue, plotSelection, switchVariant, variablesFromPicker, variantsOf, viewBounds, withVariables, type ChartType, type ExploreView } from "./explore-view";
 import "./explore-workspace.css";
 import "./explore-toolbar.css";
@@ -67,6 +67,7 @@ function VariablePlot({ indicator, context, catalog, active, focus, transform, i
         if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Data could not load.");
       }
       if (controller.signal.aborted) return;
+      if (snapshot && isLive(snapshot.lineage)) { setRefreshing(false); return; }
       try {
         const result = await api.series(selection, true, controller.signal);
         if (!controller.signal.aborted) { setData(result); setError(""); }

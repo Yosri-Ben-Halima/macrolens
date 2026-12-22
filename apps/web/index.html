@@ -11,6 +11,8 @@
       name="description"
       content="Explore public economic data with traceable sources and a contextual research assistant."
     />
+    <!-- Every page waits for the catalog; ask for it alongside the app code, not after it. -->
+    <link rel="preload" href="/api/v1/catalog" as="fetch" crossorigin="anonymous" />
     <title>MacroLens — Economic perspective</title>
   </head>
   <body>
