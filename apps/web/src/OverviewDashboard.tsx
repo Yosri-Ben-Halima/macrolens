@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
-import { api } from "./api";
-import type { Card, Catalog, Overview, Selection, Series } from "./types";
+import type { Card, Catalog, Overview, Selection } from "./types";
 import MultiSelect from "./MultiSelect";
 import ReleasesPanel from "./ReleasesPanel";
 import WorldMap from "./WorldMap";
@@ -66,29 +65,8 @@ const shortLabel = (indicator: { id: string; label: string }) => ({ inflation_cp
 export default function OverviewDashboard({ catalog, overview, selection, onCountry, onRefresh, refreshing, error }: Props) {
   const country = selection.countries[0];
   const cards: Card[] = overview?.cards ?? catalog.indicators.filter(item => item.source === "world_bank").map(indicator => ({ indicator, value: null, period: null, previous_value: null, previous_period: null, change: null, change_unit: "", lineage: null, warnings: [] }));
-  const [monthly, setMonthly] = useState<Series | null>(null);
   // The globe and ranking show one headline variable, picked by clicking its tile or from the globe's title menu.
   const [mapIndicator, setMapIndicator] = useState("gdp_growth");
-  useEffect(() => {
-    const controller = new AbortController();
-    const indicator = catalog.indicators.find(item => item.id === "cpi_monthly");
-    setMonthly(null);
-    if (!indicator?.countries.includes(country)) return () => controller.abort();
-    void (async () => {
-      for (const refresh of [false, true]) {
-        try {
-          const data = await api.series({ indicator_id: indicator.id, countries: [country], transform: "level" }, refresh, controller.signal);
-          if (!controller.signal.aborted) setMonthly(data);
-        } catch { /* Annual CPI remains usable when monthly CPI cannot load. */ }
-        if (controller.signal.aborted) return;
-      }
-    })();
-    return () => controller.abort();
-  }, [country, catalog]);
-  const monthlyRows = monthly?.observations.filter(row => row.value != null) ?? [];
-  const latestMonthly = monthlyRows.at(-1);
-  // The monthly tile's trend: the last three years, compared with the same month a year earlier.
-  const monthlyCard: Card | null = monthly && latestMonthly ? { indicator: monthly.indicator, value: latestMonthly.value, period: latestMonthly.period, previous_value: monthlyRows.at(-13)?.value ?? null, previous_period: monthlyRows.at(-13)?.period ?? null, change: null, change_unit: "", lineage: null, warnings: [], sparkline: monthlyRows.slice(-36) } : null;
 
   return <div className="macro-dashboard">
     <section className="snapshot-strip" aria-label="Economic snapshot">
@@ -98,11 +76,7 @@ export default function OverviewDashboard({ catalog, overview, selection, onCoun
         <span>{shortLabel(card.indicator)}</span><Value id={card.indicator.id} value={card.value}>{formatValue(card.value, card.indicator.unit, true)}</Value><small>{card.period ?? "Loading"}</small>
         <ChangeChip card={card} />
         <MiniTrend card={card} />
-      </button>)}
-      <div aria-label="Monthly CPI inflation" role="group" className="snapshot-metric">
-        <span>CPI · monthly</span><Value id="cpi_monthly" value={latestMonthly?.value}>{formatValue(latestMonthly?.value, "percent")}</Value><small>{latestMonthly ? `${latestMonthly.period} · OECD` : "No monthly data"}</small>
-        {monthlyCard && <MiniTrend card={monthlyCard} />}
-      </div></div>
+      </button>)}</div>
     </section>
 
     <div className="monitor-grid">
