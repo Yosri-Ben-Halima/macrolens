@@ -179,10 +179,11 @@
 :root:is(*, [data-theme]) .fa.fa-c .fa-hint, :root:is(*, [data-theme]) .fa.fa-c .fa-label { font-size: 11px; }
 
 .fa.fa-c .fa-receipt { grid-area: receipt; display: flex; flex-direction: column; gap: 12px; border-color: color-mix(in srgb, var(--brand-green) 28%, var(--mon-line)); }
-.fa.fa-c .fa-receipt > .fa-run { margin-top: auto; }
 :root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-head { margin: 0; }
 :root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-verdict { margin-left: auto; }
-:root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The tiles take the spare row height, so no gap opens above the button. */
+:root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 0 auto; }
+:root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-tiles span { -webkit-line-clamp: 4; }
 .fa.fa-c .fa-receipt :is(.fa-shape-line, .fa-check-line) { margin: 0; color: var(--mon-mute); font: 11.5px var(--mon-mono); }
 .fa.fa-c .fa-receipt .fa-todo { margin: -6px 0 0; }
 :root:is(*, [data-theme]) .fa.fa-c .fa-receipt .fa-run { justify-content: center; width: 100%; height: 42px; flex: none; }
