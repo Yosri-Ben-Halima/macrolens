@@ -13,6 +13,7 @@ from packages.data.service import DomainError
 
 MAX_ROWS = 250_000
 PREVIEW_ROWS = 8
+SIZE_SAMPLE = 20_000
 LONG_COLUMNS = [
     ("country", "string", "ISO3 country code"),
     ("country_name", "string", "Country or economy name"),
@@ -304,6 +305,19 @@ def to_csv(columns, rows):
         writer.writerow({key: "" if value is None else str(value).lower() if isinstance(value, bool) else value
                          for key, value in row.items()})
     return output.getvalue()
+
+
+def file_size(report, rows, file_format):
+    """Bytes of the file `rows` would build. A CSV above SIZE_SAMPLE rows is estimated from evenly spaced rows."""
+    if not rows:
+        return None
+    columns = report["columns"]
+    if file_format == "parquet":
+        return {"bytes": len(to_parquet(columns, rows, report)), "estimated": False}
+    sample = rows[::-(-len(rows) // SIZE_SAMPLE)]
+    header = len(to_csv(columns, []).encode())
+    body = len(to_csv(columns, sample).encode()) - header
+    return {"bytes": header + round(body * len(rows) / len(sample)), "estimated": len(sample) < len(rows)}
 
 
 def to_parquet(columns, rows, report):

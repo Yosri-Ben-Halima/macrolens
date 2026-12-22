@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { PRESETS } from "./country-groups";
 import { AlertTriangle, CheckCircle2, Download, Info, LoaderCircle, RefreshCw, Sparkles, XCircle } from "lucide-react";
 import MultiSelect from "./MultiSelect";
+import Resizer from "./Resizer";
 import YearRange from "./YearRange";
 import { api } from "./api";
 import { viewBounds } from "./explore-view";
@@ -19,6 +20,18 @@ const FREQUENCY: Record<string, string> = { A: "Annual", Q: "Quarterly", M: "Mon
 const firstPeriod = (frequency: string, year: number) => frequency === "Q" ? `${year}-Q1` : frequency === "M" ? `${year}-01` : String(year);
 const messageOf = (failure: unknown) => failure instanceof Error ? failure.message : "Something went wrong. Please retry.";
 const bytes = (size: number) => size < 1024 ? `${size} B` : size < 1048576 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1048576).toFixed(1)} MB`;
+
+// Block sizes the user dragged, in pixels. An absent key keeps the default layout.
+type Sizes = Partial<Record<"rail" | "receipt" | "countries" | "row" | "check", number>>;
+const SIZES_KEY = "macrolens-foundry-sizes";
+function savedSizes(): Sizes {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(SIZES_KEY) ?? "{}");
+    return Object.fromEntries(Object.entries(saved ?? {}).filter(([, size]) => typeof size === "number"));
+  } catch { return {}; }
+}
+const previous = (handle: HTMLElement) => handle.previousElementSibling!;
+const next = (handle: HTMLElement) => handle.nextElementSibling!;
 
 function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, string?][]; onChange: (value: T) => void }) {
   return <div className="foundry-segment" role="group" aria-label={label}>
@@ -49,6 +62,10 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [built, setBuilt] = useState<{ filename: string; rows: number; size: number } | null>(null);
+  const [sizes, setSizes] = useState(savedSizes);
+  useEffect(() => { try { localStorage.setItem(SIZES_KEY, JSON.stringify(sizes)); } catch { /* remembered for this visit only */ } }, [sizes]);
+  const resize = (name: keyof Sizes, size: number | null) => setSizes(current => ({ ...current, [name]: size ?? undefined }));
+  const sizeVars = Object.fromEntries(Object.entries(sizes).filter(([, size]) => size).map(([name, size]) => [`--fa-${name}`, `${size}px`])) as CSSProperties;
   const pending = useRef<AbortController | null>(null);
 
   const frequencyOf = (id: string) => catalog.indicators.find(item => item.id === id)?.frequency ?? "A";
@@ -56,7 +73,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
     variables: variables.map(item => ({ id: item.id, transform: item.transform, ...(item.transform === "index_100" ? { base_period: item.base ?? firstPeriod(frequencyOf(item.id), years[0]) } : {}) })),
     countries, start_year: years[0], end_year: years[1], interval, layout, missing,
   };
-  const key = JSON.stringify(recipe);
+  const key = JSON.stringify([recipe, format]); // the format changes the file size the check reports
   const stale = !!report && key !== checkedKey;
   const countryName = (code: string) => catalog.countries.find(item => item.code === code)?.label ?? code;
 
@@ -81,7 +98,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
     pending.current = controller;
     setChecking(true); setError(""); setBuilt(null);
     try {
-      const result = await api.foundryCheck(recipe, controller.signal);
+      const result = await api.foundryCheck(recipe, format, controller.signal);
       setReport(result); setCheckedKey(key);
     } catch (failure) {
       if (!controller.signal.aborted) setError(messageOf(failure));
@@ -120,6 +137,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
   }, [key]);
 
   const fileType = format === "csv" ? "CSV" : "Parquet";
+  const fileSize = report?.file ? ` (${report.file.estimated ? "≈ " : ""}${bytes(report.file.bytes)})` : "";
   // One button for the whole page: it checks, then downloads, and only waits while a request is in flight.
   const canDownload = !!report && !stale && !checking && report.verdict !== "blocked";
   const actionHint = checking ? "Reading the official series…" : !report ? "Reads the official series and writes nothing. Download opens here once it passes."
@@ -127,7 +145,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
     : `${report.stats?.rows.toLocaleString() ?? "?"} rows · ${fileType}`;
   const head = (step: number, title: string, extra?: ReactNode) => <header className="fa-head"><span className="fa-num" aria-hidden="true">{step}</span><h2>{title}</h2>{extra}</header>;
 
-  return <div className="foundry fa fa-c">
+  return <div className="foundry fa fa-c" style={sizeVars}>
     <header className="fa-intro">
       <div><h2>Data Foundry</h2><p>Build a CSV or Parquet file from official series. Fill in blocks 1 to 3, then check and download in block 4.</p></div>
     </header>
@@ -157,6 +175,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
       </div>
     </section>
 
+    <Resizer label="Resize Variables" className="fa-grip is-rail" size={sizes.rail} min={240} max={1600} target={previous} onSize={size => resize("rail", size)} />
     <div className="fa-stack">
       <section className="fa-block" aria-label="2. Countries and years">
         {head(2, "Countries & years", <span className="fa-count">{countries.length} selected</span>)}
@@ -177,6 +196,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
         </div>
         <div className="fa-field fa-years"><YearRange min={bounds[0]} max={bounds[1]} value={years} onChange={setRequested} /></div>
       </section>
+      <Resizer axis="y" label="Resize Countries and years" className="fa-grip is-y is-countries" size={sizes.countries} min={120} max={1200} target={previous} onSize={size => resize("countries", size)} />
       <section className="fa-block" aria-label="3. File shape">
         {head(3, "File shape")}
         <div className="fa-shape">
@@ -187,8 +207,10 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
         </div>
       </section>
     </div>
+    <Resizer axis="y" label="Resize blocks 1 to 4" className="fa-grip is-y is-row" size={sizes.row} min={300} max={1600} target={previous} onSize={size => resize("row", size)} />
     </div>
 
+    <Resizer label="Resize Check and download" className="fa-grip is-receipt" size={sizes.receipt} min={300} max={1600} before target={next} onSize={size => resize("receipt", size)} />
     <aside className="fa-receipt fa-block" aria-label="4. Check and download">
       {head(4, "Check & download", <span className={`fa-verdict v-${!report || stale ? "idle" : report.verdict}`}>{checking ? "Checking…" : !report ? "Not checked yet" : stale ? "Out of date" : report.verdict === "ready" ? "Ready" : report.verdict === "warnings" ? "Ready · notes" : "Blocked"}</span>)}
       <div className="fa-tiles">
@@ -205,7 +227,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
         </div>
       </> :<p className="fa-check-line">{report.checks.filter(item => item.status === "pass").length} passed · {report.checks.filter(item => item.status === "warn").length} warnings · {failing} blocking</p>}
       {canDownload
-        ? <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={building} onClick={() => void forge()}>{building ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />} {building ? "Downloading…" : `Download ${fileType}`}</button>
+        ? <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={building} onClick={() => void forge()}>{building ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />} {building ? "Downloading…" : `Download ${fileType}${fileSize}`}</button>
         : <button type="button" className="fa-run" aria-describedby="fa-action-hint" disabled={checking} onClick={() => void runCheck()}>{checking ? <LoaderCircle size={17} className="spin" /> : <Sparkles size={17} />} {checking ? "Checking feasibility…" : report ? "Run the check again" : "Run feasibility check"}</button>}
       <small id="fa-action-hint" className="fa-hint">{actionHint}</small>
       {canDownload && <button type="button" className="fa-again" onClick={() => void runCheck()}><RefreshCw size={13} /> Check again</button>}
@@ -224,6 +246,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
               <tbody>{variables.map(item => <tr key={item.id}><th scope="row">{label(item.id)}</th>{heatCountries.map(code => <td key={code}>?</td>)}</tr>)}</tbody>
             </table></div>
           </section>
+          <Resizer label="Resize the left report panel" className="fa-grip is-split" size={sizes.check} min={260} max={1600} target={previous} onSize={size => resize("check", size)} />
           <section className="fa-panel">
             <header className="fa-head"><h2>Preview</h2><span className="fa-head-note">first rows after the check</span></header>
             <div className="fa-ghost" aria-hidden="true">{Array.from({ length: 5 }, (_, row) => <div key={row}>{Array.from({ length: 7 }, (_, column) => <i key={column} />)}</div>)}</div>
@@ -251,6 +274,7 @@ export default function DataFoundry({ catalog }: { catalog: Catalog }) {
               <div><small>Cells</small><strong>{report.stats.observed_cells.toLocaleString()}</strong><span>of {report.stats.grid_cells.toLocaleString()}</span></div>
             </div>}
           </section>
+          <Resizer label="Resize the left report panel" className="fa-grip is-split" size={sizes.check} min={260} max={1600} target={previous} onSize={size => resize("check", size)} />
           <section className="fa-panel">
             <header className="fa-head"><h2>Coverage</h2><span className="fa-head-note">observed share per variable and country</span></header>
             {report.coverage.length > 0 && <div className="foundry-heatmap-scroll">
