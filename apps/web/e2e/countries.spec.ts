@@ -24,6 +24,6 @@ test("global country dropdown supports more than five countries and explains pro
   await page.getByRole("button", { name: /^Variables/ }).click();
   await page.getByRole("checkbox", { name: "Retail trade volume", exact: true }).check();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("region", { name: "Retail trade volume plot" }).getByText("2 selected countries have no coverage for this indicator.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Retail trade volume plot" }).getByText("No monthly data from OECD for China and India.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(false);
 });

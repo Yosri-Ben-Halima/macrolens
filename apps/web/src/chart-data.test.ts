@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { displayWarnings, exportSourceLines, latestWindow, periodToTime, prepareChartData, presetWindow, rangePresets, timeWindow } from "./chart-data";
+import { dataNotes, exportSourceLines, latestWindow, periodToTime, prepareChartData, presetWindow, rangePresets, timeWindow, uncoveredNotes } from "./chart-data";
 import { series } from "./test-fixtures";
+import type { Series } from "./types";
 
 describe("chart observations", () => {
   it("maps annual and monthly periods to the first UTC calendar day", () => {
@@ -94,10 +95,41 @@ describe("PNG export source lines", () => {
   });
 });
 
-describe("displayed warnings", () => {
-  it("drops the standard gap note but keeps warnings that say something about the data", () => {
-    expect(displayWarnings(["Missing observations remain gaps; no values are forward-filled.", "Some provider observations are estimates (status E)."]))
-      .toEqual(["Some provider observations are estimates (status E)."]);
+describe("data notes", () => {
+  const label = (code: string) => ({ FRA: "France", PSE: "Palestine", TUN: "Tunisia" })[code] ?? code;
+  const row = (country: string, period: string, value: number | null, extra = {}) => ({ country, period, value, ...extra });
+  it("names each country and the exact periods, and keeps warnings it does not restate", () => {
+    const input = {
+      ...series(), countries: ["FRA", "PSE", "TUN"],
+      observations: [
+        row("FRA", "2019", 1), row("FRA", "2020", null), row("FRA", "2021", null), row("FRA", "2022", 2), row("FRA", "2023", null), row("FRA", "2024", 1, { status: "E" }),
+        row("PSE", "2019", null), row("PSE", "2020", 3), row("PSE", "2021", 0, { quality_flag: "provider_placeholder" }), row("PSE", "2022", 3),
+        row("TUN", "2019", 1), row("TUN", "2020", 1), row("TUN", "2021", 1), row("TUN", "2022", 1), row("TUN", "2023", 1), row("TUN", "2024", 1),
+      ],
+      warnings: [
+        "Missing observations remain gaps; no values are forward-filled.", "Some provider observations are estimates (status E).",
+        "PSE: requested start 1960 precedes available source coverage 2019.", "FRA: requested end 2026-Q4 follows the latest available source period 2026-Q3.",
+        "FRA 2020: missing or invalid operands for yoy; left as a gap.", "Official provider refresh failed; showing the verified bundled snapshot.",
+      ],
+    } as unknown as Series;
+    expect(dataNotes(input, label)).toEqual([
+      "France: no data for 2020–2021, 2023; provider estimates: 2024.",
+      "Palestine: data covers 2020–2022 only; flagged as unreliable and left out of calculations: 2021.",
+      "Official provider refresh failed; showing the verified bundled snapshot.",
+    ]);
+  });
+
+  it("names uncovered countries and the years another frequency covers", () => {
+    const base = series().indicator;
+    const quarterly = { ...base, id: "q", frequency: "Q", source: "oecd", countries: ["FRA"], availability: { FRA: { start: "1950-Q1", end: "2026-Q3" } } };
+    const annual = { ...base, id: "a", frequency: "A", countries: ["FRA", "PSE", "TUN"], availability: { PSE: { start: "1995", end: "2025" } } };
+    const notes = uncoveredNotes(quarterly, [annual, quarterly], ["FRA", "PSE", "TUN"], label);
+    expect(notes?.summary).toBe("No quarterly data from OECD for Palestine and Tunisia.");
+    expect(notes?.alternatives).toEqual(["Annual data is available for Palestine (1995–2025)."]);
+    expect(uncoveredNotes(quarterly, [annual, quarterly], ["FRA"], label)).toBeNull();
+    // Listed by the provider but without a single value.
+    expect(uncoveredNotes(annual, [annual], ["TUN"], label)?.countries).toEqual(["Tunisia"]);
+    expect(uncoveredNotes(quarterly, [], ["AAA", "BBB", "CCC", "DDD", "EEE", "GGG", "HHH", "FRA"], label)?.summary).toBe("No quarterly data from OECD for 7 of 8 selected countries.");
   });
 });
 
