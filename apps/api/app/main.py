@@ -298,10 +298,13 @@ def create_app(service=None, releases=None, warm=False):
         return response
 
     async def prepare():
-        """Fetch live data at start-up, then build what the first visitor sees."""
+        """Fetch live data at start-up, then build what the first visitor sees: the default country and every globe map."""
         await data.warm()
         await overview("FRA")
-        await world("gdp_growth")
+        for indicator in indicators_by_id.values():
+            if indicator["source"] == "world_bank":
+                await asyncio.sleep(0)  # building a map holds the server; let waiting requests in between
+                await world(indicator["id"])
 
     @app.get("/api/v1/catalog")
     async def catalog():
