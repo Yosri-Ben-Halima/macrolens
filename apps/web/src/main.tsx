@@ -13,6 +13,12 @@ import "@fontsource/ibm-plex-sans/latin-600.css";
 import "./styles.css";
 import "./redesign.css";
 import App from "./App";
+// A deploy replaces the page files an open tab still points at: reload once to get the new ones.
+window.addEventListener("vite:preloadError", () => {
+  if (Date.now() - Number(sessionStorage.getItem("macrolens-reloaded")) < 60_000) return;
+  sessionStorage.setItem("macrolens-reloaded", String(Date.now()));
+  location.reload();
+});
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

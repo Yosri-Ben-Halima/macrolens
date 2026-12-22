@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
-import "flag-icons/css/flag-icons.min.css";
 import "./exploration-controls.css";
+// Half a megabyte of flags: load it beside the page instead of holding the first paint.
+void import("flag-icons/css/flag-icons.min.css");
 
 type MultiSelectProps = {
   label: string;

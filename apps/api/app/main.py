@@ -192,7 +192,7 @@ def create_app(service=None, releases=None, warm=False):
     @asynccontextmanager
     async def lifespan(_app):
         # Off in tests (no network); on for the served app, so a fresh install matches a long-running server.
-        task = asyncio.create_task(data.warm()) if warm else None
+        task = asyncio.create_task(prepare()) if warm else None
         yield
         if task:
             task.cancel()
@@ -202,6 +202,8 @@ def create_app(service=None, releases=None, warm=False):
     app.state.data = data
     rate_windows = OrderedDict()
     active_asks = set()
+    answers = OrderedDict()
+    indicators_by_id = {item["id"]: item for item in data.catalog()["indicators"]}  # read-only
     on_render = bool(os.getenv("RENDER"))
 
     def client_id(request):
@@ -244,6 +246,9 @@ def create_app(service=None, releases=None, warm=False):
                     return failure(request, "REQUEST_TOO_LARGE", "Request body exceeds 32 KiB", 413)
             request._body = bytes(body)
         response = await call_next(request)
+        if request.url.path.startswith("/assets/") and response.status_code in (200, 304):
+            # Vite puts a content hash in every asset name, so a changed file always has a new address.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
@@ -277,16 +282,43 @@ def create_app(service=None, releases=None, warm=False):
                             content={"status": "ready" if available else "unavailable",
                                      "snapshot_version": data.snapshot_version})
 
+    async def answered(key, indicators, build):
+        """Reuse a finished JSON answer until any live series behind it is fetched again. Snapshot answers are not kept."""
+        fetched = [data.live_since(item) for item in indicators]
+        kept = answers.get(key)
+        if kept and None not in fetched and kept[0] == fetched:
+            answers.move_to_end(key)
+            return Response(kept[1], media_type="application/json")
+        response = JSONResponse(await build())
+        # Only keep it if no series was fetched again while it was being built.
+        if None not in fetched and fetched == [data.live_since(item) for item in indicators]:
+            answers[key] = (fetched, response.body)
+            if len(answers) > 256:  # every country's overview plus every map
+                answers.popitem(last=False)
+        return response
+
+    async def prepare():
+        """Fetch live data at start-up, then build what the first visitor sees: the default country and every globe map."""
+        await data.warm()
+        await overview("FRA")
+        for indicator in indicators_by_id.values():
+            if indicator["source"] == "world_bank":
+                await asyncio.sleep(0)  # building a map holds the server; let waiting requests in between
+                await world(indicator["id"])
+
     @app.get("/api/v1/catalog")
-    def catalog():
-        return data.catalog()
+    async def catalog():
+        async def build():
+            return data.catalog()
+
+        return await answered("catalog", [], build)
 
     async def selected(selection, refresh=False):
         return await data.series(**selection.model_dump(), refresh=refresh)
 
     @app.get("/api/v1/overview")
     async def overview(country: Annotated[str, Query(pattern="^[A-Z]{3}$")] = "FRA", refresh: bool = False):
-        indicators = [item for item in data.catalog()["indicators"] if item["source"] == "world_bank"]
+        indicators = [item for item in indicators_by_id.values() if item["source"] == "world_bank"]
 
         async def card(indicator):
             result = await selected(Selection(indicator_id=indicator["id"], countries=[country]), refresh)
@@ -309,24 +341,31 @@ def create_app(service=None, releases=None, warm=False):
                     "sparkline": [{"period": row["period"], "value": row["value"]} for row in observations[-12:]],
                     "warnings": result["warnings"]}
 
-        cards = await asyncio.gather(*(card(item) for item in indicators))
-        return {"country": country, "cards": cards, "warnings": list(dict.fromkeys(
-            warning for item in cards for warning in item["warnings"]))}
+        async def build():
+            cards = await asyncio.gather(*(card(item) for item in indicators))
+            return {"country": country, "cards": cards, "warnings": list(dict.fromkeys(
+                warning for item in cards for warning in item["warnings"]))}
+
+        return await answered(("overview", country), indicators, build)
 
     @app.get("/api/v1/world/{indicator_id}")
     async def world(indicator_id: str, refresh: bool = False):
         """Each country's latest observation, for the Overview map and ranking."""
-        indicator = next((item for item in data.catalog()["indicators"] if item["id"] == indicator_id), None)
+        indicator = indicators_by_id.get(indicator_id)
         if indicator is None:
             raise DomainError("unknown_indicator", "Unknown indicator id.", 404)
-        result = await selected(Selection(indicator_id=indicator_id, countries=indicator["countries"]), refresh)
-        latest = {}
-        for row in result["observations"]:
-            kept = latest.get(row["country"])
-            if row["value"] is not None and not row.get("quality_flag") and (not kept or row["period"] >= kept["period"]):
-                latest[row["country"]] = {"country": row["country"], "period": row["period"], "value": row["value"]}
-        return {"indicator": indicator, "values": list(latest.values()), "lineage": result["lineage"][0],
-                "warnings": result["warnings"]}
+
+        async def build():
+            result = await selected(Selection(indicator_id=indicator_id, countries=indicator["countries"]), refresh)
+            latest = {}
+            for row in result["observations"]:
+                kept = latest.get(row["country"])
+                if row["value"] is not None and not row.get("quality_flag") and (not kept or row["period"] >= kept["period"]):
+                    latest[row["country"]] = {"country": row["country"], "period": row["period"], "value": row["value"]}
+            return {"indicator": indicator, "values": list(latest.values()), "lineage": result["lineage"][0],
+                    "warnings": result["warnings"]}
+
+        return await answered(("world", indicator_id), [indicator], build)
 
     @app.get("/api/v1/releases")
     async def releases_feed():

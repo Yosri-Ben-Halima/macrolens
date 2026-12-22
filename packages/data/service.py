@@ -4,13 +4,12 @@ import asyncio
 import hashlib
 import json
 import time
-from copy import deepcopy
 from pathlib import Path
 
 import httpx
 
 from packages.analytics import transform_observations
-from packages.data.catalog import INDICATORS, catalog
+from packages.data.catalog import INDICATORS, catalog, find_indicator
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
 from packages.data.periods import matches
 from packages.data.providers import ProviderError, fetch_oecd, fetch_world_bank
@@ -113,7 +112,7 @@ class DataService:
         return sum(await asyncio.gather(*(one(indicator) for indicator in INDICATORS)))
 
     def _validate(self, indicator_id, countries, start, end, transform, base):
-        indicator = next((i for i in catalog()["indicators"] if i["id"] == indicator_id), None)
+        indicator = find_indicator(indicator_id)
         if indicator is None:
             raise DomainError("unknown_indicator", "Unknown indicator id.", 404)
         if (
@@ -159,12 +158,16 @@ class DataService:
         self._cache[indicator["id"]] = (self.clock(), result)
         return result
 
+    def live_since(self, indicator):
+        """When the live data now served was fetched; None while there is none, or it is too old."""
+        cached = self._cache.get(indicator["id"])
+        ttl = 86400 if indicator["source"] == "world_bank" else 3600
+        return cached[0] if cached and self.clock() - cached[0] < ttl else None
+
     async def _live(self, indicator):
         key = indicator["id"]
-        cached = self._cache.get(key)
-        ttl = 86400 if indicator["source"] == "world_bank" else 3600
-        if cached and self.clock() - cached[0] < ttl:
-            return cached[1]
+        if self.live_since(indicator) is not None:
+            return self._cache[key][1]
         if key not in self._inflight:
             self._inflight[key] = asyncio.create_task(self._fetch(indicator))
         task = self._inflight[key]
@@ -187,10 +190,8 @@ class DataService:
         indicator = self._validate(indicator_id, countries, start_period, end_period, transform, base_period)
         warnings, fallback, mode = [], False, "snapshot"
         payload = self._snapshots.get(indicator_id)
-        cached = self._cache.get(indicator_id)
-        ttl = 86400 if indicator["source"] == "world_bank" else 3600
-        if cached and self.clock() - cached[0] < ttl:
-            payload, mode = cached[1], "live"
+        if self.live_since(indicator) is not None:
+            payload, mode = self._cache[indicator_id][1], "live"
         elif indicator_id in self._inflight:
             refresh = True  # a fetch (the start-up warm-up) is already running: wait for it, not the older snapshot
         if refresh or payload is None:
@@ -296,7 +297,7 @@ class DataService:
             "countries": list(countries),
             "transform": transform,
             "base_period": base_period if transform == "index_100" else None,
-            "observations": deepcopy(transformed),
+            "observations": [dict(row) for row in transformed],
             "lineage": lineage,
             "coverage": coverage,
             "warnings": list(dict.fromkeys(warnings)),

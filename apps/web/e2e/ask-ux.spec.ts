@@ -173,7 +173,7 @@ test("Overview numeric values stay inside their cards at dense breakpoints", asy
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("region", { name: "Economic snapshot" })).toBeVisible();
-    await expect(page.locator(".snapshot-metric")).toHaveCount(7);
+    await expect(page.locator(".snapshot-metric")).toHaveCount(6);
     const overflow = await page.locator(".snapshot-metric").evaluateAll(cards => cards.some(card => {
       const metric = card.querySelector("strong")!.getBoundingClientRect();
       const bounds = card.getBoundingClientRect();

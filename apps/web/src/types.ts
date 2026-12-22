@@ -86,6 +86,8 @@ export interface Lineage {
   snapshot_version?: string;
   is_fallback: boolean;
 }
+/** Live answers are already the provider's newest, so asking again with refresh returns the same data. */
+export const isLive = (lineage: (Lineage | null)[]) => lineage.length > 0 && lineage.every(item => item?.data_mode === "live");
 export interface Series {
   indicator: Indicator;
   countries: string[];

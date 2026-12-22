@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { answer, catalog, overview, series } from "./test-fixtures";
 import type { Selection, Series } from "./types";
@@ -29,7 +29,12 @@ vi.mock("./Chart", () => ({
     </div>
   ),
 }));
+// The map and releases have their own tests; here they would only need network and browser mocks.
+vi.mock("./WorldMap", () => ({ default: () => null }));
+vi.mock("./ReleasesPanel", () => ({ default: () => null }));
 import App from "./App";
+// Pages load on demand; compile them up front so the first test does not wait for that.
+beforeAll(async () => { await Promise.all([import("./ExploreWorkspace"), import("./Assistant"), import("./DataFoundry"), import("./AboutPage")]); });
 let nextAnswer = answer;
 beforeEach(() => {
   nextAnswer = answer;
@@ -96,6 +101,16 @@ describe("merged exploration workspace", () => {
     }
     await user.click(screen.getByRole("link", { name: /^Explore$/ }));
     expect(screen.getByRole("textbox", { name: /Ask about your selection/ })).toHaveValue("Keep this draft");
+  });
+  it("asks for a refresh only while the data is not live yet", async () => {
+    history.replaceState({}, "", "/");
+    const { unmount } = render(<App />);
+    await waitFor(() => expect(vi.mocked(api.overview).mock.calls.map(call => call[1])).toEqual([false, true]));
+    unmount(); vi.mocked(api.overview).mockClear();
+    vi.mocked(api.overview).mockResolvedValue({ ...overview, cards: overview.cards.map(card => ({ ...card, lineage: { ...card.lineage!, data_mode: "live" } })) });
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Refresh dashboard" })).toBeEnabled());
+    expect(vi.mocked(api.overview).mock.calls.map(call => call[1])).toEqual([false]);
   });
   it("preserves provider warnings in each plot", async () => {
     const user = userEvent.setup();
