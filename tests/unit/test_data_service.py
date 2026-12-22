@@ -257,3 +257,37 @@ def test_every_missing_row_says_why_without_filling():
     assert result[("FRA", "2022")]["missing_reason"] == "after_latest_observation"
     assert result[("DEU", "2020")]["missing_reason"] == "no_data_in_range"
     assert "missing_reason" not in result[("FRA", "2019")]
+
+
+def test_warm_caches_every_series_and_survives_a_failing_provider(monkeypatch):
+    service = DataService()
+    failing = INDICATORS[0]["id"]
+
+    async def live(indicator):
+        if indicator["id"] == failing:
+            raise httpx.ConnectError("provider down")
+        service._cache[indicator["id"]] = (service.clock(), {"observations": []})
+
+    monkeypatch.setattr(service, "_live", live)
+    assert asyncio.run(service.warm()) == len(INDICATORS) - 1
+    assert failing not in service._cache and len(service._cache) == len(INDICATORS) - 1
+
+
+def test_series_waits_for_a_fetch_already_in_flight():
+    service = DataService()
+    indicator = next(item for item in INDICATORS if item["id"] == "gdp_growth")
+    live = {"observations": [{**row, "value": 99.0} for row in service._snapshots["gdp_growth"]["observations"]]}
+    live = {**service._snapshots["gdp_growth"], **live}
+
+    async def run():
+        async def fetch():
+            await asyncio.sleep(0.01)
+            service._cache["gdp_growth"] = (service.clock(), live)
+            return live
+
+        service._inflight["gdp_growth"] = asyncio.create_task(fetch())
+        return await service.series("gdp_growth", ["FRA"])
+
+    result = asyncio.run(run())
+    assert result["lineage"][0]["data_mode"] == "live"
+    assert indicator["id"] not in service._inflight
