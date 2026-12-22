@@ -1,4 +1,5 @@
 import copy
+import time
 
 from fastapi.testclient import TestClient
 
@@ -46,6 +47,33 @@ def test_live_answers_are_reused_until_newer_data_arrives():
 
         now[0] = 90000.0  # older than a day: back to the labelled snapshot, not a stale "live" answer
         assert api.get(WORLD).json()["lineage"]["data_mode"] == "snapshot"
+
+
+def test_start_up_builds_every_globe_map_before_the_first_visitor():
+    service = DataService()
+    calls = []
+    original = service.series
+
+    async def warm():
+        for key, payload in service._snapshots.items():
+            service._cache[key] = (service.clock(), payload)
+
+    async def counted(*args, **kwargs):
+        calls.append(kwargs["indicator_id"])
+        return await original(*args, **kwargs)
+
+    service.warm, service.series = warm, counted
+    maps = [item["id"] for item in INDICATORS if item["source"] == "world_bank"]
+    with TestClient(create_app(service, warm=True)) as api:
+        deadline = time.monotonic() + 20
+        while len(calls) < 2 * len(maps) and time.monotonic() < deadline:
+            api.get("/health/live")
+        assert len(maps) == 6 and sorted(calls) == sorted(maps * 2)  # France's six cards, then the six maps
+        calls.clear()
+        for indicator_id in maps:
+            assert api.get(f"/api/v1/world/{indicator_id}").json()["lineage"]["data_mode"] == "live"
+        assert api.get(OVERVIEW).status_code == 200
+        assert calls == []
 
 
 def test_hashed_assets_are_cached_for_a_year_but_the_page_is_not(tmp_path, monkeypatch):
