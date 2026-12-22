@@ -35,7 +35,7 @@ export default function ReleasesPanel() {
   return <section className="monitor-panel monitor-releases" aria-label="Latest releases">
     <header className="monitor-head"><h2>Latest releases</h2><span><i className="live-dot" aria-hidden="true" />ECB · Fed · BoE · World Bank</span></header>
     {error && !feed && <p className="dashboard-error" role="alert">{error}</p>}
-    {down.length > 0 && <p className="monitor-note">{down.join(" and ")} unavailable right now; showing the rest.</p>}
+    {down.length > 0 && <p className="monitor-note">{down.join(" and ")} unavailable right now; newer items may be missing.</p>}
     {!feed && !error && <p className="monitor-note" role="status">Loading releases…</p>}
     {feed && !feed.items.length && <p className="monitor-note">No releases could be loaded. Retrying in a few minutes.</p>}
     <ul>{feed?.items.slice(0, all ? undefined : SHOWN).map(item => <li key={item.url}>

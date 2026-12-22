@@ -506,7 +506,7 @@ class _Run:
                 result = {"evidence_id": eid, "releases": shown,
                           "note": "Newest first. Cite each release you mention with its {{F#}} slot; the slot renders source, date and title. "
                                   "Summarize only what titles and summaries say; do not invent details, causes or figures."
-                                  + (f" Unavailable right now: {', '.join(down)}; say so." if down else "")
+                                  + (f" Unavailable right now: {', '.join(down)}; say so, and that newer items from there may be missing." if down else "")
                                   + ("" if shown else " No releases could be loaded; say so and suggest retrying later.")}
             elif name == "find_publications":
                 args = Publications.model_validate(raw)

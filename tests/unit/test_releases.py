@@ -62,6 +62,29 @@ async def test_one_source_down_still_returns_the_other_and_caches():
         assert len(calls) == 8
 
 
+async def test_failed_sources_keep_their_last_good_items():
+    calls, down = [], set()
+
+    def handler(request):
+        calls.append(request.url.host)
+        if request.url.host != "search.worldbank.org" or request.url.host in down:
+            return httpx.Response(503)
+        return httpx.Response(200, content=json.dumps(WB).encode())
+
+    clock = [0.0]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        feed = Releases(client, clock=lambda: clock[0])
+        first = await feed.latest()
+        down.add("search.worldbank.org")
+        clock[0] = 901
+        second = await feed.latest()
+        assert first["items"] and second["items"] == first["items"]
+        assert set(second["sources"].values()) == {"unavailable"}
+        # A total outage is still retried by the next visitor.
+        await feed.latest()
+        assert len(calls) == 12
+
+
 @pytest.mark.parametrize(("title", "kept"), [
     ("Monetary policy decisions", True),
     ("Bank Rate maintained at 4% - December 2026 Monetary Policy Summary and Minutes", True),
