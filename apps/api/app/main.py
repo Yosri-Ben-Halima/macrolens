@@ -370,7 +370,8 @@ def create_app(service=None, releases=None):
             await selected(payload.context)
             return await answer(payload.message.strip(), payload.context.model_dump(),
                                 [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
-                                app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None)
+                                app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None,
+                                releases=feed)
         finally:
             active_asks.discard(identity)
 
@@ -394,6 +395,7 @@ def create_app(service=None, releases=None):
                     payload.message, payload.context.model_dump(),
                     [turn.model_dump() for turn in payload.conversation], payload.context_revision, data,
                     app_state=payload.app_state.model_dump(exclude_none=True) if payload.app_state else None,
+                    releases=feed,
                 )
                 async with aclosing(iterator):
                     async for event in iterator:

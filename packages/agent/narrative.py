@@ -324,7 +324,7 @@ def render(section, run):
     years |= {period[:4] for eid, selection in run.selections.items() if eid in references
               for period in (selection.get("start_period"), selection.get("end_period")) if period}
     years |= {publication["published_at"][:4] for item in run.evidence if item["evidence_id"] in references
-              for publication in item["data"].get("publications", [])}
+              for publication in (*item["data"].get("publications", []), *item["data"].get("items", []))}
     # Years the user typed are their own words, not measurements (e.g. "no monthly data for 2024").
     years |= set(re.findall(r"(?<!\d)(?:1[89]|20)\d{2}(?!\d)", getattr(run, "message", "") or ""))
     # The resolved analysis range is the conversation's own interval, not a measurement.
