@@ -9,6 +9,9 @@ describe("selection and data contract", () => {
     expect(formatValue(2, "percentage points")).toBe("2 pp");
     expect(formatValue(2, "percent")).toBe("2%");
     expect(formatValue(2, "percent of GDP")).toBe("2%");
+    // The ranking and tiles shorten big numbers to fit; elsewhere they stay exact.
+    expect([1463865525, 68997455, 12345, 950].map(value => formatValue(value, "persons", true))).toEqual(["1.46B", "69M", "12.35K", "950"]);
+    expect(formatValue(1463865525, "persons")).toBe("1,463,865,525");
   });
   it("resets an indexed selection to published values when the indicator changes", () => {
     const incomeIndicator = { ...catalog.indicators[1], id: "gdp_per_capita" };
