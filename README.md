@@ -82,9 +82,15 @@ To recreate the services, open Render and choose **New → Blueprint**. Connect 
 
 Free services share 750 instance hours a month and sleep after 15 idle minutes, so the first request after a sleep takes about a minute. Wake the production service before a demo.
 
-Logs, metrics and Ask traces can be sent to Grafana Cloud and Langfuse: see [observability](docs/observability.md).
-
 CI checks backend/frontend/browser behavior and builds and starts the container. Green CI does not establish public deployment or live model availability. Verify readiness and the complete public journey after deployment.
+
+## Monitoring
+
+Both services report to one Grafana Cloud dashboard: whether the app is up, visits, errors, CPU, memory, and how long Ask takes and what it costs. Prometheus holds the metrics, Loki the logs, and Langfuse traces each Ask answer step by step. Email alerts cover production going down, server errors, failing Ask answers and low OpenRouter credits.
+
+![MacroLens monitoring dashboard in Grafana](docs/monitoring-dashboard.jpg)
+
+Production never stores the text of questions or answers. The [observability guide](docs/observability.md) covers setup, alerts and what is stored; without its settings, the app only writes logs to the console.
 
 ## Project and planning
 
@@ -106,3 +112,7 @@ uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conv
 ```
 
 A provider cooldown stops the batch and preserves partial results. Reports record source hashes, exact prose, scopes, failures and provider-reported token usage when available. Automated PASS does not establish useful economic interpretation; manual review remains required.
+
+## License
+
+The code is available under the [MIT License](LICENSE). Bundled data stays under the terms of its providers, such as the World Bank, ECB and OECD.
