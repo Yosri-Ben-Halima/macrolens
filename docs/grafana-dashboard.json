@@ -88,7 +88,7 @@
    "id": 2,
    "type": "stat",
    "title": "Status",
-   "description": "Off means no signal for three minutes: the server is down, or asleep on the free plan.",
+   "description": "",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
@@ -167,7 +167,7 @@
    "id": 3,
    "type": "stat",
    "title": "Visits",
-   "description": "Pages opened or reloaded. Tab switches inside the app are not counted; bots are.",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
@@ -220,7 +220,7 @@
    "id": 4,
    "type": "stat",
    "title": "Errors",
-   "description": "Share of requests that ended in a server error (status 500 or higher).",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
@@ -290,7 +290,7 @@
    "id": 5,
    "type": "stat",
    "title": "Answered",
-   "description": "Share of questions that got a checked answer. Blank when nobody asked.",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
@@ -360,7 +360,7 @@
    "id": 6,
    "type": "stat",
    "title": "Ask cost",
-   "description": "What OpenRouter charged for the period.",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
@@ -414,7 +414,7 @@
    "id": 7,
    "type": "stat",
    "title": "Memory",
-   "description": "Share of the 512 MB Render allows. Near 100% the server restarts.",
+   "description": "",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
@@ -485,7 +485,7 @@
    "id": 8,
    "type": "stat",
    "title": "Credits left",
-   "description": "What is left on the OpenRouter account, shared by production and development. At zero, Ask stops working.",
+   "description": "",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
