@@ -296,9 +296,9 @@
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 12,
+    "x": 15,
     "y": 1,
-    "w": 4,
+    "w": 3,
     "h": 3
    },
    "targets": [
@@ -359,16 +359,16 @@
   {
    "id": 6,
    "type": "stat",
-   "title": "Ask cost",
+   "title": "Ask total",
    "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 16,
+    "x": 18,
     "y": 1,
-    "w": 4,
+    "w": 3,
     "h": 3
    },
    "targets": [
@@ -413,7 +413,7 @@
   {
    "id": 7,
    "type": "stat",
-   "title": "Memory",
+   "title": "CPU",
    "description": "",
    "datasource": {
     "type": "prometheus",
@@ -421,6 +421,77 @@
    },
    "gridPos": {
     "x": 9,
+    "y": 1,
+    "w": 3,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "100 * max(rate(process_cpu_time_seconds_total{job=\"$service\"}[5m])) / max(process_cpu_limit{job=\"$service\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 75
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 90
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Memory",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 12,
     "y": 1,
     "w": 3,
     "h": 3
@@ -482,18 +553,18 @@
    }
   },
   {
-   "id": 8,
+   "id": 9,
    "type": "stat",
-   "title": "Credits left",
+   "title": "Credits",
    "description": "",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
    },
    "gridPos": {
-    "x": 20,
+    "x": 21,
     "y": 1,
-    "w": 4,
+    "w": 3,
     "h": 3
    },
    "targets": [
@@ -553,7 +624,7 @@
    }
   },
   {
-   "id": 9,
+   "id": 10,
    "type": "row",
    "title": "Ask assistant",
    "collapsed": false,
@@ -566,7 +637,7 @@
    "panels": []
   },
   {
-   "id": 10,
+   "id": 11,
    "type": "timeseries",
    "title": "How long people wait",
    "description": "Median per interval. The first word matters most: it is when the answer starts to appear.",
@@ -687,7 +758,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 11,
+   "id": 12,
    "type": "timeseries",
    "title": "Questions",
    "description": "Fallback means the model gave no usable answer, so the app showed a calculated one or an apology.",
@@ -785,7 +856,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 12,
+   "id": 13,
    "type": "table",
    "title": "Why drafts were rejected",
    "description": "The app checks every draft against the data and asks for a rewrite when something is wrong. Each rewrite makes people wait longer.",
@@ -883,7 +954,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 14,
    "type": "table",
    "title": "Why answers failed",
    "description": "The final reason when no usable answer was produced.",
@@ -981,7 +1052,7 @@
    ]
   },
   {
-   "id": 14,
+   "id": 15,
    "type": "row",
    "title": "Traffic",
    "collapsed": false,
@@ -994,7 +1065,7 @@
    "panels": []
   },
   {
-   "id": 15,
+   "id": 16,
    "type": "timeseries",
    "title": "Visits by page",
    "description": "\"/\" is the overview.",
@@ -1119,7 +1190,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 16,
+   "id": 17,
    "type": "timeseries",
    "title": "Requests by status",
    "description": "2xx is fine, 4xx was refused or not found (429 is the rate limit), 5xx is a server error. Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart.",
@@ -1244,7 +1315,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 17,
+   "id": 18,
    "type": "row",
    "title": "Server",
    "collapsed": false,
@@ -1257,7 +1328,7 @@
    "panels": []
   },
   {
-   "id": 18,
+   "id": 19,
    "type": "table",
    "title": "Slowest requests",
    "description": "The slowest single request to each address in the period.",
@@ -1359,7 +1430,7 @@
    ]
   },
   {
-   "id": 19,
+   "id": 20,
    "type": "timeseries",
    "title": "Memory used",
    "description": "The dashed line is the 512 MB limit. A gap means the server was down or asleep.",
@@ -1430,7 +1501,7 @@
    }
   },
   {
-   "id": 20,
+   "id": 21,
    "type": "logs",
    "title": "Logs",
    "description": "Newest first. Click a line for all its fields, including the stack of an error.",
