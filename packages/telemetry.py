@@ -35,6 +35,23 @@ def _memory(_options):
 metrics.get_meter("macrolens").create_observable_gauge("process.memory.usage", [_memory], unit="By", description="Resident memory")
 
 
+def _cpu_time(_options):
+    return [metrics.Observation(time.process_time())]
+
+
+def _cpu_limit(_options, path="/sys/fs/cgroup/cpu.max"):
+    # The share of a core the host allows: "50000 100000" is half a core, "max 100000" is no limit.
+    try:
+        quota, period = Path(path).read_text().split()
+        return [metrics.Observation(int(quota) / int(period))]
+    except (OSError, ValueError):
+        return []
+
+
+metrics.get_meter("macrolens").create_observable_counter("process.cpu.time", [_cpu_time], unit="s", description="CPU time used")
+metrics.get_meter("macrolens").create_observable_gauge("process.cpu.limit", [_cpu_limit], description="CPU cores allowed")
+
+
 def _credits(_options):
     # Runs on the exporter's own thread, so a slow OpenRouter never delays a visitor.
     key = os.getenv("OPENROUTER_API_KEY")
