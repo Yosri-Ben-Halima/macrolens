@@ -138,3 +138,4 @@ A provider cooldown stops the batch and preserves partial results. Reports recor
 ## License
 
 The code is available under the [MIT License](LICENSE). Bundled data stays under the terms of its providers, such as the World Bank, ECB and OECD.
+
