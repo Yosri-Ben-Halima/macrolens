@@ -88,7 +88,7 @@
    "id": 2,
    "type": "stat",
    "title": "Status",
-   "description": "A signal is sent every minute. On the free plan a sleeping server also shows as no signal.",
+   "description": "Off means no signal for three minutes: the server is down, or asleep on the free plan.",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
@@ -96,8 +96,8 @@
    "gridPos": {
     "x": 0,
     "y": 1,
-    "w": 4,
-    "h": 4
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
@@ -137,7 +137,7 @@
        "type": "value",
        "options": {
         "0": {
-         "text": "No signal"
+         "text": "Off"
         },
         "1": {
          "text": "Up"
@@ -154,26 +154,29 @@
       "lastNotNull"
      ]
     },
-    "colorMode": "background",
+    "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
    "id": 3,
    "type": "stat",
-   "title": "Page visits",
+   "title": "Visits",
    "description": "Pages opened or reloaded. Tab switches inside the app are not counted; bots are.",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 4,
+    "x": 3,
     "y": 1,
-    "w": 4,
-    "h": 4
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
@@ -184,7 +187,7 @@
      },
      "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
      "legendFormat": "",
-     "queryType": "range"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -205,26 +208,28 @@
      ]
     },
     "colorMode": "none",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 4,
    "type": "stat",
-   "title": "Server errors",
+   "title": "Errors",
    "description": "Share of requests that ended in a server error (status 500 or higher).",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 8,
+    "x": 6,
     "y": 1,
-    "w": 4,
-    "h": 4
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
@@ -274,14 +279,17 @@
     },
     "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
    "id": 5,
    "type": "stat",
-   "title": "Ask success",
+   "title": "Answered",
    "description": "Share of questions that got a checked answer. Blank when nobody asked.",
    "datasource": {
     "type": "loki",
@@ -291,7 +299,7 @@
     "x": 12,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -341,8 +349,11 @@
     },
     "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
@@ -358,7 +369,7 @@
     "x": 16,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -369,7 +380,7 @@
      },
      "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__auto]))",
      "legendFormat": "",
-     "queryType": "range"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -391,11 +402,13 @@
      ]
     },
     "colorMode": "none",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 7,
@@ -407,10 +420,10 @@
     "uid": "${prometheus}"
    },
    "gridPos": {
-    "x": 20,
+    "x": 9,
     "y": 1,
-    "w": 4,
-    "h": 4
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
@@ -421,8 +434,8 @@
      },
      "expr": "100 * max(process_memory_usage_bytes{job=\"$service\"}) / 536870912",
      "legendFormat": "",
-     "instant": false,
-     "range": true
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
@@ -460,27 +473,100 @@
      ]
     },
     "colorMode": "value",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 8,
+   "type": "stat",
+   "title": "Credits left",
+   "description": "What is left on the OpenRouter account, shared by production and development. At zero, Ask stops working.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "min(openrouter_credits_remaining)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       },
+       {
+        "color": "#0aac23",
+        "value": 3
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 9,
    "type": "row",
    "title": "Ask assistant",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 5,
+    "y": 4,
     "w": 24,
     "h": 1
    },
    "panels": []
   },
   {
-   "id": 9,
+   "id": 10,
    "type": "timeseries",
    "title": "How long people wait",
    "description": "Median per interval. The first word matters most: it is when the answer starts to appear.",
@@ -490,7 +576,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 6,
+    "y": 5,
     "w": 14,
     "h": 8
    },
@@ -601,7 +687,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 10,
+   "id": 11,
    "type": "timeseries",
    "title": "Questions",
    "description": "Fallback means the model gave no usable answer, so the app showed a calculated one or an apology.",
@@ -611,7 +697,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 6,
+    "y": 5,
     "w": 10,
     "h": 8
    },
@@ -699,7 +785,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 11,
+   "id": 12,
    "type": "table",
    "title": "Why drafts were rejected",
    "description": "The app checks every draft against the data and asks for a rewrite when something is wrong. Each rewrite makes people wait longer.",
@@ -709,9 +795,9 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 14,
+    "y": 13,
     "w": 12,
-    "h": 6
+    "h": 5
    },
    "targets": [
     {
@@ -740,15 +826,26 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "Answers"
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
       },
       "properties": [
        {
         "id": "custom.cellOptions",
         "value": {
-         "type": "gauge",
-         "mode": "basic",
-         "valueDisplayMode": "text"
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -760,7 +857,7 @@
     "cellHeight": "sm",
     "sortBy": [
      {
-      "displayName": "Answers",
+      "displayName": "Count",
       "desc": true
      }
     ]
@@ -778,15 +875,15 @@
       },
       "renameByName": {
        "rejected": "Reason",
-       "Value #A": "Answers",
-       "Value": "Answers"
+       "Value #A": "Count",
+       "Value": "Count"
       }
      }
     }
    ]
   },
   {
-   "id": 12,
+   "id": 13,
    "type": "table",
    "title": "Why answers failed",
    "description": "The final reason when no usable answer was produced.",
@@ -796,9 +893,9 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 14,
+    "y": 13,
     "w": 12,
-    "h": 6
+    "h": 5
    },
    "targets": [
     {
@@ -827,15 +924,26 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "Answers"
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
       },
       "properties": [
        {
         "id": "custom.cellOptions",
         "value": {
-         "type": "gauge",
-         "mode": "basic",
-         "valueDisplayMode": "text"
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -847,7 +955,7 @@
     "cellHeight": "sm",
     "sortBy": [
      {
-      "displayName": "Answers",
+      "displayName": "Count",
       "desc": true
      }
     ]
@@ -865,28 +973,28 @@
       },
       "renameByName": {
        "failure": "Reason",
-       "Value #A": "Answers",
-       "Value": "Answers"
+       "Value #A": "Count",
+       "Value": "Count"
       }
      }
     }
    ]
   },
   {
-   "id": 13,
+   "id": 14,
    "type": "row",
    "title": "Traffic",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 20,
+    "y": 18,
     "w": 24,
     "h": 1
    },
    "panels": []
   },
   {
-   "id": 14,
+   "id": 15,
    "type": "timeseries",
    "title": "Visits by page",
    "description": "\"/\" is the overview.",
@@ -896,7 +1004,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 21,
+    "y": 19,
     "w": 14,
     "h": 8
    },
@@ -1011,7 +1119,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 15,
+   "id": 16,
    "type": "timeseries",
    "title": "Requests by status",
    "description": "2xx is fine, 4xx was refused or not found (429 is the rate limit), 5xx is a server error. Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart.",
@@ -1021,7 +1129,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 21,
+    "y": 19,
     "w": 10,
     "h": 8
    },
@@ -1136,20 +1244,20 @@
    "maxDataPoints": 48
   },
   {
-   "id": 16,
+   "id": 17,
    "type": "row",
    "title": "Server",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 29,
+    "y": 27,
     "w": 24,
     "h": 1
    },
    "panels": []
   },
   {
-   "id": 17,
+   "id": 18,
    "type": "table",
    "title": "Slowest requests",
    "description": "The slowest single request to each address in the period.",
@@ -1159,7 +1267,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 30,
+    "y": 28,
     "w": 12,
     "h": 7
    },
@@ -1170,7 +1278,7 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "topk(6, max by (path) (max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms | __error__=\"\" [$__range]) by (path)))",
+     "expr": "topk(5, max by (path) (max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms | __error__=\"\" [$__range]) by (path)))",
      "legendFormat": "",
      "queryType": "instant"
     }
@@ -1199,6 +1307,21 @@
          "type": "gauge",
          "mode": "basic",
          "valueDisplayMode": "text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Address"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -1236,7 +1359,7 @@
    ]
   },
   {
-   "id": 18,
+   "id": 19,
    "type": "timeseries",
    "title": "Memory used",
    "description": "The dashed line is the 512 MB limit. A gap means the server was down or asleep.",
@@ -1246,7 +1369,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 30,
+    "y": 28,
     "w": 12,
     "h": 7
    },
@@ -1307,7 +1430,7 @@
    }
   },
   {
-   "id": 19,
+   "id": 20,
    "type": "logs",
    "title": "Logs",
    "description": "Newest first. Click a line for all its fields, including the stack of an error.",
@@ -1317,7 +1440,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 37,
+    "y": 35,
     "w": 24,
     "h": 11
    },
