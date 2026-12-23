@@ -97,7 +97,7 @@
     "x": 0,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -154,10 +154,13 @@
       "lastNotNull"
      ]
     },
-    "colorMode": "background",
+    "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
@@ -173,7 +176,7 @@
     "x": 4,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -184,7 +187,7 @@
      },
      "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
      "legendFormat": "",
-     "queryType": "range"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -205,16 +208,18 @@
      ]
     },
     "colorMode": "none",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 4,
    "type": "stat",
-   "title": "Server errors",
+   "title": "Errors",
    "description": "Share of requests that ended in a server error (status 500 or higher).",
    "datasource": {
     "type": "loki",
@@ -224,7 +229,7 @@
     "x": 8,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -274,14 +279,17 @@
     },
     "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
    "id": 5,
    "type": "stat",
-   "title": "Ask success",
+   "title": "Answered",
    "description": "Share of questions that got a checked answer. Blank when nobody asked.",
    "datasource": {
     "type": "loki",
@@ -291,7 +299,7 @@
     "x": 12,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -341,8 +349,11 @@
     },
     "colorMode": "value",
     "graphMode": "none",
-    "justifyMode": "center",
-    "textMode": "value"
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
    }
   },
   {
@@ -358,7 +369,7 @@
     "x": 16,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -369,7 +380,7 @@
      },
      "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__auto]))",
      "legendFormat": "",
-     "queryType": "range"
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
@@ -391,11 +402,13 @@
      ]
     },
     "colorMode": "none",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 7,
@@ -410,7 +423,7 @@
     "x": 20,
     "y": 1,
     "w": 4,
-    "h": 4
+    "h": 3
    },
    "targets": [
     {
@@ -421,8 +434,8 @@
      },
      "expr": "100 * max(process_memory_usage_bytes{job=\"$service\"}) / 536870912",
      "legendFormat": "",
-     "instant": false,
-     "range": true
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
@@ -460,11 +473,13 @@
      ]
     },
     "colorMode": "value",
-    "graphMode": "area",
-    "justifyMode": "center",
-    "textMode": "value"
-   },
-   "maxDataPoints": 48
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
   },
   {
    "id": 8,
@@ -473,7 +488,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 5,
+    "y": 4,
     "w": 24,
     "h": 1
    },
@@ -490,7 +505,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 6,
+    "y": 5,
     "w": 14,
     "h": 8
    },
@@ -611,7 +626,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 6,
+    "y": 5,
     "w": 10,
     "h": 8
    },
@@ -709,9 +724,9 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 14,
+    "y": 13,
     "w": 12,
-    "h": 6
+    "h": 5
    },
    "targets": [
     {
@@ -740,15 +755,26 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "Answers"
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
       },
       "properties": [
        {
         "id": "custom.cellOptions",
         "value": {
-         "type": "gauge",
-         "mode": "basic",
-         "valueDisplayMode": "text"
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -760,7 +786,7 @@
     "cellHeight": "sm",
     "sortBy": [
      {
-      "displayName": "Answers",
+      "displayName": "Count",
       "desc": true
      }
     ]
@@ -778,8 +804,8 @@
       },
       "renameByName": {
        "rejected": "Reason",
-       "Value #A": "Answers",
-       "Value": "Answers"
+       "Value #A": "Count",
+       "Value": "Count"
       }
      }
     }
@@ -796,9 +822,9 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 14,
+    "y": 13,
     "w": 12,
-    "h": 6
+    "h": 5
    },
    "targets": [
     {
@@ -827,15 +853,26 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "Answers"
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
       },
       "properties": [
        {
         "id": "custom.cellOptions",
         "value": {
-         "type": "gauge",
-         "mode": "basic",
-         "valueDisplayMode": "text"
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -847,7 +884,7 @@
     "cellHeight": "sm",
     "sortBy": [
      {
-      "displayName": "Answers",
+      "displayName": "Count",
       "desc": true
      }
     ]
@@ -865,8 +902,8 @@
       },
       "renameByName": {
        "failure": "Reason",
-       "Value #A": "Answers",
-       "Value": "Answers"
+       "Value #A": "Count",
+       "Value": "Count"
       }
      }
     }
@@ -879,7 +916,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 20,
+    "y": 18,
     "w": 24,
     "h": 1
    },
@@ -896,7 +933,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 21,
+    "y": 19,
     "w": 14,
     "h": 8
    },
@@ -1021,7 +1058,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 21,
+    "y": 19,
     "w": 10,
     "h": 8
    },
@@ -1142,7 +1179,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 29,
+    "y": 27,
     "w": 24,
     "h": 1
    },
@@ -1159,7 +1196,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 30,
+    "y": 28,
     "w": 12,
     "h": 7
    },
@@ -1170,7 +1207,7 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "topk(6, max by (path) (max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms | __error__=\"\" [$__range]) by (path)))",
+     "expr": "topk(5, max by (path) (max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms | __error__=\"\" [$__range]) by (path)))",
      "legendFormat": "",
      "queryType": "instant"
     }
@@ -1199,6 +1236,21 @@
          "type": "gauge",
          "mode": "basic",
          "valueDisplayMode": "text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Address"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto",
+         "wrapText": true
         }
        }
       ]
@@ -1246,7 +1298,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 30,
+    "y": 28,
     "w": 12,
     "h": 7
    },
@@ -1317,7 +1369,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 37,
+    "y": 35,
     "w": 24,
     "h": 11
    },
