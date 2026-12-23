@@ -1059,3 +1059,27 @@ async def test_diagnostics_show_where_the_time_went(monkeypatch):
     assert [item["step"] for item in timings] == ["model", "tool", "model"]
     assert all(item["status"] == 200 and item["seconds"] is not None and item["first_byte_seconds"] is not None for item in models)
     assert models[1]["forced_tool"] is True
+
+
+@pytest.mark.parametrize("message", ["Did France's GDP return to its 2019 level after the 2020 drop?",
+                                     "Is France's GDP back to 2019 levels?", "Is unemployment above its level in 2019?"])
+def test_a_level_landmark_runs_to_the_latest_data(message):
+    run = agent._Run(Data(), CONTEXT, message)
+    selection, _ = run.resolve({"indicator_id": "gdp_growth", "start_period": "2019", "end_period": "2020"})
+    assert (run.level_year, selection.start_period, selection.end_period) == ("2019", "2019", None)
+
+
+@pytest.mark.parametrize("message, start, end, allowed", [
+    ("Growth from 2015 to 2020", "2015", "2020", True), ("Growth from 2015 to 2020", "2015", None, False),
+    ("Growth 2015–2020", "2015", "2023", False),
+    ("How did growth evolve after the 2008 crisis and the 2020 shock?", "2008", None, True),
+    ("How did growth evolve after the 2008 crisis and the 2020 shock?", "2008", "2020", True),
+    ("How did growth evolve after the 2008 crisis and the 2020 shock?", "2010", None, False)])
+def test_two_years_fix_the_range_only_when_written_as_one(message, start, end, allowed):
+    run = agent._Run(Data(), CONTEXT, message)
+    raw = {"indicator_id": "gdp_growth", "start_period": start, "end_period": end}
+    if allowed:
+        assert run.resolve(raw)[0].end_period == end
+    else:
+        with pytest.raises(ValueError, match="2020"):
+            run.resolve(raw)
