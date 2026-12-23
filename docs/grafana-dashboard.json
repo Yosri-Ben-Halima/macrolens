@@ -12,12 +12,14 @@
    {
     "name": "prometheus",
     "type": "datasource",
-    "query": "prometheus"
+    "query": "prometheus",
+    "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "loki",
     "type": "datasource",
-    "query": "loki"
+    "query": "loki",
+    "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "service",
@@ -197,12 +199,12 @@
    "title": "Requests by status",
    "type": "timeseries",
    "datasource": {
-    "type": "prometheus",
-    "uid": "${prometheus}"
+    "type": "loki",
+    "uid": "${loki}"
    },
    "gridPos": {
     "x": 0,
-    "y": 4,
+    "y": 11,
     "w": 12,
     "h": 8
    },
@@ -210,32 +212,42 @@
     {
      "refId": "A",
      "datasource": {
-      "type": "prometheus",
-      "uid": "${prometheus}"
+      "type": "loki",
+      "uid": "${loki}"
      },
-     "expr": "sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{job=\"$service\"}[$__rate_interval]))",
-     "legendFormat": "{{http_response_status_code}}"
+     "expr": "sum by (status) (count_over_time({service_name=\"$service\"} | json | event=\"request\" [$__auto]))",
+     "legendFormat": "{{status}}",
+     "queryType": "range"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "reqps"
+     "unit": "short",
+     "min": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
     },
     "overrides": []
    },
-   "options": {}
+   "options": {},
+   "description": "Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart."
   },
   {
    "id": 6,
-   "title": "Slowest routes (95th percentile)",
+   "title": "Slowest pages",
    "type": "timeseries",
    "datasource": {
-    "type": "prometheus",
-    "uid": "${prometheus}"
+    "type": "loki",
+    "uid": "${loki}"
    },
    "gridPos": {
     "x": 12,
-    "y": 4,
+    "y": 11,
     "w": 12,
     "h": 8
    },
@@ -243,16 +255,22 @@
     {
      "refId": "A",
      "datasource": {
-      "type": "prometheus",
-      "uid": "${prometheus}"
+      "type": "loki",
+      "uid": "${loki}"
      },
-     "expr": "topk(5, histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{job=\"$service\"}[$__rate_interval]))))",
-     "legendFormat": "{{http_route}}"
+     "expr": "topk(5, max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms [$__auto]) by (path))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "ms",
+     "min": 0,
+     "custom": {
+      "drawStyle": "points",
+      "pointSize": 8
+     }
     },
     "overrides": []
    },
@@ -268,7 +286,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 12,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -296,7 +314,12 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "s",
+     "min": 0,
+     "custom": {
+      "drawStyle": "points",
+      "pointSize": 8
+     }
     },
     "overrides": []
    },
@@ -312,7 +335,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 12,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -330,7 +353,9 @@
    "description": "The Render instance has 512 MB. A gap means the server was down or asleep.",
    "fieldConfig": {
     "defaults": {
-     "unit": "bytes"
+     "unit": "bytes",
+     "min": 0,
+     "max": 536870912
     },
     "overrides": []
    },
@@ -338,7 +363,7 @@
   },
   {
    "id": 9,
-   "title": "Warnings and errors",
+   "title": "Logs",
    "type": "logs",
    "datasource": {
     "type": "loki",
@@ -346,7 +371,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 20,
+    "y": 27,
     "w": 24,
     "h": 10
    },
@@ -357,7 +382,7 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "{service_name=\"$service\"} | json | level=~\"warning|error\"",
+     "expr": "{service_name=\"$service\"} | json | line_format `{{if eq .event \"request\"}}{{.method}} {{.path}} {{.status}} in {{.duration_ms}} ms{{else if eq .event \"ask_answer\"}}Ask {{.outcome}} in {{.seconds}} s, {{.tokens}} tokens, {{.cost_usd}} USD {{.failure}}{{else}}{{.event}} {{.error}} {{.reason}}{{end}}`",
      "legendFormat": "",
      "queryType": "range"
     }
@@ -366,7 +391,65 @@
     "defaults": {},
     "overrides": []
    },
-   "options": {}
+   "options": {
+    "showTime": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   },
+   "description": "Click a line for all its fields, including the stack of an error."
+  },
+  {
+   "id": 10,
+   "title": "Page visits",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 7
+   },
+   "description": "Times a page was opened or reloaded (\"/\" is the overview). Switching tabs inside the app is not counted, and bots and one Render check per deploy are.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (path) (count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "sum"
+     ]
+    }
+   }
   }
  ]
 }
