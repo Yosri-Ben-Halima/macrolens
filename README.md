@@ -113,6 +113,11 @@ uv run python scripts/evaluate_agent.py --live --suite tests/fixtures/agent_conv
 
 A provider cooldown stops the batch and preserves partial results. Reports record source hashes, exact prose, scopes, failures and provider-reported token usage when available. Automated PASS does not establish useful economic interpretation; manual review remains required.
 
+## Contributors
+
+- [Yosri Ben Halima](https://github.com/Yosri-Ben-Halima): application and project report
+- [Dina Yengui](https://github.com/dinayengui): project report ([`rapport` branch](https://github.com/Yosri-Ben-Halima/macrolens/tree/rapport))
+
 ## License
 
 The code is available under the [MIT License](LICENSE). Bundled data stays under the terms of its providers, such as the World Bank, ECB and OECD.
