@@ -12,12 +12,14 @@
    {
     "name": "prometheus",
     "type": "datasource",
-    "query": "prometheus"
+    "query": "prometheus",
+    "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "loki",
     "type": "datasource",
-    "query": "loki"
+    "query": "loki",
+    "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "service",
