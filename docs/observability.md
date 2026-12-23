@@ -5,10 +5,10 @@ The app pushes its own data out; nothing extra runs on Render. Without the setti
 | Where | What it holds |
 | --- | --- |
 | Prometheus (Grafana Cloud) | Requests by route and status, response times, memory. Memory is sent every minute, so a gap means the server was down or asleep. |
-| Loki (Grafana Cloud) | One JSON line per request, Ask answer (cost, tokens, tools, failure), failed World Bank/OECD fetch and unexpected error. |
-| Langfuse | Each Ask answer step by step: model calls, tools, tokens and cost. |
+| Loki (Grafana Cloud) | One JSON line per request, Ask answer (cost, tokens, tools, failure, time to first word, queue time, why drafts were rejected), failed World Bank/OECD fetch and unexpected error. |
+| Langfuse | Each Ask answer step by step: model calls, tools, tokens and cost. On development also what each tool was asked and returned. |
 
-Question and answer text goes only to Langfuse, and only where `LANGFUSE_CAPTURE_TEXT` is `true` (the development service). Logs never hold it, nor visitor IP addresses.
+Question, answer and tool text goes only to Langfuse, and only where `LANGFUSE_CAPTURE_TEXT` is `true` (the development service). Logs never hold it, nor visitor IP addresses.
 
 ## Set up
 
@@ -27,7 +27,7 @@ Create these in Grafana under **Alerting → Alert rules**, each firing when its
 | Server errors | Loki | `sum(count_over_time({service_name="macrolens-production"} \| json \| event="request" \| status>=500 [10m]))` |
 | Ask is failing | Loki | `sum(count_over_time({service_name="macrolens-production"} \| json \| event="ask_answer" \| outcome="fallback" [15m])) > 2` |
 
-Set "no data" to **Normal** for all three. Pause "Production is down" while production is on Render's free plan, because sleeping looks the same as being down.
+Set "no data" to **Normal** for all three. Pause "Production is down" while production is on Render's free plan, because sleeping looks the same as being down. A Grafana mute timing already does this from 1 January 2027.
 
 ## Try it locally
 
