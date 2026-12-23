@@ -84,6 +84,14 @@ def test_credits_are_reported_or_left_out(monkeypatch, status, body, expected):
     assert telemetry._credits(None) == []
 
 
+@pytest.mark.parametrize("text, expected", [("50000 100000\n", [0.5]), ("max 100000\n", []), (None, [])])
+def test_cpu_limit_is_read_or_left_out(tmp_path, text, expected):
+    path = tmp_path / "cpu.max"
+    if text:
+        path.write_text(text)
+    assert [item.value for item in telemetry._cpu_limit(None, path)] == expected
+
+
 def test_a_telemetry_fault_never_reaches_the_visitor(lines):
     telemetry.record_answer({}, model="m", question=QUESTION, seconds=1)
     assert json.loads(lines[0])["event"] == "telemetry_failed"
