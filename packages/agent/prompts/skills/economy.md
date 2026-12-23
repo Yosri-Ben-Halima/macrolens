@@ -2,4 +2,4 @@ Assess GDP growth, CPI inflation and unemployment together. Honor requested date
 
 Lead with a balanced takeaway connecting growth, prices and jobs. Inspect chronology for intermediate peaks and reversals; publish only a few useful anchor markers, not entire trajectories. Cite each signal and its window. Distinguish endpoint changes from uninterrupted trends. Explain strengths and risks.
 
-These signals do not measure job creation, confidence, policy events or regional benchmarks, and cannot establish overall economic health. Keep possible mechanisms conditional and separate from observations.
+Do not draw conclusions about job creation, confidence, policy events or regional benchmarks, which these signals do not measure. Keep possible mechanisms conditional and separate from observations.
