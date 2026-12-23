@@ -2,6 +2,7 @@
 #   macrolens-app  deploys `main` (production) and answers with Claude Sonnet 5.5.
 #   dev-macrolens  deploys `dev` and answers with Nemotron 3 Ultra (about a fifth of the cost).
 # Both use OpenRouter; the key is entered once per service in Render (sync: false).
+# Grafana and Langfuse are optional and set up the same way: docs/observability.md.
 # Free services share the workspace's 750 instance hours a month and sleep after 15 idle minutes.
 services:
   - type: web
@@ -22,6 +23,14 @@ services:
         value: anthropic/claude-sonnet-5.5
       - key: OPENROUTER_API_KEY
         sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: LANGFUSE_PROJECT_ID
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
   - type: web
     name: dev-macrolens
     runtime: docker
@@ -39,3 +48,14 @@ services:
         value: nvidia/nemotron-3-ultra-550b-a55b
       - key: OPENROUTER_API_KEY
         sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: LANGFUSE_PROJECT_ID
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      # Development only: Langfuse keeps the text of questions and answers.
+      - key: LANGFUSE_CAPTURE_TEXT
+        value: "true"
