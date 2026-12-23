@@ -228,6 +228,16 @@ def _named_countries(message, catalog):
             or re.search(r"\b" + re.escape(country["code"]) + r"\b", message)}
 
 
+def _find_countries(countries, query):
+    """Match one name, or every name in a list such as "Italy, Spain and France"."""
+    def match(part):
+        alias = app_actions.COUNTRY_ALIASES.get(part)
+        return [item for item in countries if part and (part in item["label"].casefold() or item["code"].casefold() == part or item["code"] == alias)]
+    # The whole query first: some names contain "and".
+    items = match(query) or [item for part in re.split(r"[,;&/]|\band\b", query) for item in match(part.strip())]
+    return list({item["code"]: item for item in items}.values())[:10]
+
+
 def _needs_context(message):
     return bool(re.search(r"\bwhy\b|caus|driv|what.*going on|official.*context|\bbackground\b", message, re.I))
 
@@ -348,6 +358,10 @@ class _Run:
         inherited = dict(defaults)
         supplied = args.model_dump(exclude_unset=True)
         supplied.pop("chart_type", None)
+        if self.level_year and args.indicator_id == "gdp_growth":
+            # The level facts already measure from the base year; an index request here only costs a retry.
+            supplied.pop("transform", None)
+            supplied.pop("base_period", None)
         inherited.update(supplied)
         inherited["country_codes"] = inherited.get("country_codes") or self.context["countries"]
         indicator = next((item for item in self.catalog["indicators"] if item["id"] == args.indicator_id), None)
@@ -557,9 +571,7 @@ class _Run:
                     data = {"kind": "catalog", "indicators": _find_indicators(self.catalog["indicators"], query)}
                     self.discovery_answer = bool(re.search(r"available|which|source|what.*measure", self.message, re.I))
                 else:
-                    alias = app_actions.COUNTRY_ALIASES.get(query)
-                    items = [item for item in self.catalog["countries"] if query and (query in item["label"].casefold() or item["code"].casefold() == query or item["code"] == alias)][:10]
-                    data = {"kind": "countries", "countries": items}
+                    data = {"kind": "countries", "countries": _find_countries(self.catalog["countries"], query)}
                 eid = f"E{len(self.evidence) + 1}"
                 self.evidence.append({"evidence_id": eid, "purpose": "discovery", "data": data})
                 result = {"evidence_id": eid, **data}
@@ -628,7 +640,7 @@ class _Run:
         if self.facts:
             facts = list(self.facts.values())
             kinds = ("minimum", "next_after_minimum", "recovery", "comparison") if re.search(r"worst|recover|lowest", self.message, re.I) else ("latest", "comparison")
-            selected = [fact for fact in facts if fact["kind"] in kinds][:4]
+            selected = [fact for fact in facts if fact["kind"] == "level"][:6] or [fact for fact in facts if fact["kind"] in kinds][:4]
             if not selected:
                 selected = [fact for fact in facts if fact["kind"] == "release"][:5] or [fact for fact in facts if fact["kind"] == "source_quote"][:1]
                 return reason + "\n\nRetrieved report context; AI interpretation is unavailable:\n\n" + "\n\n".join(f"{fact['statement']} [{fact['evidence_id']}]" for fact in selected)

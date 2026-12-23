@@ -1083,3 +1083,16 @@ def test_two_years_fix_the_range_only_when_written_as_one(message, start, end, a
     else:
         with pytest.raises(ValueError, match="2020"):
             run.resolve(raw)
+
+
+@pytest.mark.parametrize("query, codes", [("france, germany", ["FRA", "DEU"]), ("germany and fra", ["DEU", "FRA"]), ("france", ["FRA"]),
+                                          ("trinidad and tobago", ["TTO"]), ("", []), ("atlantis, mu", [])])
+def test_one_lookup_resolves_a_list_of_countries(query, codes):
+    countries = [*Data().catalog()["countries"], {"code": "TTO", "label": "Trinidad and Tobago"}]
+    assert [item["code"] for item in agent._find_countries(countries, query)] == codes
+
+
+def test_a_level_question_ignores_an_index_request_on_growth():
+    run = agent._Run(Data(), CONTEXT, "Is France's GDP back to its 2019 level?")
+    selection, _ = run.resolve({"indicator_id": "gdp_growth", "transform": "index_100", "base_period": "2019"})
+    assert (selection.transform, selection.base_period) == ("level", None)
