@@ -1,32 +1,70 @@
 {
  "title": "MacroLens",
  "uid": "macrolens",
+ "description": "Health, Ask assistant and traffic of the MacroLens app.",
+ "tags": [
+  "macrolens"
+ ],
  "schemaVersion": 39,
+ "graphTooltip": 1,
  "time": {
   "from": "now-24h",
   "to": "now"
  },
  "refresh": "1m",
+ "links": [
+  {
+   "title": "Production",
+   "type": "link",
+   "url": "https://macrolens-app.onrender.com",
+   "icon": "external link",
+   "targetBlank": true
+  },
+  {
+   "title": "Development",
+   "type": "link",
+   "url": "https://dev-macrolens.onrender.com",
+   "icon": "external link",
+   "targetBlank": true
+  },
+  {
+   "title": "Ask traces",
+   "type": "link",
+   "url": "https://cloud.langfuse.com",
+   "icon": "bolt",
+   "targetBlank": true
+  },
+  {
+   "title": "Alerts",
+   "type": "link",
+   "url": "/alerting/list",
+   "icon": "bell",
+   "targetBlank": true
+  }
+ ],
  "templating": {
   "list": [
    {
     "name": "prometheus",
     "type": "datasource",
     "query": "prometheus",
+    "hide": 2,
     "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "loki",
     "type": "datasource",
     "query": "loki",
+    "hide": 2,
     "regex": "/^(?!.*(alert-state|usage))/"
    },
    {
     "name": "service",
+    "label": "Service",
     "type": "custom",
-    "query": "macrolens-production,macrolens-development",
+    "query": "Production : macrolens-production, Development : macrolens-development",
     "current": {
-     "text": "macrolens-production",
+     "text": "Production",
      "value": "macrolens-production"
     }
    }
@@ -35,33 +73,78 @@
  "panels": [
   {
    "id": 1,
-   "title": "Ask answers",
-   "type": "stat",
-   "datasource": {
-    "type": "loki",
-    "uid": "${loki}"
-   },
+   "type": "row",
+   "title": "Health",
+   "collapsed": false,
    "gridPos": {
     "x": 0,
     "y": 0,
-    "w": 6,
-    "h": 4
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Status",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
      "refId": "A",
      "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
+      "type": "prometheus",
+      "uid": "${prometheus}"
      },
-     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "expr": "clamp_max(sum(count_over_time(process_memory_usage_bytes{job=\"$service\"}[3m])), 1) or vector(0)",
      "legendFormat": "",
-     "queryType": "instant"
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "noValue": "0"
+     "unit": "none",
+     "noValue": "0",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Off"
+        },
+        "1": {
+         "text": "Up"
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -70,22 +153,83 @@
      "calcs": [
       "lastNotNull"
      ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
     }
    }
   },
   {
-   "id": 2,
-   "title": "Ask failures",
+   "id": 3,
    "type": "stat",
+   "title": "Visits",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 3,
+    "y": 1,
+    "w": 3,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "sum"
+     ]
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Errors",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
     "x": 6,
-    "y": 0,
-    "w": 6,
-    "h": 4
+    "y": 1,
+    "w": 3,
+    "h": 3
    },
    "targets": [
     {
@@ -94,14 +238,36 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | outcome=\"fallback\" [$__range]))",
+     "expr": "100 * sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | status>=500 [$__range])) / sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" [$__range]))",
      "legendFormat": "",
      "queryType": "instant"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "noValue": "0"
+     "unit": "percent",
+     "noValue": "0%",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 5
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -110,22 +276,30 @@
      "calcs": [
       "lastNotNull"
      ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
     }
    }
   },
   {
-   "id": 3,
-   "title": "Ask cost",
+   "id": 5,
    "type": "stat",
+   "title": "Answered",
+   "description": "",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
     "x": 12,
-    "y": 0,
-    "w": 6,
-    "h": 4
+    "y": 1,
+    "w": 4,
+    "h": 3
    },
    "targets": [
     {
@@ -134,7 +308,77 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__range]))",
+     "expr": "100 * sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | outcome=\"answered\" [$__range])) / sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 80
+       },
+       {
+        "color": "#0aac23",
+        "value": 95
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Ask cost",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__auto]))",
      "legendFormat": "",
      "queryType": "instant"
     }
@@ -142,7 +386,83 @@
    "fieldConfig": {
     "defaults": {
      "unit": "currencyUSD",
-     "noValue": "0"
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "decimals": 3
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "sum"
+     ]
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Memory",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 9,
+    "y": 1,
+    "w": 3,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "100 * max(process_memory_usage_bytes{job=\"$service\"}) / 536870912",
+     "legendFormat": "",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#0aac23",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 75
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 90
+       }
+      ]
+     }
     },
     "overrides": []
    },
@@ -151,22 +471,114 @@
      "calcs": [
       "lastNotNull"
      ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
     }
    }
   },
   {
-   "id": 4,
-   "title": "Rate-limited requests",
+   "id": 8,
    "type": "stat",
+   "title": "Credits left",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "min(openrouter_credits_remaining)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 1
+       },
+       {
+        "color": "#0aac23",
+        "value": 3
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "row",
+   "title": "Ask assistant",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "How long people wait",
+   "description": "Median per interval. The first word matters most: it is when the answer starts to appear.",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 18,
-    "y": 0,
-    "w": 6,
-    "h": 4
+    "x": 0,
+    "y": 5,
+    "w": 14,
+    "h": 8
    },
    "targets": [
     {
@@ -175,37 +587,550 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | status=\"429\" [$__range]))",
-     "legendFormat": "",
-     "queryType": "instant"
+     "expr": "quantile_over_time(0.5, {service_name=\"$service\"} | json | event=\"ask_answer\" | seconds!=\"\" | unwrap seconds | __error__=\"\" [$__auto]) by (service_name)",
+     "legendFormat": "Full answer",
+     "queryType": "range"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "quantile_over_time(0.5, {service_name=\"$service\"} | json | event=\"ask_answer\" | first_text_seconds!=\"\" | unwrap first_text_seconds | __error__=\"\" [$__auto]) by (service_name)",
+     "legendFormat": "First word",
+     "queryType": "range"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "quantile_over_time(0.5, {service_name=\"$service\"} | json | event=\"ask_answer\" | queue_seconds!=\"\" | unwrap queue_seconds | __error__=\"\" [$__auto]) by (service_name)",
+     "legendFormat": "In the queue",
+     "queryType": "range"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "noValue": "0"
+     "unit": "s",
+     "min": 0,
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 8,
+      "spanNulls": true
+     }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Full answer"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "First word"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "In the queue"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
     }
-   }
+   },
+   "maxDataPoints": 48
   },
   {
-   "id": 5,
-   "title": "Requests by status",
+   "id": 11,
    "type": "timeseries",
+   "title": "Questions",
+   "description": "Fallback means the model gave no usable answer, so the app showed a calculated one or an apology.",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 5,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (outcome) (count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__auto]))",
+     "legendFormat": "{{outcome}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 0,
+      "fillOpacity": 90,
+      "barWidthFactor": 0.7,
+      "stacking": {
+       "mode": "normal"
+      },
+      "axisGridShow": true,
+      "axisBorderShow": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "answered"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#0aac23"
+        }
+       },
+       {
+        "id": "displayName",
+        "value": "Answered"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "fallback"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       },
+       {
+        "id": "displayName",
+        "value": "Failed"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "maxDataPoints": 48
+  },
+  {
+   "id": 12,
+   "type": "table",
+   "title": "Why drafts were rejected",
+   "description": "The app checks every draft against the data and asks for a rewrite when something is wrong. Each rewrite makes people wait longer.",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
     "x": 0,
-    "y": 11,
+    "y": 13,
     "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "topk(6, sum by (rejected) (count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | rejected!=\"\" [$__range])))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "noValue": "No rejected drafts",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto",
+         "wrapText": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Count",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "rejected": 0,
+       "Value #A": 1
+      },
+      "renameByName": {
+       "rejected": "Reason",
+       "Value #A": "Count",
+       "Value": "Count"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "table",
+   "title": "Why answers failed",
+   "description": "The final reason when no usable answer was produced.",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 13,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "topk(6, sum by (failure) (count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | failure!=\"\" [$__range])))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "noValue": "No failed answers",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Count"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 125
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Reason"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto",
+         "wrapText": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Count",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "failure": 0,
+       "Value #A": 1
+      },
+      "renameByName": {
+       "failure": "Reason",
+       "Value #A": "Count",
+       "Value": "Count"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "row",
+   "title": "Traffic",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Visits by page",
+   "description": "\"/\" is the overview.",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 14,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (path) (count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 0,
+      "fillOpacity": 90,
+      "barWidthFactor": 0.7,
+      "stacking": {
+       "mode": "normal"
+      },
+      "axisGridShow": true,
+      "axisBorderShow": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "/"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "/explore"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "/foundry"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "/about"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "sum"
+     ],
+     "sortBy": "Total",
+     "sortDesc": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "maxDataPoints": 48
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Requests by status",
+   "description": "2xx is fine, 4xx was refused or not found (429 is the rate limit), 5xx is a server error. Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart.",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 19,
+    "w": 10,
     "h": 8
    },
    "targets": [
@@ -224,71 +1149,127 @@
     "defaults": {
      "unit": "short",
      "min": 0,
+     "decimals": 0,
      "custom": {
       "drawStyle": "bars",
-      "fillOpacity": 80,
+      "lineWidth": 0,
+      "fillOpacity": 90,
+      "barWidthFactor": 0.7,
       "stacking": {
        "mode": "normal"
-      }
+      },
+      "axisGridShow": true,
+      "axisBorderShow": false
      }
     },
-    "overrides": []
-   },
-   "options": {},
-   "description": "Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart."
-  },
-  {
-   "id": 6,
-   "title": "Slowest pages",
-   "type": "timeseries",
-   "datasource": {
-    "type": "loki",
-    "uid": "${loki}"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 11,
-    "w": 12,
-    "h": 8
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/^2../"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#0aac23"
+        }
+       }
+      ]
      },
-     "expr": "topk(5, max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms [$__auto]) by (path))",
-     "legendFormat": "{{path}}",
-     "queryType": "range"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "ms",
-     "min": 0,
-     "custom": {
-      "drawStyle": "points",
-      "pointSize": 8
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/^3../"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9c9c9c"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/^4../"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/^5../"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
      }
-    },
-    "overrides": []
+    ]
    },
-   "options": {}
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "sum"
+     ],
+     "sortBy": "Total",
+     "sortDesc": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "maxDataPoints": 48
   },
   {
-   "id": 7,
-   "title": "Ask answer time",
-   "type": "timeseries",
+   "id": 17,
+   "type": "row",
+   "title": "Server",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 18,
+   "type": "table",
+   "title": "Slowest requests",
+   "description": "The slowest single request to each address in the period.",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
     "x": 0,
-    "y": 19,
+    "y": 28,
     "w": 12,
-    "h": 8
+    "h": 7
    },
    "targets": [
     {
@@ -297,47 +1278,100 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "quantile_over_time(0.5, {service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap seconds [$__auto]) by (model)",
-     "legendFormat": "median {{model}}",
-     "queryType": "range"
-    },
-    {
-     "refId": "B",
-     "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
-     },
-     "expr": "max_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap seconds [$__auto]) by (model)",
-     "legendFormat": "slowest {{model}}",
-     "queryType": "range"
+     "expr": "topk(5, max by (path) (max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms | __error__=\"\" [$__range]) by (path)))",
+     "legendFormat": "",
+     "queryType": "instant"
     }
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s",
+     "unit": "ms",
      "min": 0,
-     "custom": {
-      "drawStyle": "points",
-      "pointSize": 8
+     "decimals": 0,
+     "noValue": "No requests",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Slowest"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "gauge",
+         "mode": "basic",
+         "valueDisplayMode": "text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Address"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto",
+         "wrapText": true
+        }
+       }
+      ]
+     }
+    ]
    },
-   "options": {}
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "Slowest",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "path": 0,
+       "Value #A": 1
+      },
+      "renameByName": {
+       "path": "Address",
+       "Value #A": "Slowest",
+       "Value": "Slowest"
+      }
+     }
+    }
+   ]
   },
   {
-   "id": 8,
-   "title": "Memory",
+   "id": 19,
    "type": "timeseries",
+   "title": "Memory used",
+   "description": "The dashed line is the 512 MB limit. A gap means the server was down or asleep.",
    "datasource": {
     "type": "prometheus",
     "uid": "${prometheus}"
    },
    "gridPos": {
     "x": 12,
-    "y": 19,
+    "y": 28,
     "w": 12,
-    "h": 8
+    "h": 7
    },
    "targets": [
     {
@@ -346,34 +1380,69 @@
       "type": "prometheus",
       "uid": "${prometheus}"
      },
-     "expr": "process_memory_usage_bytes{job=\"$service\"}",
-     "legendFormat": "{{instance}}"
+     "expr": "max(process_memory_usage_bytes{job=\"$service\"})",
+     "legendFormat": "Memory",
+     "instant": false,
+     "range": true
     }
    ],
-   "description": "The Render instance has 512 MB. A gap means the server was down or asleep.",
    "fieldConfig": {
     "defaults": {
      "unit": "bytes",
      "min": 0,
-     "max": 536870912
+     "max": 600000000,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 536870912
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
     },
     "overrides": []
    },
-   "options": {}
+   "options": {
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   }
   },
   {
-   "id": 9,
-   "title": "Logs",
+   "id": 20,
    "type": "logs",
+   "title": "Logs",
+   "description": "Newest first. Click a line for all its fields, including the stack of an error.",
    "datasource": {
     "type": "loki",
     "uid": "${loki}"
    },
    "gridPos": {
     "x": 0,
-    "y": 27,
+    "y": 35,
     "w": 24,
-    "h": 10
+    "h": 11
    },
    "targets": [
     {
@@ -394,61 +1463,8 @@
    "options": {
     "showTime": true,
     "sortOrder": "Descending",
-    "enableLogDetails": true
-   },
-   "description": "Click a line for all its fields, including the stack of an error."
-  },
-  {
-   "id": 10,
-   "title": "Page visits",
-   "type": "timeseries",
-   "datasource": {
-    "type": "loki",
-    "uid": "${loki}"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 4,
-    "w": 24,
-    "h": 7
-   },
-   "description": "Times a page was opened or reloaded (\"/\" is the overview). Switching tabs inside the app is not counted, and bots and one Render check per deploy are.",
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
-     },
-     "expr": "sum by (path) (count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
-     "legendFormat": "{{path}}",
-     "queryType": "range"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "min": 0,
-     "decimals": 0,
-     "custom": {
-      "drawStyle": "bars",
-      "fillOpacity": 80,
-      "stacking": {
-       "mode": "normal"
-      }
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "legend": {
-     "displayMode": "table",
-     "placement": "right",
-     "showLegend": true,
-     "calcs": [
-      "sum"
-     ]
-    }
+    "enableLogDetails": true,
+    "wrapLogMessage": false
    }
   }
  ]

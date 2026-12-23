@@ -8,11 +8,13 @@ server is never woken by a collector.
 import json
 import logging
 import os
+import re
 import sys
 import time
 import traceback
 from pathlib import Path
 
+import httpx
 from opentelemetry import metrics
 from opentelemetry.trace import set_span_in_context
 
@@ -31,6 +33,21 @@ def _memory(_options):
 
 
 metrics.get_meter("macrolens").create_observable_gauge("process.memory.usage", [_memory], unit="By", description="Resident memory")
+
+
+def _credits(_options):
+    # Runs on the exporter's own thread, so a slow OpenRouter never delays a visitor.
+    key = os.getenv("OPENROUTER_API_KEY")
+    if not key:
+        return []
+    try:
+        data = httpx.get("https://openrouter.ai/api/v1/credits", headers={"Authorization": f"Bearer {key}"}, timeout=5).raise_for_status().json()["data"]
+        return [metrics.Observation(data["total_credits"] - data["total_usage"])]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return []
+
+
+metrics.get_meter("macrolens").create_observable_gauge("openrouter.credits.remaining", [_credits], description="US dollars left on the OpenRouter account")
 
 _providers = []
 _tracer = None
@@ -129,15 +146,20 @@ def record_request(request, status, seconds):
         duration_ms=round(seconds * 1000), request_id=getattr(request.state, "request_id", None))
 
 
-def record_answer(result, *, model, question, seconds):
+def record_answer(result, *, model, question, seconds, tool_io=()):
     """One finished Ask answer. Never raises: a telemetry fault must not cost the visitor their answer."""
     try:
-        _record_answer(result, model, question, seconds)
+        _record_answer(result, model, question, seconds, tool_io)
     except Exception:  # noqa: BLE001
         log("telemetry_failed", level=logging.ERROR, exc_info=True)
 
 
-def _record_answer(result, model, question, seconds):
+def _reason(message):
+    """The fixed start of a rejection message: what follows a colon, quote or line break can repeat the visitor's or the model's text."""
+    return re.split(r"[:'\"\n]", message)[0].strip()[:120]
+
+
+def _record_answer(result, model, question, seconds, tool_io):
     diagnostics = result["diagnostics"]
     usage = diagnostics["usage"] or {}
     turns = [step for step in diagnostics["timings"] if step["step"] == "model"]
@@ -146,13 +168,19 @@ def _record_answer(result, model, question, seconds):
     # Grafana totals these lines: at this traffic a counter would lose the first answer after each restart.
     log("ask_answer", level=logging.WARNING if result["fallback"] else logging.INFO, answer_id=result["request_id"], model=model,
         outcome=outcome, failure=diagnostics["failure"], seconds=round(seconds, 2), model_requests=len(turns),
-        tools=[tool["name"] for tool in result["tool_trace"]], tokens=usage.get("total_tokens"), cost_usd=round(cost, 6))
+        tools=[tool["name"] for tool in result["tool_trace"]], tokens=usage.get("total_tokens"), cost_usd=round(cost, 6),
+        first_text_seconds=diagnostics["first_text_seconds"], queue_seconds=round(sum(turn["queue_seconds"] for turn in turns), 3),
+        rejected_drafts=len(diagnostics["rejections"]), rejected="; ".join(map(_reason, diagnostics["rejections"])))
     if _tracer:
-        _trace_answer(result, model, question, seconds, outcome)
+        _trace_answer(result, model, question, seconds, outcome, tool_io)
 
 
-def _trace_answer(result, model, question, seconds, outcome):
+def _trace_answer(result, model, question, seconds, outcome, tool_io):
     diagnostics = result["diagnostics"]
+    # Questions, answers and what tools were asked are personal text: stored only where this is switched on.
+    capture = os.getenv("LANGFUSE_CAPTURE_TEXT", "").lower() == "true"
+    rejections = diagnostics["rejections"] if capture else [_reason(item) for item in diagnostics["rejections"]]
+    tools = iter(tool_io)
     end = time.time_ns()
     start = end - int(seconds * 1e9)
     environment = {"langfuse.environment": os.getenv("APP_ENV") or "local"}
@@ -161,11 +189,11 @@ def _trace_answer(result, model, question, seconds, outcome):
         "langfuse.observation.metadata.answer_id": result["request_id"],
         "langfuse.observation.metadata.outcome": outcome,
         "langfuse.observation.metadata.indicator_id": str(result["resolved_context"].get("indicator_id")),
-        "langfuse.observation.metadata.rejections": str(len(diagnostics["rejections"]))})
+        "langfuse.observation.metadata.first_text_seconds": str(diagnostics["first_text_seconds"]),
+        "langfuse.observation.metadata.rejections": json.dumps(rejections, ensure_ascii=False)})
     if result["fallback"]:
         root.set_attributes({"langfuse.observation.level": "ERROR", "langfuse.observation.status_message": str(diagnostics["failure"])})
-    # Questions and answers are personal text: stored only where this is switched on.
-    if os.getenv("LANGFUSE_CAPTURE_TEXT", "").lower() == "true":
+    if capture:
         root.set_attributes({"langfuse.observation.input": question, "langfuse.observation.output": result["answer_markdown"]})
     parent = set_span_in_context(root)
     for step in diagnostics["timings"]:
@@ -176,11 +204,19 @@ def _trace_answer(result, model, question, seconds, outcome):
             attributes.update({
                 "langfuse.observation.type": "generation", "langfuse.observation.model.name": model,
                 "langfuse.observation.usage_details": json.dumps({"input": used.get("prompt_tokens", 0), "output": used.get("completion_tokens", 0)}),
+                "langfuse.observation.metadata.queue_seconds": str(step["queue_seconds"]),
                 "langfuse.observation.metadata.http_status": str(step["status"])})
             if "cost" in used:
                 attributes["langfuse.observation.cost_details"] = json.dumps({"total": used["cost"]})
             if step["status"] != 200:
                 attributes["langfuse.observation.level"] = "WARNING"
+        else:
+            asked, returned = next(tools, (None, None))
+            if isinstance(returned, dict) and "error" in returned:
+                attributes["langfuse.observation.level"] = "WARNING"
+            if capture:
+                attributes["langfuse.observation.input"] = json.dumps(asked, ensure_ascii=False, default=str)
+                attributes["langfuse.observation.output"] = json.dumps(returned, ensure_ascii=False, default=str)
         span = _tracer.start_span(step.get("name") or "model", context=parent, start_time=begin, attributes=attributes)
         span.end(begin + int((step["seconds"] or 0) * 1e9))
     root.end(end)
