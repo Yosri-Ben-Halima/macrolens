@@ -96,7 +96,7 @@
    "gridPos": {
     "x": 0,
     "y": 1,
-    "w": 3,
+    "w": 4,
     "h": 3
    },
    "targets": [
@@ -173,9 +173,9 @@
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 3,
+    "x": 4,
     "y": 1,
-    "w": 3,
+    "w": 4,
     "h": 3
    },
    "targets": [
@@ -226,9 +226,9 @@
     "uid": "${loki}"
    },
    "gridPos": {
-    "x": 6,
+    "x": 8,
     "y": 1,
-    "w": 3,
+    "w": 4,
     "h": 3
    },
    "targets": [
@@ -289,11 +289,11 @@
   {
    "id": 5,
    "type": "stat",
-   "title": "Answered",
+   "title": "CPU",
    "description": "",
    "datasource": {
-    "type": "loki",
-    "uid": "${loki}"
+    "type": "prometheus",
+    "uid": "${prometheus}"
    },
    "gridPos": {
     "x": 12,
@@ -305,12 +305,13 @@
     {
      "refId": "A",
      "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
+      "type": "prometheus",
+      "uid": "${prometheus}"
      },
-     "expr": "100 * sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | outcome=\"answered\" [$__range])) / sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "expr": "100 * max(rate(process_cpu_time_seconds_total{job=\"$service\"}[5m])) / max(process_cpu_limit{job=\"$service\"})",
      "legendFormat": "",
-     "queryType": "instant"
+     "instant": true,
+     "range": false
     }
    ],
    "fieldConfig": {
@@ -325,16 +326,16 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "#dc3c3d",
+        "color": "#0aac23",
         "value": null
        },
        {
         "color": "#fbb315",
-        "value": 80
+        "value": 75
        },
        {
-        "color": "#0aac23",
-        "value": 95
+        "color": "#dc3c3d",
+        "value": 90
        }
       ]
      }
@@ -359,60 +360,6 @@
   {
    "id": 6,
    "type": "stat",
-   "title": "Ask cost",
-   "description": "",
-   "datasource": {
-    "type": "loki",
-    "uid": "${loki}"
-   },
-   "gridPos": {
-    "x": 16,
-    "y": 1,
-    "w": 4,
-    "h": 3
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "loki",
-      "uid": "${loki}"
-     },
-     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__auto]))",
-     "legendFormat": "",
-     "queryType": "instant"
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "currencyUSD",
-     "noValue": "0",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "#338ced"
-     },
-     "decimals": 3
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "sum"
-     ]
-    },
-    "colorMode": "none",
-    "graphMode": "none",
-    "justifyMode": "auto",
-    "textMode": "value",
-    "text": {
-     "valueSize": 30
-    }
-   }
-  },
-  {
-   "id": 7,
-   "type": "stat",
    "title": "Memory",
    "description": "",
    "datasource": {
@@ -420,9 +367,9 @@
     "uid": "${prometheus}"
    },
    "gridPos": {
-    "x": 9,
+    "x": 16,
     "y": 1,
-    "w": 3,
+    "w": 4,
     "h": 3
    },
    "targets": [
@@ -482,9 +429,9 @@
    }
   },
   {
-   "id": 8,
+   "id": 7,
    "type": "stat",
-   "title": "Credits left",
+   "title": "Credits",
    "description": "",
    "datasource": {
     "type": "prometheus",
@@ -553,7 +500,7 @@
    }
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "row",
    "title": "Ask assistant",
    "collapsed": false,
@@ -566,7 +513,185 @@
    "panels": []
   },
   {
+   "id": 9,
+   "type": "stat",
+   "title": "Answered",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 8,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "100 * sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | outcome=\"answered\" [$__range])) / sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "noValue": "–",
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#fbb315",
+        "value": 80
+       },
+       {
+        "color": "#0aac23",
+        "value": 95
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
    "id": 10,
+   "type": "stat",
+   "title": "Cost per question",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 5,
+    "w": 8,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__range])) / sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "–",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "decimals": 3
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 11,
+   "type": "stat",
+   "title": "Total cost",
+   "description": "",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 5,
+    "w": 8,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__auto]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "decimals": 3
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "sum"
+     ]
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "textMode": "value",
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 12,
    "type": "timeseries",
    "title": "How long people wait",
    "description": "Median per interval. The first word matters most: it is when the answer starts to appear.",
@@ -576,7 +701,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 5,
+    "y": 8,
     "w": 14,
     "h": 8
    },
@@ -687,7 +812,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 11,
+   "id": 13,
    "type": "timeseries",
    "title": "Questions",
    "description": "Fallback means the model gave no usable answer, so the app showed a calculated one or an apology.",
@@ -697,7 +822,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 5,
+    "y": 8,
     "w": 10,
     "h": 8
    },
@@ -785,7 +910,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 12,
+   "id": 14,
    "type": "table",
    "title": "Why drafts were rejected",
    "description": "The app checks every draft against the data and asks for a rewrite when something is wrong. Each rewrite makes people wait longer.",
@@ -795,7 +920,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 13,
+    "y": 16,
     "w": 12,
     "h": 5
    },
@@ -883,7 +1008,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 15,
    "type": "table",
    "title": "Why answers failed",
    "description": "The final reason when no usable answer was produced.",
@@ -893,7 +1018,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 13,
+    "y": 16,
     "w": 12,
     "h": 5
    },
@@ -981,20 +1106,20 @@
    ]
   },
   {
-   "id": 14,
+   "id": 16,
    "type": "row",
    "title": "Traffic",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 18,
+    "y": 21,
     "w": 24,
     "h": 1
    },
    "panels": []
   },
   {
-   "id": 15,
+   "id": 17,
    "type": "timeseries",
    "title": "Visits by page",
    "description": "\"/\" is the overview.",
@@ -1004,7 +1129,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 19,
+    "y": 22,
     "w": 14,
     "h": 8
    },
@@ -1119,7 +1244,7 @@
    "maxDataPoints": 48
   },
   {
-   "id": 16,
+   "id": 18,
    "type": "timeseries",
    "title": "Requests by status",
    "description": "2xx is fine, 4xx was refused or not found (429 is the rate limit), 5xx is a server error. Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart.",
@@ -1129,7 +1254,7 @@
    },
    "gridPos": {
     "x": 14,
-    "y": 19,
+    "y": 22,
     "w": 10,
     "h": 8
    },
@@ -1244,20 +1369,20 @@
    "maxDataPoints": 48
   },
   {
-   "id": 17,
+   "id": 19,
    "type": "row",
    "title": "Server",
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 27,
+    "y": 30,
     "w": 24,
     "h": 1
    },
    "panels": []
   },
   {
-   "id": 18,
+   "id": 20,
    "type": "table",
    "title": "Slowest requests",
    "description": "The slowest single request to each address in the period.",
@@ -1267,8 +1392,8 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 28,
-    "w": 12,
+    "y": 31,
+    "w": 8,
     "h": 7
    },
    "targets": [
@@ -1359,7 +1484,78 @@
    ]
   },
   {
-   "id": 19,
+   "id": 21,
+   "type": "timeseries",
+   "title": "CPU used",
+   "description": "Share of the CPU Render allows, averaged over five minutes. The dashed line is the limit: at 100% everything slows down.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 31,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "100 * max(rate(process_cpu_time_seconds_total{job=\"$service\"}[5m])) / max(process_cpu_limit{job=\"$service\"})",
+     "legendFormat": "CPU",
+     "instant": false,
+     "range": true
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "min": 0,
+     "max": 110,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#338ced"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "#dc3c3d",
+        "value": 100
+       }
+      ]
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   }
+  },
+  {
+   "id": 22,
    "type": "timeseries",
    "title": "Memory used",
    "description": "The dashed line is the 512 MB limit. A gap means the server was down or asleep.",
@@ -1368,9 +1564,9 @@
     "uid": "${prometheus}"
    },
    "gridPos": {
-    "x": 12,
-    "y": 28,
-    "w": 12,
+    "x": 16,
+    "y": 31,
+    "w": 8,
     "h": 7
    },
    "targets": [
@@ -1430,7 +1626,7 @@
    }
   },
   {
-   "id": 20,
+   "id": 23,
    "type": "logs",
    "title": "Logs",
    "description": "Newest first. Click a line for all its fields, including the stack of an error.",
@@ -1440,7 +1636,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 35,
+    "y": 38,
     "w": 24,
     "h": 11
    },
