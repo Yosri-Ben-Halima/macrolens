@@ -3,11 +3,13 @@
 import asyncio
 import hashlib
 import json
+import logging
 import time
 from pathlib import Path
 
 import httpx
 
+from packages import telemetry
 from packages.analytics import transform_observations
 from packages.data.catalog import INDICATORS, catalog, find_indicator
 from packages.data.missingness import Frequency, RawObservation, assess_missingness, parse_period
@@ -148,11 +150,15 @@ class DataService:
                 return await fetch_oecd(client, indicator, indicator["countries"])
             return await fetch_world_bank(client, indicator["source_code"], indicator["countries"])
 
-        if self.client is not None:
-            result = await request(self.client)
-        else:
-            async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(7, connect=4)) as client:
-                result = await request(client)
+        try:
+            if self.client is not None:
+                result = await request(self.client)
+            else:
+                async with httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(7, connect=4)) as client:
+                    result = await request(client)
+        except ProviderError as error:
+            telemetry.log("source_fetch_failed", level=logging.WARNING, source=indicator["source"], indicator_id=indicator["id"], reason=str(error))
+            raise
         # Cache is bounded by the allowlisted catalog indicators; raw responses are kept only in release snapshots.
         result = {k: v for k, v in result.items() if k != "raw_responses"}
         self._cache[indicator["id"]] = (self.clock(), result)

@@ -5,8 +5,10 @@ description = "Official-data macroeconomic exploration with inspectable analysis
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115,<1",
+    "fastapi>=0.162,<1",
     "httpx>=0.28,<1",
+    "opentelemetry-exporter-otlp-proto-http>=1.46,<2",
+    "opentelemetry-sdk>=1.46,<2",
     "pyarrow>=18,<23",
     "pydantic>=2.10,<3",
     "python-dotenv>=1,<2",

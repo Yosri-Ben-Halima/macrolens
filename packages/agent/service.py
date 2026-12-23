@@ -3,6 +3,7 @@
 import asyncio
 import copy
 import json
+import logging
 import os
 import re
 import time
@@ -17,6 +18,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, model_validator
 
+from packages import telemetry
 from packages.agent import actions as app_actions
 from packages.agent import charts, news
 from packages.agent import claims as comparisons
@@ -419,7 +421,7 @@ class _Run:
             return await self._execute(name, raw)
         finally:
             self.timings.append({"step": "tool", "name": name if name in _TOOLS else "unregistered_tool",
-                                 "seconds": round(time.monotonic() - started, 3)})
+                                 "at": round(started - self.started, 3), "seconds": round(time.monotonic() - started, 3)})
 
     async def _execute(self, name, raw):
         if self.calls >= MAX_CALLS:
@@ -853,6 +855,7 @@ async def _model_turn(client, body, run):
             run.timings.append(timing)
             queue_seconds = 0.0
             sent = time.monotonic()
+            timing["at"] = round(sent - run.started, 3)
             async with client.stream("POST", endpoint, headers={"Authorization": f"Bearer {os.environ[key_env]}"}, json=body) as response, _Clock(timing, sent):
                 timing["status"] = response.status_code
                 timing["first_byte_seconds"] = round(time.monotonic() - sent, 3)
@@ -937,6 +940,9 @@ async def _model_turn(client, body, run):
                     for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
                         if type(usage.get(key)) is int and usage[key] >= 0:
                             run.usage[key] = run.usage.get(key, 0) + usage[key]
+                            timing.setdefault("usage", {})[key] = usage[key]
+                    if type(usage.get("cost")) in (int, float) and isfinite(usage["cost"]) and usage["cost"] >= 0:
+                        timing.setdefault("usage", {})["cost"] = usage["cost"]
                     choice = (event.get("choices") or [None])[0]
                     if choice is None:
                         continue
@@ -1198,7 +1204,7 @@ async def answer(message, context, conversation, context_revision, service, *, c
                 await run.emit("app_action", action=action, omitted=omitted, changes=changes)
     rendered = "".join(streamed) if streamed else rendered
     steps = suggestions.build(run.proposed_steps, run, message, fallback)
-    return {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
+    result = {"request_id": uuid.uuid4().hex, "context_revision": context_revision, "request_context": context,
             "resolved_context": run.context, "answer_markdown": rendered, "evidence": run.evidence,
             "chart_spec": run.chart, "charts": run.charts, "app_actions": run.actions, "next_steps": steps, "tool_trace": run.trace, "fallback": fallback,
             "warnings": list(dict.fromkeys(run.warnings)), "retry_after_seconds": retry_after_seconds,
@@ -1207,6 +1213,9 @@ async def answer(message, context, conversation, context_revision, service, *, c
                             "model_requests": run.model_requests, "rejections": run.rejections, "timings": run.timings,
                             "provider_stream_error": run.provider_stream_error, "stream_shape": run.stream_shape,
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
+    if mode == "live":
+        telemetry.record_answer(result, model=provider()[3], question=message, seconds=time.monotonic() - run.started)
+    return result
 
 
 async def stream_answer(message, context, conversation, context_revision, service, *, client=None, app_state=None, releases=None):
@@ -1219,6 +1228,7 @@ async def stream_answer(message, context, conversation, context_revision, servic
         except ValueError:
             await queue.put({"event": "error", "data": {"code": "INVALID_REQUEST", "message": "The analysis request is invalid."}})
         except Exception:
+            telemetry.log("ask_stream_failed", level=logging.ERROR, exc_info=True)
             await queue.put({"event": "error", "data": {"code": "AGENT_STREAM_ERROR", "message": "The analysis could not be completed."}})
         await queue.put(None)
 
