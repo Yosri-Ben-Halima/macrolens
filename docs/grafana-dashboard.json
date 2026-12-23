@@ -204,7 +204,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 4,
+    "y": 11,
     "w": 12,
     "h": 8
    },
@@ -247,7 +247,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 4,
+    "y": 11,
     "w": 12,
     "h": 8
    },
@@ -286,7 +286,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 12,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -335,7 +335,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 12,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -371,7 +371,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 20,
+    "y": 27,
     "w": 24,
     "h": 10
    },
@@ -382,7 +382,7 @@
       "type": "loki",
       "uid": "${loki}"
      },
-     "expr": "{service_name=\"$service\"} | json",
+     "expr": "{service_name=\"$service\"} | json | line_format `{{if eq .event \"request\"}}{{.method}} {{.path}} {{.status}} in {{.duration_ms}} ms{{else if eq .event \"ask_answer\"}}Ask {{.outcome}} in {{.seconds}} s, {{.tokens}} tokens, {{.cost_usd}} USD {{.failure}}{{else}}{{.event}} {{.error}} {{.reason}}{{end}}`",
      "legendFormat": "",
      "queryType": "range"
     }
@@ -395,6 +395,60 @@
     "showTime": true,
     "sortOrder": "Descending",
     "enableLogDetails": true
+   },
+   "description": "Click a line for all its fields, including the stack of an error."
+  },
+  {
+   "id": 10,
+   "title": "Page visits",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 7
+   },
+   "description": "Times a page was opened or reloaded (\"/\" is the overview). Switching tabs inside the app is not counted, and bots and one Render check per deploy are.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (path) (count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "sum"
+     ]
+    }
    }
   }
  ]
