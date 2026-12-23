@@ -51,6 +51,34 @@ def _value(value, unit):
     return f"{_number(value)} {unit}"
 
 
+def level_facts(series: dict, labels: dict[str, str], base: str) -> list[dict]:
+    """Real GDP against its level in a base year, by chaining annual growth rates."""
+    facts = []
+    for country in series["countries"]:
+        rates = {row["period"]: row["value"] for row in series["observations"]
+                 if row["country"] == country and _finite(row["value"]) and not row.get("quality_flag")}
+        levels, level, period = {}, 100.0, _next(base)
+        while period in rates:  # a missing year breaks the chain
+            level *= 1 + rates[period] / 100
+            levels[period] = level
+            period = _next(period)
+        if not levels:
+            continue
+        latest = max(levels)
+        dipped = next((year for year, value in levels.items() if value < 100), None)
+        returned = next((year for year, value in levels.items() if dipped and year > dipped and value >= 100), None)
+        for year in dict.fromkeys((dipped, returned, latest)):
+            if year is None:
+                continue
+            value = levels[year]
+            display = f"{_number(abs(value - 100))}% {'above' if value >= 100 else 'below'} its {base} level"
+            first_back = " (the first year back at or above it)" if year == returned else ""
+            text = f"{labels.get(country, country)}: real GDP in {year} was {display}{first_back}, chained from annual growth rates."
+            facts.append({"kind": "level", "country": country, "text": text, "quote": f"{display} in {year}{first_back}", "value": value, "period": year,
+                          "unit": f"percent of {base} level", "display": display})
+    return facts
+
+
 def build_facts(series: dict, labels: dict[str, str], limit: int = 24, *, trajectory=False) -> list[dict]:
     """Bound narrative facts to observed values; reserve room for a shared-period comparison."""
     if limit <= 0:
