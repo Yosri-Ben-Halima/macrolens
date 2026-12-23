@@ -413,7 +413,7 @@
   {
    "id": 7,
    "type": "stat",
-   "title": "Memory",
+   "title": "RAM",
    "description": "Share of the 512 MB Render allows. Near 100% the server restarts.",
    "datasource": {
     "type": "prometheus",
