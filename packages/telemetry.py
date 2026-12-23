@@ -14,6 +14,7 @@ import time
 import traceback
 from pathlib import Path
 
+import httpx
 from opentelemetry import metrics
 from opentelemetry.trace import set_span_in_context
 
@@ -32,6 +33,21 @@ def _memory(_options):
 
 
 metrics.get_meter("macrolens").create_observable_gauge("process.memory.usage", [_memory], unit="By", description="Resident memory")
+
+
+def _credits(_options):
+    # Runs on the exporter's own thread, so a slow OpenRouter never delays a visitor.
+    key = os.getenv("OPENROUTER_API_KEY")
+    if not key:
+        return []
+    try:
+        data = httpx.get("https://openrouter.ai/api/v1/credits", headers={"Authorization": f"Bearer {key}"}, timeout=5).raise_for_status().json()["data"]
+        return [metrics.Observation(data["total_credits"] - data["total_usage"])]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return []
+
+
+metrics.get_meter("macrolens").create_observable_gauge("openrouter.credits.remaining", [_credits], description="US dollars left on the OpenRouter account")
 
 _providers = []
 _tracer = None

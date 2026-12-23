@@ -1,6 +1,7 @@
 import json
 import logging
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace import TracerProvider
@@ -71,6 +72,16 @@ def test_answer_trace_keeps_text_only_when_switched_on(monkeypatch, spans, lines
     assert ("secret plan" in root.attributes["langfuse.observation.metadata.rejections"]) is capture
     assert ("asked" in str(dict(tool.attributes)), "returned" in str(dict(tool.attributes))) == (capture, capture)
     assert tool.attributes["langfuse.observation.level"] == "WARNING"
+
+
+@pytest.mark.parametrize("status, body, expected", [
+    (200, {"data": {"total_credits": 19, "total_usage": 11.5}}, [7.5]), (401, {"error": "no"}, []), (200, {"data": None}, [])])
+def test_credits_are_reported_or_left_out(monkeypatch, status, body, expected):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.setattr(httpx, "get", lambda url, **_: httpx.Response(status, json=body, request=httpx.Request("GET", url)))
+    assert [item.value for item in telemetry._credits(None)] == expected
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    assert telemetry._credits(None) == []
 
 
 def test_a_telemetry_fault_never_reaches_the_visitor(lines):

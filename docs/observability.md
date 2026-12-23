@@ -4,7 +4,7 @@ The app pushes its own data out; nothing extra runs on Render. Without the setti
 
 | Where | What it holds |
 | --- | --- |
-| Prometheus (Grafana Cloud) | Requests by route and status, response times, memory. Memory is sent every minute, so a gap means the server was down or asleep. |
+| Prometheus (Grafana Cloud) | Requests by route and status, response times, memory, OpenRouter credits left. Memory is sent every minute, so a gap means the server was down or asleep. |
 | Loki (Grafana Cloud) | One JSON line per request, Ask answer (cost, tokens, tools, failure, time to first word, queue time, why drafts were rejected), failed World Bank/OECD fetch and unexpected error. |
 | Langfuse | Each Ask answer step by step: model calls, tools, tokens and cost. On development also what each tool was asked and returned. |
 
