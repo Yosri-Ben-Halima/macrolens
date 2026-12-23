@@ -21,7 +21,7 @@ from packages.agent import actions as app_actions
 from packages.agent import charts, news
 from packages.agent import claims as comparisons
 from packages.agent import next_steps as suggestions
-from packages.agent.facts import build_facts
+from packages.agent.facts import build_facts, level_facts
 from packages.agent.narrative import (
     complete_sections,
     proposed_next_steps,
@@ -326,6 +326,9 @@ class _Run:
         self.figures_shown = False
         self.proposed_steps = []
         self.wants_action = app_actions.wants_view_change(message)
+        # "Back to its 2019 level": the year is a landmark to measure from, not the end of a range.
+        landmark = re.search(r"\b((?:19|20)\d{2})(?:['’]s)?\s+(?:\w+\s+){0,2}?levels?\b|\blevels?\s+(?:of|in|from)\s+((?:19|20)\d{2})\b", message, re.I)
+        self.level_year = next(filter(None, landmark.groups())) if landmark and not self.since_year and not self.followup_year else None
         self.actions = []
         self.wants_chart = charts.requested(message)
         self.charts = []
@@ -366,6 +369,8 @@ class _Run:
             raise ValueError("Preserve the start year explicitly requested with 'since'.")
         if self.followup_year and selection.model_dump() != defaults:
             raise ValueError("The follow-up changes only the year; preserve its resolved country, indicator and transform.")
+        if self.level_year:
+            selection = selection.model_copy(update={"start_period": year_bound(self.level_year, indicator["frequency"]), "end_period": None})
         years = re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", self.message)
         relative_window = re.search(r"\b(?:last|past|previous)\s+(?:\w+\s+){0,2}(?:years|decade)\b", self.message, re.I)
         if self.economy and not years and not relative_window and (not defaults.get("start_period") or not defaults.get("end_period") or int(defaults["end_period"][:4]) - int(defaults["start_period"][:4]) > 10):
@@ -374,8 +379,13 @@ class _Run:
                     for code in selection.country_codes if code in indicator.get("availability", {})]
             if ends and indicator["frequency"] == "A":
                 selection = selection.model_copy(update={"start_period": str(min(ends) - 4), "end_period": str(min(ends))})
-        if len(years) == 2 and years[0] <= years[1] and (not selection.start_period or not selection.end_period or selection.start_period[:4] != years[0] or selection.end_period[:4] != years[1]):
-            raise ValueError(f"The question explicitly requests {years[0]}–{years[1]}; set start_period and end_period accordingly.")
+        if len(years) == 2 and years[0] <= years[1] and not self.level_year:
+            start, end = (selection.start_period or "")[:4], (selection.end_period or "")[:4]
+            if re.search(years[0] + r"\s*(?:[-‐‑–—]|to|through|until|till|and)\s*" + years[1], self.message, re.I):
+                if (start, end) != (years[0], years[1]):
+                    raise ValueError(f"The question explicitly requests {years[0]}–{years[1]}; set start_period and end_period accordingly.")
+            elif start > years[0] or (end and end < years[1]):
+                raise ValueError(f"The question mentions {years[0]} and {years[1]}; choose a range that covers both, up to the latest data if it asks what happened since.")
         if not years and re.search(r"interpret|this chart|current (?:selection|chart)", self.message, re.I):
             for field in ("start_period", "end_period"):
                 expected = defaults.get(field)
@@ -447,7 +457,8 @@ class _Run:
                 self.warnings.extend(series.get("warnings", []))
                 labels = {item["code"]: item["label"] for item in self.catalog["countries"]}
                 facts = []
-                for fact in build_facts(series, labels, trajectory=self.economy):
+                chained = level_facts(series, labels, self.level_year) if self.level_year and selection.indicator_id == "gdp_growth" else []
+                for fact in [*chained, *build_facts(series, labels, trajectory=self.economy)]:
                     fid = f"F{len(self.facts) + 1}"
                     measure = series["indicator"]["label"]
                     if not measure.split()[0].isupper():
@@ -473,12 +484,12 @@ class _Run:
                 if re.search(r"summari[sz]", self.message, re.I) and not re.search(r"average|mean|maximum|highest|peak|statistics", self.message, re.I) and len(context["countries"]) == 1:
                     short_window = context.get("start_period") and context.get("end_period") and int(context["end_period"][:4]) - int(context["start_period"][:4]) <= 10
                     kinds = ("first", "latest", "minimum", "maximum", "next_after_minimum") if short_window or len(re.findall(r"(?:19|20)\d{2}", self.message)) >= 2 else ("latest", "minimum", "next_after_minimum")
-                    facts = [fact for fact in facts if fact["kind"] in kinds]
+                    facts = [fact for fact in facts if fact["kind"] in (*kinds, "level")]
                 if self.economy:
                     chronology = {fact["country"]: fact["text"] + (
                         " (selected observations, not a continuous trajectory)" if "not a continuous trajectory" in self.facts[fact["id"]]["text"] else "")
                         for fact in facts if fact["kind"] == "trajectory"}
-                    facts = [fact for fact in facts if fact["kind"] in ("latest", "maximum", "minimum", "first", "comparison", "largest_gap", "missing")]
+                    facts = [fact for fact in facts if fact["kind"] in ("latest", "maximum", "minimum", "first", "comparison", "largest_gap", "missing", "level")]
                 if chart_type:
                     self.chart = {**context, "type": chart_type, "evidence_ids": [eid], "missing_value_policy": "gap"}
                 result = {"evidence_id": eid, "indicator": series["indicator"]["label"], "frequency": series["indicator"]["frequency"],
@@ -488,6 +499,8 @@ class _Run:
                           **({"chronology": chronology} if chronology else {}),
                           "note": "These are selected findings, not an exhaustive observation list. Use standalone fact markers; they render complete scoped statements.",
                           "warnings": sorted(series.get("warnings", []), key=lambda warning: "estimate" not in warning.casefold())[:2]}
+                if chained:
+                    result["note"] += f" Level facts answer how real GDP compares with {self.level_year}: state the answer plainly. A slot inserts only the figure, e.g. '7% below its {self.level_year} level', so give it a subject, a verb and the year: 'In 2020 real GDP was {{{{F1}}}}.'"
                 if set(context["countries"]) - {fact.get("country") for fact in facts}:
                     result["note"] += " Some selected countries are omitted from the compact findings; explicitly disclose partial coverage and refer to Explore for the full selection."
             elif name == "latest_releases":

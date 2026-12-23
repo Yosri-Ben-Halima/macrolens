@@ -1,4 +1,4 @@
-from packages.agent.facts import build_facts
+from packages.agent.facts import build_facts, level_facts
 
 
 def series(rows, countries=None, unit="percent", transform="level"):
@@ -117,3 +117,13 @@ def test_largest_gap_is_calculated_across_all_selected_countries_not_only_baseli
     largest = next(fact for fact in facts if fact["kind"] == "largest_gap")
     assert "Tunisia minus Germany" in largest["text"]
     assert "2.1 percentage points" in largest["text"] and "2024" in largest["text"]
+
+
+def test_level_facts_chain_growth_and_stop_at_a_gap():
+    rows = [("FRA", "2019", 2.0), ("FRA", "2020", -10), ("FRA", "2021", 5), ("FRA", "2022", 10),
+            ("DEU", "2020", -4), ("DEU", "2022", 9)]
+    facts = level_facts(series(rows, ["FRA", "DEU"]), LABELS, "2019")
+    assert [(f["country"], f["period"], f["display"]) for f in facts] == [
+        ("FRA", "2020", "10% below its 2019 level"), ("FRA", "2022", "3.95% above its 2019 level"),
+        ("DEU", "2020", "4% below its 2019 level")]
+    assert "first year back" in facts[1]["text"]
