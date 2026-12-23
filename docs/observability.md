@@ -17,6 +17,8 @@ Question, answer and tool text goes only to Langfuse, and only where `LANGFUSE_C
 3. In Render, add these four values to each service under **Environment**.
 4. In Grafana, choose **Dashboards → New → Import** and upload [grafana-dashboard.json](grafana-dashboard.json).
 
+The Health cards, for the chosen period: **Status** is Off when no signal came for three minutes (down, or asleep on the free plan). **Visits** counts pages opened or reloaded, not tab switches inside the app; bots are included. **Errors** is the share of requests that ended in a server error. **Memory** is the share of the 512 MB Render allows. **Answered** is the share of questions that got a checked answer. **Ask cost** is what OpenRouter reported; a draft rejected halfway can be missing from it. **Credits left** is the whole OpenRouter account, shared by both services.
+
 ## Alerts
 
 Create these in Grafana under **Alerting → Alert rules**, each firing when its query is above 0.
