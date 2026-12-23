@@ -1,0 +1,38 @@
+# Observability
+
+The app pushes its own data out; nothing extra runs on Render. Without the settings below it only writes JSON logs to stdout.
+
+| Where | What it holds |
+| --- | --- |
+| Prometheus (Grafana Cloud) | Requests by route and status, response times, memory. Memory is sent every minute, so a gap means the server was down or asleep. |
+| Loki (Grafana Cloud) | One JSON line per request, Ask answer (cost, tokens, tools, failure), failed World Bank/OECD fetch and unexpected error. |
+| Langfuse | Each Ask answer step by step: model calls, tools, tokens and cost. |
+
+Question and answer text goes only to Langfuse, and only where `LANGFUSE_CAPTURE_TEXT` is `true` (the development service). Logs never hold it, nor visitor IP addresses.
+
+## Set up
+
+1. In [Grafana Cloud](https://grafana.com), open your stack's **OpenTelemetry** tile and create a token. It gives you `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS`. Keep the `%20` in the headers value.
+2. In [Langfuse Cloud](https://langfuse.com), create a project. Copy its ID to `LANGFUSE_PROJECT_ID` and a secret key to `LANGFUSE_SECRET_KEY`. The app assumes the EU region; elsewhere, also set `LANGFUSE_BASE_URL`, for example `https://us.cloud.langfuse.com`.
+3. In Render, add these four values to each service under **Environment**.
+4. In Grafana, choose **Dashboards → New → Import** and upload [grafana-dashboard.json](grafana-dashboard.json).
+
+## Alerts
+
+Create these in Grafana under **Alerting → Alert rules**, each firing when its query is above 0.
+
+| Alert | Source | Query |
+| --- | --- | --- |
+| Production is down | Prometheus | `absent_over_time(process_memory_usage_bytes{job="macrolens-production"}[5m])` |
+| Server errors | Loki | `sum(count_over_time({service_name="macrolens-production"} \| json \| event="request" \| status>=500 [10m]))` |
+| Ask is failing | Loki | `sum(count_over_time({service_name="macrolens-production"} \| json \| event="ask_answer" \| outcome="fallback" [15m])) > 2` |
+
+Set "no data" to **Normal** for all three. Pause "Production is down" while production is on Render's free plan, because sleeping looks the same as being down.
+
+## Try it locally
+
+```bash
+docker run --rm -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
+```
+
+Then start the app in a container with `OTEL_EXPORTER_OTLP_ENDPOINT=http://host.docker.internal:4318` and open Grafana at <http://localhost:3000>.

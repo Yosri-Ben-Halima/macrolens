@@ -1,7 +1,7 @@
 # 10 — Security, Operations & SLOs
 
 ## Secrets & privacy
-`GROQ_API_KEY` configured in Render environment only and GitHub CI secrets only if needed by CI; never `VITE_` prefixed, never shipped in built frontend, logs or source. Public app requires no account or private user datasets. Avoid persistent chat logs; retain minimal anonymized request status, duration and tool name if logs are necessary.
+`GROQ_API_KEY` configured in Render environment only and GitHub CI secrets only if needed by CI; never `VITE_` prefixed, never shipped in built frontend, logs or source. Public app requires no account or private user datasets. Avoid persistent chat logs; retain minimal anonymized request status, duration and tool name if logs are necessary. Exception: the development service stores question and answer text in Langfuse (`LANGFUSE_CAPTURE_TEXT`); production never does.
 
 ## Input, tool and network security
 Allowlist API upstream hosts (`api.worldbank.org`, `data-api.ecb.europa.eu`) and identifiers, validate inputs before HTTP calls. Forbid model-provided arbitrary URLs (SSRF). Strict body size, output token size, timeframe bounds, tool budgets and source response size. Use HTTPS, bounded redirects and timeouts. Treat remote metadata as untrusted content, not system instructions.
