@@ -359,7 +359,7 @@
   {
    "id": 6,
    "type": "stat",
-   "title": "Ask cost",
+   "title": "Ask total",
    "description": "",
    "datasource": {
     "type": "loki",

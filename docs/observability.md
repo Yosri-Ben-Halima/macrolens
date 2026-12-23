@@ -17,7 +17,7 @@ Question, answer and tool text goes only to Langfuse, and only where `LANGFUSE_C
 3. In Render, add these four values to each service under **Environment**.
 4. In Grafana, choose **Dashboards → New → Import** and upload [grafana-dashboard.json](grafana-dashboard.json). Its address is then `/d/macrolens` on your stack.
 
-The Health cards, for the chosen period: **Status** is Off when no signal came for three minutes (down, or asleep on the free plan). **Visits** counts pages opened or reloaded, not tab switches inside the app; bots are included. **Errors** is the share of requests that ended in a server error. **CPU** (averaged over five minutes) and **Memory** are shares of what Render allows. **Answered** is the share of questions that got a checked answer. **Ask cost** is what OpenRouter reported; a draft rejected halfway can be missing from it. **Credits** is what is left on the whole OpenRouter account, shared by both services.
+The Health cards, for the chosen period: **Status** is Off when no signal came for three minutes (down, or asleep on the free plan). **Visits** counts pages opened or reloaded, not tab switches inside the app; bots are included. **Errors** is the share of requests that ended in a server error. **CPU** (averaged over five minutes) and **Memory** are shares of what Render allows. **Answered** is the share of questions that got a checked answer. **Ask total** is what all questions in the period cost, as reported by OpenRouter; a draft rejected halfway can be missing from it. **Credits** is what is left on the whole OpenRouter account, shared by both services.
 
 ## Alerts
 
