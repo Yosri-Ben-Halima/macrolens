@@ -328,6 +328,9 @@ class _Run:
         self.model_requests = 0
         # Where an answer's time goes: one entry per model request and tool call, in order.
         self.timings = []
+        # What each tool was asked and returned, in the order of its timings. Telemetry only: never sent to the browser.
+        self.tool_io = []
+        self.first_text_seconds = None
         self.rejections = []
         self.tool_errors = []
         self.canonicalized_sentences = 0
@@ -418,9 +421,12 @@ class _Run:
 
     async def execute(self, name, raw):
         started = time.monotonic()
+        result = None
         try:
-            return await self._execute(name, raw)
+            result = await self._execute(name, raw)
+            return result
         finally:
+            self.tool_io.append((raw, result))
             self.timings.append({"step": "tool", "name": name if name in _TOOLS else "unregistered_tool",
                                  "at": round(started - self.started, 3), "seconds": round(time.monotonic() - started, 3)})
 
@@ -1149,6 +1155,8 @@ async def answer(message, context, conversation, context_revision, service, *, c
 
     async def emit(event, **data):
         if event == "answer_delta":
+            if not streamed:
+                run.first_text_seconds = round(time.monotonic() - run.started, 3)
             streamed.append(data["delta"])
         await original_emit(event, **data)
     run.emit = emit
@@ -1212,10 +1220,12 @@ async def answer(message, context, conversation, context_revision, service, *, c
             "diagnostics": {"max_request_bytes": run.max_request_bytes, "failure": failure_reason,
                             "provider_limit": run.provider_limit, "usage": run.usage or None,
                             "model_requests": run.model_requests, "rejections": run.rejections, "timings": run.timings,
+                            "first_text_seconds": run.first_text_seconds,
                             "provider_stream_error": run.provider_stream_error, "stream_shape": run.stream_shape,
                             "canonicalized_sentences": run.canonicalized_sentences, "tool_errors": run.tool_errors}}
     if mode == "live":
-        telemetry.record_answer(result, model=provider()[3], question=message, seconds=time.monotonic() - run.started)
+        telemetry.record_answer(result, model=provider()[3], question=message, seconds=time.monotonic() - run.started,
+                                tool_io=run.tool_io)
     return result
 
 

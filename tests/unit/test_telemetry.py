@@ -14,9 +14,10 @@ QUESTION, ANSWER = "How is my secret plan doing?", "Growth was 2%."
 RESULT = {
     "request_id": "abc", "fallback": False, "answer_markdown": ANSWER, "resolved_context": {"indicator_id": "gdp_growth"},
     "tool_trace": [{"name": "analyze_series", "ok": True}],
-    "diagnostics": {"failure": None, "rejections": [], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
+    "diagnostics": {"failure": None, "first_text_seconds": 1.2,
+                    "rejections": ["Unknown fact marker.", "Input should be valid: 'my secret plan'"], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
                     "timings": [
-                        {"step": "model", "at": 0.5, "seconds": 2.0, "status": 200,
+                        {"step": "model", "at": 0.5, "seconds": 2.0, "status": 200, "queue_seconds": 0.4,
                          "usage": {"prompt_tokens": 100, "completion_tokens": 20, "cost": 0.01}},
                         {"step": "tool", "name": "analyze_series", "at": 2.5, "seconds": 0.25}]},
 }
@@ -52,7 +53,8 @@ def spans(monkeypatch):
 @pytest.mark.parametrize("capture", [False, True])
 def test_answer_trace_keeps_text_only_when_switched_on(monkeypatch, spans, lines, capture):
     monkeypatch.setenv("LANGFUSE_CAPTURE_TEXT", "true" if capture else "")
-    telemetry.record_answer(RESULT, model="m", question=QUESTION, seconds=3)
+    telemetry.record_answer(RESULT, model="m", question=QUESTION, seconds=3,
+                            tool_io=[({"indicator_id": "asked"}, {"error": "returned"})])
     model, tool, root = spans.get_finished_spans()
     assert [span.name for span in (model, tool, root)] == ["model", "analyze_series", "ask"]
     assert model.parent.span_id == tool.parent.span_id == root.context.span_id
@@ -62,7 +64,13 @@ def test_answer_trace_keeps_text_only_when_switched_on(monkeypatch, spans, lines
     assert (root.attributes.get("langfuse.observation.input") == QUESTION) is capture
     assert (ANSWER in str(dict(root.attributes))) is capture
     assert QUESTION not in "".join(lines) and ANSWER not in "".join(lines)
-    assert json.loads(lines[0])["cost_usd"] == 0.01
+    line = json.loads(lines[0])
+    assert (line["cost_usd"], line["first_text_seconds"], line["queue_seconds"]) == (0.01, 1.2, 0.4)
+    # A rejection can quote the visitor: only its fixed start leaves the server unless text is switched on.
+    assert (line["rejected_drafts"], line["rejected"]) == (2, "Unknown fact marker.; Input should be valid")
+    assert ("secret plan" in root.attributes["langfuse.observation.metadata.rejections"]) is capture
+    assert ("asked" in str(dict(tool.attributes)), "returned" in str(dict(tool.attributes))) == (capture, capture)
+    assert tool.attributes["langfuse.observation.level"] == "WARNING"
 
 
 def test_a_telemetry_fault_never_reaches_the_visitor(lines):

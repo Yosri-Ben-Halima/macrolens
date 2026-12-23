@@ -1059,6 +1059,7 @@ async def test_diagnostics_show_where_the_time_went(monkeypatch):
     assert [item["step"] for item in timings] == ["model", "tool", "model"]
     assert all(item["status"] == 200 and item["seconds"] is not None and item["first_byte_seconds"] is not None for item in models)
     assert models[1]["forced_tool"] is True
+    assert 0 <= result["diagnostics"]["first_text_seconds"] < 5
 
 
 @pytest.mark.parametrize("message", ["Did France's GDP return to its 2019 level after the 2020 drop?",
