@@ -1,0 +1,455 @@
+{
+ "title": "MacroLens",
+ "uid": "macrolens",
+ "schemaVersion": 39,
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "templating": {
+  "list": [
+   {
+    "name": "prometheus",
+    "type": "datasource",
+    "query": "prometheus",
+    "regex": "/^(?!.*(alert-state|usage))/"
+   },
+   {
+    "name": "loki",
+    "type": "datasource",
+    "query": "loki",
+    "regex": "/^(?!.*(alert-state|usage))/"
+   },
+   {
+    "name": "service",
+    "type": "custom",
+    "query": "macrolens-production,macrolens-development",
+    "current": {
+     "text": "macrolens-production",
+     "value": "macrolens-production"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Ask answers",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "0"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "title": "Ask failures",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | outcome=\"fallback\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "0"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "title": "Ask cost",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(sum_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap cost_usd [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "noValue": "0"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "title": "Rate-limited requests",
+   "type": "stat",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum(count_over_time({service_name=\"$service\"} | json | event=\"request\" | status=\"429\" [$__range]))",
+     "legendFormat": "",
+     "queryType": "instant"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "0"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "title": "Requests by status",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (status) (count_over_time({service_name=\"$service\"} | json | event=\"request\" [$__auto]))",
+     "legendFormat": "{{status}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {},
+   "description": "Counted from the logs: at low traffic a Prometheus rate misses the first request after each restart."
+  },
+  {
+   "id": 6,
+   "title": "Slowest pages",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "topk(5, max_over_time({service_name=\"$service\"} | json | event=\"request\" | status!=\"404\" | unwrap duration_ms [$__auto]) by (path))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "min": 0,
+     "custom": {
+      "drawStyle": "points",
+      "pointSize": 8
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "title": "Ask answer time",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "quantile_over_time(0.5, {service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap seconds [$__auto]) by (model)",
+     "legendFormat": "median {{model}}",
+     "queryType": "range"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "max_over_time({service_name=\"$service\"} | json | event=\"ask_answer\" | unwrap seconds [$__auto]) by (model)",
+     "legendFormat": "slowest {{model}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "min": 0,
+     "custom": {
+      "drawStyle": "points",
+      "pointSize": 8
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "title": "Memory",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${prometheus}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 19,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${prometheus}"
+     },
+     "expr": "process_memory_usage_bytes{job=\"$service\"}",
+     "legendFormat": "{{instance}}"
+    }
+   ],
+   "description": "The Render instance has 512 MB. A gap means the server was down or asleep.",
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "min": 0,
+     "max": 536870912
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "title": "Logs",
+   "type": "logs",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "{service_name=\"$service\"} | json | line_format `{{if eq .event \"request\"}}{{.method}} {{.path}} {{.status}} in {{.duration_ms}} ms{{else if eq .event \"ask_answer\"}}Ask {{.outcome}} in {{.seconds}} s, {{.tokens}} tokens, {{.cost_usd}} USD {{.failure}}{{else}}{{.event}} {{.error}} {{.reason}}{{end}}`",
+     "legendFormat": "",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showTime": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   },
+   "description": "Click a line for all its fields, including the stack of an error."
+  },
+  {
+   "id": 10,
+   "title": "Page visits",
+   "type": "timeseries",
+   "datasource": {
+    "type": "loki",
+    "uid": "${loki}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 7
+   },
+   "description": "Times a page was opened or reloaded (\"/\" is the overview). Switching tabs inside the app is not counted, and bots and one Render check per deploy are.",
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "${loki}"
+     },
+     "expr": "sum by (path) (count_over_time({service_name=\"$service\"} | json | event=\"request\" | method=\"GET\" | status=\"200\" | path=~\"/(explore|compare|foundry|about)?\" [$__auto]))",
+     "legendFormat": "{{path}}",
+     "queryType": "range"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "showLegend": true,
+     "calcs": [
+      "sum"
+     ]
+    }
+   }
+  }
+ ]
+}

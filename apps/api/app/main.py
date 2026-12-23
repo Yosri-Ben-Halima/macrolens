@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from packages import telemetry
 from packages.data import foundry
 from packages.data.catalog import ALL_COUNTRIES
 from packages.data.releases import Releases
@@ -27,7 +28,6 @@ from packages.data.service import DataService, DomainError
 ROOT = Path(__file__).resolve().parents[3]
 # Local settings live in one file; real environment variables (Render) win over it.
 load_dotenv(ROOT / ".env")
-logger = logging.getLogger("macrolens")
 PERIOD = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]))?$")
 
 
@@ -192,12 +192,15 @@ def create_app(service=None, releases=None, warm=False):
     @asynccontextmanager
     async def lifespan(_app):
         # Off in tests (no network); on for the served app, so a fresh install matches a long-running server.
+        if warm:
+            telemetry.setup()
         task = asyncio.create_task(prepare()) if warm else None
         yield
         if task:
             task.cancel()
+            await asyncio.to_thread(telemetry.shutdown)
 
-    app = FastAPI(title="MacroLens", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="MacroLens", version="0.1.0", lifespan=lifespan, telemetry=telemetry.FASTAPI)
     feed = releases if releases is not None else Releases()
     app.state.data = data
     rate_windows = OrderedDict()
@@ -222,7 +225,6 @@ def create_app(service=None, releases=None, warm=False):
     @app.middleware("http")
     async def request_boundary(request: Request, call_next):
         request.state.request_id = uuid.uuid4().hex
-        started = time.monotonic()
         if request.url.path.startswith("/api/"):
             category = "ask" if request.url.path in ("/api/v1/ask", "/api/v1/ask/stream") else "data"
             identity = (client_id(request), category)
@@ -252,10 +254,18 @@ def create_app(service=None, releases=None, warm=False):
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        logger.info("request route=%s status=%s duration_ms=%.0f request_id=%s",
-                    request.url.path, response.status_code,
-                    (time.monotonic() - started) * 1000, request.state.request_id)
         return response
+
+    @app.middleware("http")
+    async def observe(request: Request, call_next):
+        # Declared last, so it wraps request_boundary and also sees the requests that one refuses.
+        started, status = time.monotonic(), 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            return response
+        finally:
+            telemetry.record_request(request, status, time.monotonic() - started)
 
     @app.exception_handler(DomainError)
     async def domain_error(request, exc):
@@ -268,7 +278,7 @@ def create_app(service=None, releases=None, warm=False):
 
     @app.exception_handler(Exception)
     async def internal_error(request, exc):
-        logger.error("unexpected_error type=%s request_id=%s", type(exc).__name__, request.state.request_id)
+        telemetry.log("unexpected_error", level=logging.ERROR, exc_info=exc, request_id=request.state.request_id)
         return failure(request, "INTERNAL_ERROR", "The request could not be completed", 500)
 
     @app.get("/health/live")
